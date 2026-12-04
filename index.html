@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>USMC CMR Accountability</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="./vendor/jspdf.umd.min.js"></script>
+  <script src="./vendor/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-elev: #1e293b;
+      --bg-card: #162033;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.18);
+      --green-border: rgba(34, 197, 94, 0.45);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.18);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.18);
+      --red-border: rgba(239, 68, 68, 0.45);
+      --radius: 12px;
+      --nav-h: 64px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-border: #fcd34d;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --red-border: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+    }
+
+    /* Top Header */
+    .app-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--green-bg);
+      color: #4ade80;
+      border: 1px solid var(--green-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="light"] .bt-pill {
+      color: #15803d;
+    }
+
+    .bt-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Main Scroll Area */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px calc(14px + var(--safe-right)) calc(18px + var(--nav-h) + var(--safe-bottom)) calc(14px + var(--safe-left));
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .small { font-size: 12px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-success { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn-sm { min-height: 36px; padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    .textarea { min-height: 76px; resize: vertical; }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val { font-size: 20px; font-weight: 800; line-height: 1.15; }
+    .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    /* TAMCN Picker Grid */
+    .tamcn-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .tamcn-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .tamcn-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+
+    .tamcn-card:active { border-color: var(--accent); }
+
+    .tamcn-code { font-weight: 800; font-size: 15px; color: var(--accent); }
+    .tamcn-nom { font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .tamcn-cat { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="light"] .badge { color: #1d4ed8; }
+    .badge-green { background: var(--green-bg); color: #4ade80; border: 1px solid var(--green-border); }
+    html[data-theme="light"] .badge-green { color: #15803d; }
+    .badge-red { background: var(--red-bg); color: #f87171; border: 1px solid var(--red-border); }
+    html[data-theme="light"] .badge-red { color: #b91c1c; }
+    .badge-amber { background: var(--amber-bg); color: #fbbf24; border: 1px solid var(--amber-border); }
+    html[data-theme="light"] .badge-amber { color: #b45309; }
+
+    /* Progress Bar */
+    .progress-wrap {
+      width: 100%;
+      height: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      transition: width 0.2s ease;
+      width: 0%;
+    }
+
+    /* Live Scan Feedback Banner */
+    .scan-banner {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      margin-bottom: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scan-banner.ok { background: var(--green-bg); border-color: var(--green-border); color: #4ade80; }
+    .scan-banner.dup { background: var(--amber-bg); border-color: var(--amber-border); color: #fbbf24; }
+    .scan-banner.err { background: var(--red-bg); border-color: var(--red-border); color: #f87171; }
+    html[data-theme="light"] .scan-banner.ok { color: #15803d; }
+    html[data-theme="light"] .scan-banner.dup { color: #b45309; }
+    html[data-theme="light"] .scan-banner.err { color: #b91c1c; }
+
+    /* Scan Input Bar (HID-friendly: no soft keyboard popup) */
+    .scan-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .scan-bar .input {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 600;
+    }
+
+    /* Filter Pills */
+    .pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Serial Item Rows */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      cursor: pointer;
+    }
+
+    .item-row.accounted {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .item-row.flash {
+      animation: flashRow 0.7s ease;
+    }
+
+    @keyframes flashRow {
+      0% { box-shadow: 0 0 0 3px #22c55e; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+
+    .item-sn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 15.5px;
+      font-weight: 800;
+      word-break: break-all;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 2px;
+    }
+
+    .nav-btn.active { color: var(--accent); }
+    .nav-ico { font-size: 20px; line-height: 1; }
+
+    /* Modal Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+      padding-bottom: calc(12px + var(--safe-bottom));
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title { font-size: 16px; font-weight: 800; }
+
+    /* Switch Row */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .switch-row:last-child { border-bottom: none; }
+
+    .toggle {
+      width: 48px;
+      height: 28px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 { margin: 0 0 6px 0; color: var(--text); font-size: 16px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + var(--safe-bottom) + 14px);
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="./icon-192.png" alt="USMC CMR" />
+        <div style="min-width:0;">
+          <div class="brand-title">USMC CMR Accountability</div>
+          <div class="brand-sub" id="headerCmrSub">No CMR loaded — Import PDF</div>
+        </div>
+      </div>
+      <div class="bt-pill" id="btStatusPill" title="Bluetooth HID Scanner Ready">
+        <span class="bt-dot"></span>
+        <span>BT Scanner Ready</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="container">
+
+        <!-- VIEW 1: ACCOUNTABILITY -->
+        <section id="view-accountability" class="view active">
+          <!-- Roster Launcher (shown when no active roster is open) -->
+          <div id="roster-home">
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-val" id="statTotalItems">0</div>
+                <div class="stat-lbl">Serialized</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="statTotalTamcns">0</div>
+                <div class="stat-lbl">TAMCNs</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="statTotalRosters">0</div>
+                <div class="stat-lbl">Rosters</div>
+              </div>
+            </div>
+
+            <!-- Saved / In-Progress Rosters -->
+            <div class="card" id="savedRostersCard" style="display:none;">
+              <div class="card-title">
+                <span>Saved &amp; Active Rosters</span>
+              </div>
+              <div id="savedRostersList" class="item-list"></div>
+            </div>
+
+            <!-- Pick TAMCN to Start Accountability -->
+            <div class="card">
+              <div class="card-title">
+                <span>Start Accountability by TAMCN</span>
+                <button class="btn btn-sm btn-primary" id="btnStartAllGear" style="display:none;">All Gear</button>
+              </div>
+              <div class="field">
+                <input type="search" id="tamcnSearchInput" class="input" placeholder="Search TAMCN, nomenclature, or category (e.g. A91007G, Laptop)..." />
+              </div>
+              <div id="tamcnPickerList" class="tamcn-grid"></div>
+              <div id="tamcnEmptyState" class="empty-state" style="display:none;">
+                <h3>No CMR Gear Loaded Yet</h3>
+                <p>Import your GCSS-MC CMR PDF in the <strong>Import CMR</strong> tab to start Bluetooth scanning accountability.</p>
+                <button class="btn btn-primary" onclick="switchView('import')">Go to Import CMR PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Live Scanning Roster -->
+          <div id="roster-active" style="display:none;">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:4px;">
+                <span id="activeRosterTitle" style="word-break:break-word;">TAMCN</span>
+                <button class="btn btn-sm" id="btnBackToRosters">← Back</button>
+              </div>
+              <div class="muted small" id="activeRosterSub"></div>
+
+              <div class="progress-wrap">
+                <div class="progress-fill" id="rosterProgressFill"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:10px;">
+                <span id="rosterProgressText">0 / 0 Accounted (0%)</span>
+                <span id="rosterRemainingText" style="color:var(--text-muted);">0 Missing</span>
+              </div>
+
+              <!-- Live Scan Status Banner -->
+              <div class="scan-banner" id="scanBanner">
+                <span id="scanBannerText">Ready — pull your Bluetooth scanner trigger anytime</span>
+                <button class="btn btn-sm" id="btnUndoScan" style="display:none;">Undo</button>
+              </div>
+
+              <!-- Scan Capture Bar (inputmode="none" prevents Android soft keyboard popup) -->
+              <div class="scan-bar">
+                <input type="text" id="hidScanInput" class="input" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Bluetooth HID Scan Ready (or tap Type)..." />
+                <button class="btn btn-sm" id="btnToggleSoftKb" title="Show on-screen keyboard to type a serial manually">Type</button>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="btn-row">
+                <button class="btn btn-sm btn-success" id="btnExportPdf">Save / Share PDF</button>
+                <button class="btn btn-sm" id="btnExportCsv">Export CSV</button>
+                <button class="btn btn-sm" id="btnEditConductedBy">Conducted By</button>
+              </div>
+            </div>
+
+            <!-- Filter & Search -->
+            <div class="pills" id="rosterFilterPills">
+              <button class="pill active" data-filter="all">All (<span id="cntAll">0</span>)</button>
+              <button class="pill" data-filter="missing">Missing (<span id="cntMissing">0</span>)</button>
+              <button class="pill" data-filter="accounted">Accounted (<span id="cntAccounted">0</span>)</button>
+            </div>
+            <div class="field">
+              <input type="search" id="rosterItemSearch" class="input" placeholder="Filter serial numbers in this roster..." />
+            </div>
+
+            <div id="rosterItemsList" class="item-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: INVENTORY -->
+        <section id="view-inventory" class="view">
+          <div class="card">
+            <div class="card-title">
+              <span>Serialized Gear Inventory</span>
+              <button class="btn btn-sm btn-primary" id="btnOpenAddItem">+ Add Gear</button>
+            </div>
+            <div class="field">
+              <input type="search" id="invSearchInput" class="input" placeholder="Search serial number, TAMCN, NSN, or nomenclature..." />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <select id="invTamcnFilter" class="select">
+                <option value="">All TAMCNs</option>
+              </select>
+            </div>
+          </div>
+          <div class="muted small" id="invCountLabel" style="margin:0 0 8px 4px;">0 items</div>
+          <div id="inventoryList" class="item-list"></div>
+        </section>
+
+        <!-- VIEW 3: IMPORT CMR -->
+        <section id="view-import" class="view">
+          <div class="card">
+            <div class="card-title">Import GCSS-MC CMR PDF (Offline)</div>
+            <p class="muted" style="margin-top:0;">
+              Select your GCSS-MC Consolidated Memorandum Receipt PDF from your phone storage. All parsing happens 100% locally on your Android device — no internet required.
+              Re-importing a newer CMR updates gear without duplicating serials or erasing your notes/QR pairings.
+            </p>
+            <input type="file" id="cmrPdfInput" accept="application/pdf,.pdf" style="display:none;" />
+            <button class="btn btn-primary btn-block" id="btnPickCmrPdf">Choose CMR PDF File</button>
+            <div id="importProgressBox" style="display:none; margin-top:12px;">
+              <div class="muted" id="importProgressText">Reading PDF...</div>
+              <div class="progress-wrap"><div class="progress-fill" id="importProgressFill" style="width:10%;"></div></div>
+            </div>
+            <div id="importResultBox" style="display:none; margin-top:12px;"></div>
+          </div>
+
+          <div class="card" id="cmrMetaCard" style="display:none;">
+            <div class="card-title">Current Loaded CMR Details</div>
+            <div id="cmrMetaDetails" class="muted" style="line-height:1.7;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Backup &amp; Restore Database (JSON)</div>
+            <p class="muted" style="margin-top:0;">Transfer your entire CMR gear list, replacement QR pairings, and accountability rosters between devices.</p>
+            <div class="btn-row">
+              <button class="btn btn-sm" id="btnExportBackup">Export JSON Backup</button>
+              <button class="btn btn-sm" id="btnImportBackup">Import JSON Backup</button>
+              <input type="file" id="backupJsonInput" accept="application/json,.json" style="display:none;" />
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SETTINGS -->
+        <section id="view-settings" class="view">
+          <div class="card">
+            <div class="card-title">Bluetooth HID Scanner Test</div>
+            <p class="muted small" style="margin-top:0;">
+              Pair your Netum NT-1228BL (or any Bluetooth HID scanner) in Android Bluetooth Settings, then pull the trigger below to verify DoD UII / 1D / QR decoding.
+            </p>
+            <div class="scan-bar">
+              <input type="text" id="scannerTestInput" class="input" inputmode="none" placeholder="Pull scanner trigger to test..." />
+              <button class="btn btn-sm" id="btnClearTest">Clear</button>
+            </div>
+            <div id="scannerTestOutput" class="muted small" style="font-family:monospace; white-space:pre-wrap; background:var(--bg); padding:10px; border-radius:8px; border:1px solid var(--border);">Waiting for scan...</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Preferences &amp; Scanner Options</div>
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:600;">Dark Tactical Theme</div>
+                <div class="muted small">Switch between Dark and High-Contrast Light mode</div>
+              </div>
+              <input type="checkbox" id="optDarkTheme" class="toggle" checked />
+            </div>
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:600;">Audio Scan Beeps</div>
+                <div class="muted small">Distinct tones for Accounted, Duplicate, and Missing</div>
+              </div>
+              <input type="checkbox" id="optSound" class="toggle" checked />
+            </div>
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:600;">Haptic Vibration</div>
+                <div class="muted small">Vibrate on scan confirmation or mismatch</div>
+              </div>
+              <input type="checkbox" id="optVibrate" class="toggle" checked />
+            </div>
+            <div class="field" style="margin-top:12px;">
+              <label for="optConductedBy">Default "Conducted By" (for PDF Reports)</label>
+              <input type="text" id="optConductedBy" class="input" placeholder="e.g. Sgt Morgan" />
+            </div>
+            <div class="field">
+              <label for="optStripPrefix">Strip Custom Scanner Prefix (optional)</label>
+              <input type="text" id="optStripPrefix" class="input" placeholder="Leave blank for Netum / standard HID" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="optStripSuffix">Strip Custom Scanner Suffix (optional)</label>
+              <input type="text" id="optStripSuffix" class="input" placeholder="Leave blank for Netum / standard HID" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Data Management</div>
+            <button class="btn btn-danger btn-block" id="btnResetAllData">Erase All Local Data</button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-view="accountability">
+        <span class="nav-ico">✓</span>
+        <span>Accountability</span>
+      </button>
+      <button class="nav-btn" data-view="inventory">
+        <span class="nav-ico">☰</span>
+        <span>Inventory</span>
+      </button>
+      <button class="nav-btn" data-view="import">
+        <span class="nav-ico">⬆</span>
+        <span>Import CMR</span>
+      </button>
+      <button class="nav-btn" data-view="settings">
+        <span class="nav-ico">⚙</span>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Item Detail / Edit Modal -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="modalItemTitle">Item Details</div>
+        <button class="btn btn-sm" onclick="closeModal('itemModal')">Close</button>
+      </div>
+      <div id="modalItemBody"></div>
+    </div>
+  </div>
+
+  <!-- Manual Add Gear Modal -->
+  <div class="modal-backdrop" id="addItemModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Add Manual Serialized Gear</div>
+        <button class="btn btn-sm" onclick="closeModal('addItemModal')">Close</button>
+      </div>
+      <div class="field">
+        <label>Serial Number *</label>
+        <input type="text" id="addSn" class="input" placeholder="e.g. 2MQ5120VBH" />
+      </div>
+      <div class="field">
+        <label>TAMCN *</label>
+        <input type="text" id="addTamcn" class="input" placeholder="e.g. A91007G" />
+      </div>
+      <div class="field">
+        <label>Nomenclature *</label>
+        <input type="text" id="addNom" class="input" placeholder="e.g. COMPUTER SYSTEM,LAPTOP" />
+      </div>
+      <div class="field">
+        <label>NSN (optional)</label>
+        <input type="text" id="addNsn" class="input" placeholder="e.g. 7010-01-702-8010" />
+      </div>
+      <div class="field">
+        <label>Notes (optional)</label>
+        <input type="text" id="addNote" class="input" placeholder="Location or remarks" />
+      </div>
+      <button class="btn btn-primary btn-block" id="btnSaveManualItem">Save Gear Item</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. OFFLINE PDF.JS WORKER CONFIG
+    // =========================================================================
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.js";
+    }
+
+    // =========================================================================
+    // 2. BARCODE / DoD IUID / REPLACEMENT QR PARSER (Ported from barcode_utils.py)
+    // =========================================================================
+    const AIM_PREFIX_RE = /^\](?:d|Q|C|A|E|I|G|H|L|M|X)[0-9A-Za-z]/;
+    const CUSTOM_QR_RE = /^CMR[\-_]?QR[\s:;_\-]+(.+)$/i;
+
+    function stripAimPrefix(rawStr) {
+      if (!rawStr) return "";
+      return String(rawStr).replace(AIM_PREFIX_RE, "");
+    }
+
+    function normalizeSerial(val) {
+      if (!val) return "";
+      let s = stripAimPrefix(String(val).trim()).toUpperCase();
+      if (s.startsWith("SN-")) s = s.slice(3).trim();
+      return s;
+    }
+
+    function applyCustomStrip(rawStr, stripPrefix = "", stripSuffix = "") {
+      let s = String(rawStr || "");
+      if (stripPrefix && s.startsWith(stripPrefix)) s = s.slice(stripPrefix.length);
+      if (stripSuffix && s.endsWith(stripSuffix)) s = s.slice(0, -stripSuffix.length);
+      return s;
+    }
+
+    function parseDodUid(rawData) {
+      if (!rawData) {
+        return { serial: "", part_no: "", cage: "", nsn: "", is_dod_uid: false, is_custom_qr: false, scan_type: "UNKNOWN", raw_payload: "" };
+      }
+      const rawStr = String(rawData).trim();
+      const cleaned = stripAimPrefix(rawStr.replace(/[\x04\r\n]/g, "").trim());
+
+      const mCustom = cleaned.match(CUSTOM_QR_RE);
+      if (mCustom) {
+        const sn = mCustom[1].trim().split("|")[0].trim().toUpperCase();
+        return { serial: sn, part_no: "", cage: "", nsn: "", is_dod_uid: false, is_custom_qr: true, scan_type: "REPLACEMENT_QR", raw_payload: rawStr };
+      }
+
+      const isDodUid =
+        cleaned.startsWith("[)>") ||
+        /[\x1d\x1e\x1f]/.test(cleaned) ||
+        /17V[A-Z0-9]{5}/.test(cleaned.toUpperCase());
+
+      let serial = "", partNo = "", cage = "", nsn = "";
+      const segments = cleaned.split(/[\x1d\x1e\x1f\*\s]+/).map(s => s.trim()).filter(Boolean);
+
+      for (const seg of segments) {
+        const up = seg.toUpperCase();
+        if (["[)>", "06", "05", "12", "[)>06"].includes(up)) continue;
+        if (up.startsWith("17V") && up.length > 3) cage = up.slice(3);
+        else if (up.startsWith("1P") && up.length > 2) partNo = up.slice(2);
+        else if (up.startsWith("12S") && up.length > 3) serial = up.slice(3);
+        else if (up.startsWith("SER") && up.length > 3) serial = up.slice(3);
+        else if (up.startsWith("SEQ") && up.length > 3) serial = up.slice(3);
+        else if (up.startsWith("18S") && up.length > 8) {
+          cage = cage || up.slice(3, 8);
+          serial = up.slice(8);
+        } else if (up.startsWith("S") && !up.startsWith("SN-") && up.length > 1 && isDodUid) {
+          serial = up.slice(1);
+        } else if (up.startsWith("N") && up.length === 14 && /^\d{13}$/.test(up.slice(1))) {
+          const d = up.slice(1);
+          nsn = `${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,9)}-${d.slice(9)}`;
+        }
+      }
+
+      if (isDodUid && !serial) {
+        const compact = cleaned.replace(/[\x00-\x1f\s]+/g, "").toUpperCase();
+        const mCage = compact.match(/17V([A-Z0-9]{5})/);
+        if (mCage) {
+          cage = cage || mCage[1];
+          const afterCage = compact.slice(mCage.index + mCage[0].length);
+          const mSer = afterCage.match(/(?:12S|S)([A-Z0-9\-\/]{4,})$/);
+          if (mSer) serial = mSer[1];
+          else {
+            const m1p = afterCage.match(/1P([A-Z0-9\-]+)/);
+            if (m1p) partNo = partNo || m1p[1];
+          }
+        }
+        if (!serial) {
+          const mAny = compact.match(/(?:12S|S)([A-Z0-9\-\/]{4,})$/);
+          if (mAny) serial = mAny[1];
+        }
+      }
+
+      if (!isDodUid && !serial) serial = normalizeSerial(cleaned);
+
+      return {
+        serial: normalizeSerial(serial),
+        part_no: partNo.trim().toUpperCase(),
+        cage: cage.trim().toUpperCase(),
+        nsn,
+        is_dod_uid: isDodUid,
+        is_custom_qr: false,
+        scan_type: isDodUid ? "UII_DATAMATRIX" : "BARCODE_1D",
+        raw_payload: rawStr,
+      };
+    }
+
+    function extractCandidateSerials(rawData, knownSerials = []) {
+      const parsed = parseDodUid(rawData);
+      const candidates = [];
+      if (parsed.serial) candidates.push(parsed.serial);
+
+      const rawClean = stripAimPrefix(String(rawData || "")).replace(/[\x00-\x1f\s]+/g, "").toUpperCase();
+      if (rawClean && !candidates.includes(rawClean)) candidates.push(rawClean);
+
+      if (knownSerials && knownSerials.length && rawClean) {
+        const sorted = [...knownSerials].sort((a, b) => b.length - a.length);
+        for (const sn of sorted) {
+          const up = sn.toUpperCase();
+          if (up.length >= 4 && (rawClean.endsWith(up) || rawClean.includes("S" + up))) {
+            if (!candidates.includes(up)) candidates.push(up);
+          }
+        }
+      }
+      return { parsed, candidates };
+    }
+
+    // =========================================================================
+    // 3. GCSS-MC CMR PDF PARSER (Ported from cmr_parser.py)
+    // =========================================================================
+    const CATEGORY_RULES = [
+      ["Laptops / Computers", ["A91007G", "COMPUTER SYSTEM", "LAPTOP", "WORKSTATION", "NOTEBOOK", "TABLET"]],
+      ["Radios & Comms", ["RADIO SET", "RADIO TERMINAL", "INTERFACE UNIT,COMM", "MODEM,COMMUNICATION", "COMMUNICATION SYSTE", "REMOTE CONTROL RADI", "TELEPHONE,SECURE"]],
+      ["SATCOM", ["SATELLITE COMMUNICA", "SATCOM"]],
+      ["Crypto / COMSEC", ["ENCRYPTION-DECRYPTI", "TRANSFER UNIT,CRYPT", "CRYPTO", "KG-", "SKL"]],
+      ["Navigation / GPS", ["NAVIGATION SET", "RECEIVER,RADIO NAVI", "DAGR", "GPS"]],
+      ["Test & Diagnostic Equipment", ["TEST SET", "ANALYZER", "OSCILLOSCOPE", "REFLECTOMETER", "ELECTRONIC MAINTENA"]],
+      ["Power & Chargers", ["CHARGER,BATTERY", "POWER SUPPLY", "GENERATOR", "BATTERY"]],
+      ["Tool Kits & Maintenance", ["TOOL KIT", "MAINTENANCE KIT", "GROUNDING KIT", "CABLE KIT"]],
+      ["Cases & Storage", ["BOX,SHIPPING", "DIGITAL DATA STORAG", "CASE", "TRANSIT"]],
+    ];
+
+    function classifyCategory(tamcn, nomenclature) {
+      const combined = `${tamcn || ""} ${nomenclature || ""}`.toUpperCase();
+      for (const [cat, kws] of CATEGORY_RULES) {
+        if (kws.some(kw => combined.includes(kw))) return cat;
+      }
+      return "Other Serialized Gear";
+    }
+
+    function formatNsn(nsnDigits) {
+      const digits = String(nsnDigits || "").replace(/[^0-9A-Za-z]/g, "");
+      if (digits.length === 13) {
+        return `${digits.slice(0,4)}-${digits.slice(4,6)}-${digits.slice(6,9)}-${digits.slice(9)}`;
+      }
+      return String(nsnDigits || "").trim();
+    }
+
+    function parseCurrency(valStr) {
+      if (!valStr) return 0;
+      const num = parseFloat(String(valStr).replace(/[^0-9.]/g, ""));
+      return isNaN(num) ? 0 : num;
+    }
+
+    function isPageChrome(line) {
+      const s = line.trim();
+      if (!s) return true;
+      if (s === "Global Combat Support System - Marine Corps" || s === "Consolidated Memorandum Receipt") return true;
+      if (/^\d+\s+of\s+\d+$/i.test(s)) return true;
+      if (/^\d{1,2}-[A-Za-z]{3}-\d{2,4}$/.test(s)) return true;
+      if (s.startsWith("I certify that the property as listed within this CMR")) return true;
+      if (/^_+$/.test(s)) return true;
+      return false;
+    }
+
+    async function extractPdfLines(arrayBuffer, onProgress) {
+      if (!window.pdfjsLib) throw new Error("PDF engine not loaded.");
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const totalPages = pdf.numPages;
+      const pagesLines = [];
+
+      for (let p = 1; p <= totalPages; p++) {
+        if (onProgress) onProgress(p, totalPages);
+        const page = await pdf.getPage(p);
+        const textContent = await page.getTextContent();
+        const rows = [];
+
+        for (const item of textContent.items) {
+          if (!item.str || !item.str.trim()) continue;
+          const x = item.transform[4];
+          const y = item.transform[5];
+          let row = rows.find(r => Math.abs(r.y - y) <= 2.8);
+          if (!row) {
+            row = { y, chunks: [] };
+            rows.push(row);
+          }
+          row.chunks.push({ x, str: item.str });
+        }
+
+        // Top-to-bottom (descending Y in PDF coords), left-to-right (ascending X)
+        rows.sort((a, b) => b.y - a.y);
+        const lines = rows.map(r => {
+          r.chunks.sort((a, b) => a.x - b.x);
+          return r.chunks.map(c => c.str).join(" ").replace(/\s+/g, " ").trim();
+        }).filter(Boolean);
+
+        pagesLines.push(lines);
+      }
+      return { totalPages, pagesLines };
+    }
+
+    async function parseCmrPdf(arrayBuffer, onProgress) {
+      const { totalPages, pagesLines } = await extractPdfLines(arrayBuffer, onProgress);
+
+      const metadata = {
+        cmr_date: "",
+        aac: "",
+        tac2_location: "",
+        accountable_officer: "",
+        responsible_officer: "",
+        subordinate_unit_code: "",
+        total_pages: totalPages,
+      };
+
+      const rawLines = [];
+      pagesLines.forEach((lines, pageIdx) => {
+        for (const line of lines) {
+          const stripped = line.trim();
+          if (pageIdx === 0 && !metadata.cmr_date && /^\d{1,2}-[A-Za-z]{3}-\d{2,4}$/.test(stripped)) {
+            metadata.cmr_date = stripped;
+          }
+          if (isPageChrome(stripped)) continue;
+          rawLines.push(stripped);
+        }
+      });
+
+      const contentLines = [];
+      for (const line of rawLines) {
+        if (line.startsWith("AAC:")) { metadata.aac = line.slice(4).trim(); continue; }
+        if (line.startsWith("TAC-2 Location:")) { metadata.tac2_location = line.slice(15).trim(); continue; }
+        if (line.startsWith("Accountable Officer:")) {
+          const mOff = line.match(/Accountable Officer:\s*(.*?)\s+Responsible Officer:\s*(.*)$/);
+          if (mOff) {
+            metadata.accountable_officer = mOff[1].trim();
+            metadata.responsible_officer = mOff[2].trim();
+          } else {
+            metadata.accountable_officer = line.slice(20).trim();
+          }
+          continue;
+        }
+        if (line.startsWith("Subordinate Unit Code:")) {
+          metadata.subordinate_unit_code = line.slice(22).trim();
+          continue;
+        }
+        contentLines.push(line);
+      }
+
+      const reTamcn = /^TAMCN:\s*([A-Z0-9]*)\s+Total On-Hand:\s*(\d+)\s+Total Price:\s*\$?([\d,]+\.\d{2})/i;
+      const reNsn = /^NSN:\s*([0-9A-Z\-]+)\s+Nomenclature:\s*(.*?)\s+UI:\s*([A-Z0-9]+)\s+SAC:\s*([A-Z0-9]*)\s*CIC:\s*([A-Z0-9]*)\s*Unit Price:\s*\$?([\d,]+\.\d{2})/i;
+      const reNsnTotal = /^NSN Total On-Hand:\s*(\d+)/i;
+      const reLocStart = /^Lot\/Serial Numbers Found at:\s*(.*)$/i;
+      const reLocEnd = /^Total On-Hand at this Location:\s*(\d+)\s+Extended Price:\s*\$?([\d,]+\.\d{2})/i;
+
+      const items = [];
+      const nonSerialized = [];
+      const warnings = [];
+      let curTamcn = "NO_TAMCN";
+      let curNsnInfo = null;
+      let inLocationBlock = false;
+      let locLines = [];
+      let serialLines = [];
+
+      function flushLocationBlock(expectedLocQty) {
+        if (!curNsnInfo) { locLines = []; serialLines = []; return; }
+        const locationStr = locLines.join(" ").replace(/\s+/g, " ").trim();
+        const stitchedTokens = [];
+        for (const sline of serialLines) {
+          for (const tok of sline.split(/\s+/).filter(Boolean)) {
+            if (stitchedTokens.length && stitchedTokens[stitchedTokens.length - 1].endsWith("-")) {
+              stitchedTokens[stitchedTokens.length - 1] += tok;
+            } else {
+              stitchedTokens.push(tok);
+            }
+          }
+        }
+        const tamcnKey = curTamcn || "NO_TAMCN";
+        if (stitchedTokens.length) {
+          for (const sn of stitchedTokens) {
+            const snClean = sn.trim().toUpperCase();
+            if (!snClean) continue;
+            items.push({
+              serial_number: snClean,
+              tamcn: tamcnKey,
+              nsn: curNsnInfo.nsn,
+              nsn_formatted: formatNsn(curNsnInfo.nsn),
+              nomenclature: curNsnInfo.nomenclature,
+              category: curNsnInfo.category,
+              ui: curNsnInfo.ui,
+              sac: curNsnInfo.sac,
+              cic: curNsnInfo.cic,
+              unit_price: curNsnInfo.unit_price,
+              location: locationStr,
+              condition: "Serviceable",
+              notes: "",
+              custom_qr: "",
+              active: true,
+            });
+          }
+          if (expectedLocQty && stitchedTokens.length !== expectedLocQty) {
+            warnings.push(`TAMCN ${tamcnKey}: parsed ${stitchedTokens.length} serial(s), CMR states ${expectedLocQty}.`);
+          }
+        } else {
+          nonSerialized.push({
+            tamcn: tamcnKey,
+            nsn: curNsnInfo.nsn,
+            nomenclature: curNsnInfo.nomenclature,
+            qty: expectedLocQty,
+          });
+        }
+        locLines = [];
+        serialLines = [];
+      }
+
+      const tac2Prefix = metadata.tac2_location ? metadata.tac2_location.slice(0, 30).toUpperCase() : "";
+
+      for (const line of contentLines) {
+        const mT = line.match(reTamcn);
+        if (mT) {
+          curTamcn = mT[1].trim().toUpperCase() || "NO_TAMCN";
+          inLocationBlock = false;
+          continue;
+        }
+        const mN = line.match(reNsn);
+        if (mN) {
+          const nomen = mN[2].replace(/\s+/g, " ").trim();
+          curNsnInfo = {
+            nsn: mN[1].trim().toUpperCase(),
+            nomenclature: nomen,
+            category: classifyCategory(curTamcn, nomen),
+            ui: mN[3].trim().toUpperCase(),
+            sac: mN[4].trim().toUpperCase(),
+            cic: mN[5].trim().toUpperCase(),
+            unit_price: parseCurrency(mN[6]),
+          };
+          inLocationBlock = false;
+          continue;
+        }
+        if (reNsnTotal.test(line)) continue;
+
+        const mLs = line.match(reLocStart);
+        if (mLs) {
+          inLocationBlock = true;
+          locLines = [mLs[1].trim()];
+          serialLines = [];
+          continue;
+        }
+        const mLe = line.match(reLocEnd);
+        if (mLe && inLocationBlock) {
+          flushLocationBlock(parseInt(mLe[1], 10));
+          inLocationBlock = false;
+          continue;
+        }
+        if (inLocationBlock) {
+          if (!serialLines.length && locLines.length === 1) {
+            if (metadata.tac2_location && metadata.tac2_location.toUpperCase().endsWith(line.toUpperCase())) {
+              locLines.push(line);
+              continue;
+            }
+            if (tac2Prefix && line.toUpperCase().startsWith(tac2Prefix)) {
+              locLines.push(line);
+              continue;
+            }
+          }
+          serialLines.push(line);
+        }
+      }
+
+      return { metadata, items, nonSerialized, warnings };
+    }
+
+    // =========================================================================
+    // 4. INDEXEDDB STORAGE LAYER (Persistent on Android WebView)
+    // =========================================================================
+    const DB_NAME = "usmc_cmr_accountability_db";
+    const DB_VERSION = 1;
+    let idb = null;
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("state")) {
+            db.createObjectStore("state", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = () => { idb = req.result; resolve(idb); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGet(key) {
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction("state", "readonly");
+        const req = tx.objectStore("state").get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbSet(key, value) {
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction("state", "readwrite");
+        tx.objectStore("state").put({ key, value });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // =========================================================================
+    // 5. APP STATE
+    // =========================================================================
+    const state = {
+      cmrMeta: null,
+      items: [],          // Array of gear items keyed logically by serial_number + tamcn
+      rosters: [],        // Array of saved accountability rosters
+      settings: {
+        darkTheme: true,
+        sound: true,
+        vibrate: true,
+        conductedBy: "",
+        stripPrefix: "",
+        stripSuffix: "",
+      },
+      activeRosterId: null,
+      rosterFilter: "all",
+      lastScannedItemKey: null,
+      softKbEnabled: false,
+    };
+
+    function itemKey(sn, tamcn) {
+      return `${normalizeSerial(sn)}::${(tamcn || "NO_TAMCN").toUpperCase()}`;
+    }
+
+    async function loadAppState() {
+      await openDb();
+      const savedMeta = await dbGet("cmrMeta");
+      const savedItems = await dbGet("items");
+      const savedRosters = await dbGet("rosters");
+      const savedSettings = await dbGet("settings");
+
+      if (savedMeta) state.cmrMeta = savedMeta;
+      if (Array.isArray(savedItems)) state.items = savedItems;
+      if (Array.isArray(savedRosters)) state.rosters = savedRosters;
+      if (savedSettings) Object.assign(state.settings, savedSettings);
+
+      applyTheme();
+      syncSettingsUI();
+      renderAll();
+    }
+
+    async function persistState() {
+      await dbSet("cmrMeta", state.cmrMeta);
+      await dbSet("items", state.items);
+      await dbSet("rosters", state.rosters);
+      await dbSet("settings", state.settings);
+    }
+
+    // =========================================================================
+    // 6. AUDIO & HAPTICS FEEDBACK
+    // =========================================================================
+    let audioCtx = null;
+    function playTone(type) {
+      if (state.settings.vibrate && navigator.vibrate) {
+        if (type === "ok") navigator.vibrate(45);
+        else if (type === "dup") navigator.vibrate([35, 45, 35]);
+        else navigator.vibrate([120, 60, 120]);
+      }
+      if (!state.settings.sound) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        const beep = (freq, start, dur, wave = "sine") => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.16, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + dur);
+        };
+
+        if (type === "ok") {
+          beep(880, now, 0.08);
+          beep(1320, now + 0.08, 0.11);
+        } else if (type === "dup") {
+          beep(640, now, 0.07);
+          beep(640, now + 0.1, 0.07);
+        } else {
+          beep(240, now, 0.18, "sawtooth");
+        }
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // =========================================================================
+    // 7. NAVIGATION & THEME
+    // =========================================================================
+    function switchView(viewName) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === viewName);
+      });
+      if (viewName === "inventory") renderInventory();
+      if (viewName === "accountability") renderAccountability();
+      if (viewName === "import") renderImportMeta();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    function applyTheme() {
+      const theme = state.settings.darkTheme ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#0f172a" : "#ffffff");
+    }
+
+    function syncSettingsUI() {
+      document.getElementById("optDarkTheme").checked = !!state.settings.darkTheme;
+      document.getElementById("optSound").checked = !!state.settings.sound;
+      document.getElementById("optVibrate").checked = !!state.settings.vibrate;
+      document.getElementById("optConductedBy").value = state.settings.conductedBy || "";
+      document.getElementById("optStripPrefix").value = state.settings.stripPrefix || "";
+      document.getElementById("optStripSuffix").value = state.settings.stripSuffix || "";
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    // =========================================================================
+    // 8. BLUETOOTH HID SCANNER ENGINE (Global + Focus-Free Capture)
+    // =========================================================================
+    let hidBuffer = "";
+    let hidTimer = null;
+    let lastKeyTime = 0;
+
+    function flushHidBuffer() {
+      const payload = hidBuffer.trim();
+      hidBuffer = "";
+      clearTimeout(hidTimer);
+      hidTimer = null;
+      if (payload.length >= 2) {
+        routeIncomingScan(payload);
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      // Ignore if modal is open or user is typing in a normal text field
+      const active = document.activeElement;
+      const isScanField = active && (active.id === "hidScanInput" || active.id === "scannerTestInput");
+      const isNormalInput = active && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName) && !isScanField;
+      if (isNormalInput) return;
+
+      if (e.key === "Enter" || e.key === "Tab") {
+        if (isScanField && active.value.trim()) {
+          e.preventDefault();
+          const val = active.value.trim();
+          active.value = "";
+          routeIncomingScan(val, active.id === "scannerTestInput");
+          return;
+        }
+        if (hidBuffer.trim()) {
+          e.preventDefault();
+          flushHidBuffer();
+        }
+        return;
+      }
+
+      // If focused directly on scan input, let it collect naturally until Enter
+      if (isScanField) return;
+
+      // Global background HID burst capture (even if nothing is focused!)
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key.length === 1) {
+        const now = Date.now();
+        if (now - lastKeyTime > 250) hidBuffer = "";
+        lastKeyTime = now;
+        hidBuffer += e.key;
+        clearTimeout(hidTimer);
+        // Auto-flush if scanner doesn't send trailing Enter
+        hidTimer = setTimeout(() => {
+          if (hidBuffer.length >= 4) flushHidBuffer();
+          else hidBuffer = "";
+        }, 220);
+      }
+    });
+
+    function routeIncomingScan(rawPayload, forceTestMode = false) {
+      const stripped = applyCustomStrip(rawPayload, state.settings.stripPrefix, state.settings.stripSuffix);
+      const settingsActive = document.getElementById("view-settings").classList.contains("active");
+
+      if (forceTestMode || settingsActive) {
+        const parsed = parseDodUid(stripped);
+        document.getElementById("scannerTestOutput").textContent =
+          `RAW:      ${rawPayload}\n` +
+          `TYPE:     ${parsed.scan_type}\n` +
+          `SERIAL:   ${parsed.serial || "(none)"}\n` +
+          `CAGE/PN:  ${parsed.cage || "—"} / ${parsed.part_no || "—"}`;
+        playTone("ok");
+        return;
+      }
+
+      if (state.activeRosterId) {
+        handleRosterScan(stripped);
+      } else {
+        // Quick lookup if user scans outside an active roster
+        const known = state.items.map(i => i.serial_number);
+        const { candidates } = extractCandidateSerials(stripped, known);
+        const hit = state.items.find(i =>
+          candidates.includes(i.serial_number) ||
+          (i.custom_qr && i.custom_qr.toUpperCase() === stripped.toUpperCase())
+        );
+        if (hit) {
+          playTone("ok");
+          showToast(`Found ${hit.serial_number} (${hit.tamcn} — ${hit.nomenclature})`);
+        } else {
+          playTone("err");
+          showToast(`Scanned "${stripped}" — open a TAMCN roster to scan accountability`);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. ACCOUNTABILITY ROSTER LOGIC
+    // =========================================================================
+    function formatNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function getActiveRoster() {
+      return state.rosters.find(r => r.id === state.activeRosterId) || null;
+    }
+
+    async function startNewRoster(scopeType, scopeValue, nomenclature) {
+      let matching = [];
+      let name = "";
+      let tamcnLabel = "";
+
+      if (scopeType === "tamcn") {
+        matching = state.items.filter(i => i.tamcn === scopeValue && i.active !== false);
+        name = `TAMCN ${scopeValue} (${nomenclature}) Accountability`;
+        tamcnLabel = scopeValue;
+      } else {
+        matching = state.items.filter(i => i.active !== false);
+        name = "ALL CMR Serialized Gear Accountability";
+        tamcnLabel = "ALL";
+      }
+
+      if (!matching.length) {
+        showToast("No serialized items found in that scope.");
+        return;
+      }
+
+      const roster = {
+        id: "r_" + Date.now(),
+        roster_name: name,
+        tamcn: tamcnLabel,
+        nomenclature: nomenclature || "All Serialized Equipment",
+        started_at: formatNow(),
+        completed_at: "",
+        conducted_by: state.settings.conductedBy || "",
+        status: "IN PROGRESS",
+        items: matching.map(i => ({
+          key: itemKey(i.serial_number, i.tamcn),
+          serial_number: i.serial_number,
+          tamcn: i.tamcn,
+          nsn: i.nsn_formatted || i.nsn || "",
+          nomenclature: i.nomenclature || "",
+          custom_qr: i.custom_qr || "",
+          accounted: false,
+          scanned_at: "",
+          method: "",
+          condition: i.condition || "Serviceable",
+          notes: i.notes || "",
+        })),
+      };
+
+      state.rosters.unshift(roster);
+      state.activeRosterId = roster.id;
+      state.rosterFilter = "all";
+      state.lastScannedItemKey = null;
+      await persistState();
+      renderAccountability();
+      setScanBanner("neutral", `Roster started (${roster.items.length} items) — pull Bluetooth scanner trigger`);
+    }
+
+    function updateRosterStatus(roster) {
+      const total = roster.items.length;
+      const acc = roster.items.filter(i => i.accounted).length;
+      if (total > 0 && acc === total) {
+        roster.status = "COMPLETE";
+        if (!roster.completed_at) roster.completed_at = formatNow();
+      } else {
+        roster.status = "IN PROGRESS";
+        roster.completed_at = "";
+      }
+    }
+
+    async function handleRosterScan(rawPayload) {
+      const roster = getActiveRoster();
+      if (!roster) return;
+
+      const knownInRoster = roster.items.map(i => i.serial_number);
+      const { parsed, candidates } = extractCandidateSerials(rawPayload, knownInRoster);
+      const rawUp = rawPayload.trim().toUpperCase();
+
+      let match = roster.items.find(it =>
+        (it.custom_qr && it.custom_qr.toUpperCase() === rawUp) ||
+        candidates.includes(it.serial_number.toUpperCase())
+      );
+
+      // Also check global item custom_qr pairings mapped to this serial
+      if (!match) {
+        const globalQrMatch = state.items.find(gi => gi.custom_qr && gi.custom_qr.toUpperCase() === rawUp);
+        if (globalQrMatch) {
+          match = roster.items.find(it => it.serial_number === globalQrMatch.serial_number && it.tamcn === globalQrMatch.tamcn);
+        }
+      }
+
+      if (match) {
+        if (match.accounted) {
+          playTone("dup");
+          setScanBanner("dup", `ALREADY SCANNED: ${match.serial_number} (${match.scanned_at})`);
+          highlightRosterRow(match.key);
+          return;
+        }
+        match.accounted = true;
+        match.scanned_at = formatNow();
+        match.method = parsed.scan_type || "BARCODE_1D";
+        state.lastScannedItemKey = match.key;
+        updateRosterStatus(roster);
+        await persistState();
+        playTone("ok");
+
+        const accCount = roster.items.filter(i => i.accounted).length;
+        const msg = accCount === roster.items.length
+          ? `100% COMPLETE! Last item: ${match.serial_number}`
+          : `ACCOUNTED (${accCount}/${roster.items.length}): ${match.serial_number}`;
+        setScanBanner("ok", msg, true);
+        renderActiveRoster();
+        highlightRosterRow(match.key);
+      } else {
+        // Check if serial belongs to a DIFFERENT TAMCN in the CMR
+        const allKnown = state.items.map(i => i.serial_number);
+        const { candidates: allCands } = extractCandidateSerials(rawPayload, allKnown);
+        const other = state.items.find(i => allCands.includes(i.serial_number.toUpperCase()));
+        playTone("err");
+        if (other) {
+          setScanBanner("err", `WRONG TAMCN: ${other.serial_number} belongs to ${other.tamcn} (${other.nomenclature})`);
+        } else {
+          setScanBanner("err", `NOT FOUND in ${roster.tamcn}: "${parsed.serial || rawPayload}"`);
+        }
+      }
+    }
+
+    function setScanBanner(kind, text, showUndo = false) {
+      const el = document.getElementById("scanBanner");
+      el.className = "scan-banner" + (kind === "ok" ? " ok" : kind === "dup" ? " dup" : kind === "err" ? " err" : "");
+      document.getElementById("scanBannerText").textContent = text;
+      document.getElementById("btnUndoScan").style.display = showUndo ? "inline-flex" : "none";
+    }
+
+    function highlightRosterRow(key) {
+      const el = document.querySelector(`[data-item-key="${CSS.escape(key)}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        el.classList.remove("flash");
+        void el.offsetWidth;
+        el.classList.add("flash");
+      }
+    }
+
+    // =========================================================================
+    // 10. RENDERERS
+    // =========================================================================
+    function renderAll() {
+      renderHeader();
+      renderAccountability();
+      renderInventory();
+      renderImportMeta();
+    }
+
+    function renderHeader() {
+      const sub = document.getElementById("headerCmrSub");
+      if (state.cmrMeta && (state.cmrMeta.aac || state.cmrMeta.cmr_date)) {
+        sub.textContent = `AAC ${state.cmrMeta.aac || "—"} • ${state.cmrMeta.subordinate_unit_code || ""} • CMR ${state.cmrMeta.cmr_date || ""}`;
+      } else if (state.items.length) {
+        sub.textContent = `${state.items.length} serialized items loaded`;
+      } else {
+        sub.textContent = "No CMR loaded — Import PDF";
+      }
+    }
+
+    function getTamcnGroups() {
+      const map = new Map();
+      for (const it of state.items) {
+        if (it.active === false) continue;
+        const t = it.tamcn || "NO_TAMCN";
+        if (!map.has(t)) {
+          map.set(t, { tamcn: t, nomenclature: it.nomenclature || "", category: it.category || "Other", count: 0 });
+        }
+        map.get(t).count++;
+      }
+      return Array.from(map.values()).sort((a, b) => b.count - a.count || a.tamcn.localeCompare(b.tamcn));
+    }
+
+    function renderAccountability() {
+      const roster = getActiveRoster();
+      document.getElementById("roster-home").style.display = roster ? "none" : "block";
+      document.getElementById("roster-active").style.display = roster ? "block" : "none";
+
+      if (roster) {
+        renderActiveRoster();
+        return;
+      }
+
+      const groups = getTamcnGroups();
+      document.getElementById("statTotalItems").textContent = state.items.filter(i => i.active !== false).length;
+      document.getElementById("statTotalTamcns").textContent = groups.length;
+      document.getElementById("statTotalRosters").textContent = state.rosters.length;
+
+      // Saved Rosters
+      const savedCard = document.getElementById("savedRostersCard");
+      const savedList = document.getElementById("savedRostersList");
+      if (state.rosters.length) {
+        savedCard.style.display = "block";
+        savedList.innerHTML = state.rosters.map(r => {
+          const acc = r.items.filter(i => i.accounted).length;
+          const tot = r.items.length;
+          const pct = tot ? Math.round((acc / tot) * 100) : 0;
+          const badgeClass = acc === tot && tot > 0 ? "badge-green" : "badge-amber";
+          return `
+            <div class="item-row" onclick="openRoster('${r.id}')">
+              <div style="min-width:0;">
+                <div style="font-weight:700; font-size:14px;">${escapeHtml(r.tamcn)} — ${escapeHtml(r.nomenclature)}</div>
+                <div class="item-meta">${escapeHtml(r.started_at)} • ${acc}/${tot} (${pct}%)</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <span class="badge ${badgeClass}">${r.status}</span>
+                <button class="btn btn-sm" onclick="event.stopPropagation(); deleteRoster('${r.id}')" title="Delete roster">✕</button>
+              </div>
+            </div>`;
+        }).join("");
+      } else {
+        savedCard.style.display = "none";
+      }
+
+      // TAMCN Picker
+      const q = (document.getElementById("tamcnSearchInput").value || "").trim().toLowerCase();
+      const filtered = groups.filter(g =>
+        !q ||
+        g.tamcn.toLowerCase().includes(q) ||
+        g.nomenclature.toLowerCase().includes(q) ||
+        g.category.toLowerCase().includes(q)
+      );
+
+      document.getElementById("btnStartAllGear").style.display = groups.length ? "inline-flex" : "none";
+      document.getElementById("tamcnEmptyState").style.display = groups.length ? "none" : "block";
+
+      document.getElementById("tamcnPickerList").innerHTML = filtered.map(g => `
+        <button class="tamcn-card" onclick="startNewRoster('tamcn', '${escapeAttr(g.tamcn)}', '${escapeAttr(g.nomenclature)}')">
+          <div style="min-width:0;">
+            <div class="tamcn-code">${escapeHtml(g.tamcn)}</div>
+            <div class="tamcn-nom">${escapeHtml(g.nomenclature)}</div>
+            <div class="tamcn-cat">${escapeHtml(g.category)}</div>
+          </div>
+          <span class="badge">${g.count}</span>
+        </button>
+      `).join("");
+    }
+
+    function openRoster(id) {
+      state.activeRosterId = id;
+      state.rosterFilter = "all";
+      state.lastScannedItemKey = null;
+      renderAccountability();
+      setScanBanner("neutral", "Roster resumed — pull your Bluetooth scanner trigger anytime");
+    }
+
+    async function deleteRoster(id) {
+      if (!confirm("Delete this saved accountability roster?")) return;
+      state.rosters = state.rosters.filter(r => r.id !== id);
+      if (state.activeRosterId === id) state.activeRosterId = null;
+      await persistState();
+      renderAccountability();
+    }
+
+    function renderActiveRoster() {
+      const roster = getActiveRoster();
+      if (!roster) return;
+
+      const total = roster.items.length;
+      const accounted = roster.items.filter(i => i.accounted).length;
+      const missing = total - accounted;
+      const pct = total ? Math.round((accounted / total) * 100) : 0;
+
+      document.getElementById("activeRosterTitle").textContent = `${roster.tamcn} — ${roster.nomenclature}`;
+      document.getElementById("activeRosterSub").textContent =
+        `Started: ${roster.started_at}` + (roster.conducted_by ? ` • By: ${roster.conducted_by}` : "");
+      document.getElementById("rosterProgressFill").style.width = `${pct}%`;
+      document.getElementById("rosterProgressText").textContent = `${accounted} / ${total} Accounted (${pct}%)`;
+      document.getElementById("rosterRemainingText").textContent = missing === 0 ? "100% Complete" : `${missing} Missing`;
+
+      document.getElementById("cntAll").textContent = total;
+      document.getElementById("cntMissing").textContent = missing;
+      document.getElementById("cntAccounted").textContent = accounted;
+
+      document.querySelectorAll("#rosterFilterPills .pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.filter === state.rosterFilter);
+      });
+
+      const q = (document.getElementById("rosterItemSearch").value || "").trim().toLowerCase();
+      const visible = roster.items.filter(it => {
+        if (state.rosterFilter === "missing" && it.accounted) return false;
+        if (state.rosterFilter === "accounted" && !it.accounted) return false;
+        if (q && !it.serial_number.toLowerCase().includes(q) && !it.tamcn.toLowerCase().includes(q) && !(it.notes || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById("rosterItemsList");
+      if (!visible.length) {
+        listEl.innerHTML = `<div class="empty-state"><h3>No items match this filter</h3></div>`;
+        return;
+      }
+
+      listEl.innerHTML = visible.map(it => `
+        <div class="item-row ${it.accounted ? "accounted" : ""}" data-item-key="${escapeAttr(it.key)}" onclick="openRosterItemModal('${escapeAttr(it.key)}')">
+          <div style="min-width:0;">
+            <div class="item-sn">${escapeHtml(it.serial_number)}</div>
+            <div class="item-meta">
+              ${escapeHtml(it.tamcn)} • NSN ${escapeHtml(it.nsn || "—")}
+              ${it.scanned_at ? ` • ${escapeHtml(it.scanned_at.split(" ")[1] || it.scanned_at)} (${escapeHtml(it.method)})` : ""}
+              ${it.notes ? ` • Note: ${escapeHtml(it.notes)}` : ""}
+            </div>
+          </div>
+          <span class="badge ${it.accounted ? "badge-green" : "badge-red"}">
+            ${it.accounted ? "ACCOUNTED" : "MISSING"}
+          </span>
+        </div>
+      `).join("");
+    }
+
+    function openRosterItemModal(key) {
+      const roster = getActiveRoster();
+      if (!roster) return;
+      const it = roster.items.find(x => x.key === key);
+      if (!it) return;
+
+      document.getElementById("modalItemTitle").textContent = `Serial: ${it.serial_number}`;
+      document.getElementById("modalItemBody").innerHTML = `
+        <div class="muted small" style="margin-bottom:12px;">
+          <strong>TAMCN:</strong> ${escapeHtml(it.tamcn)}<br/>
+          <strong>Nomenclature:</strong> ${escapeHtml(it.nomenclature)}<br/>
+          <strong>NSN:</strong> ${escapeHtml(it.nsn || "—")}<br/>
+          <strong>Status:</strong> ${it.accounted ? `ACCOUNTED (${escapeHtml(it.scanned_at)} via ${escapeHtml(it.method)})` : "MISSING / UNSCANNED"}
+        </div>
+        <div class="field">
+          <label>Condition</label>
+          <select id="editItemCond" class="select">
+            ${["Serviceable", "Unserviceable", "Missing Tag", "Needs Repair"].map(c => `<option value="${c}" ${it.condition === c ? "selected" : ""}>${c}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea id="editItemNotes" class="textarea" placeholder="Add remarks...">${escapeHtml(it.notes || "")}</textarea>
+        </div>
+        <div class="field">
+          <label>Paired Replacement QR Payload (optional)</label>
+          <input type="text" id="editItemQr" class="input" value="${escapeAttr(it.custom_qr || "")}" placeholder="e.g. CMRQR-${escapeAttr(it.serial_number)}" />
+        </div>
+        <div class="btn-row">
+          <button class="btn ${it.accounted ? "btn-danger" : "btn-success"}" style="flex:1;" onclick="toggleRosterItemAccounted('${escapeAttr(key)}')">
+            ${it.accounted ? "Mark Unaccounted" : "Mark Accounted (Manual)"}
+          </button>
+          <button class="btn btn-primary" style="flex:1;" onclick="saveRosterItemDetails('${escapeAttr(key)}')">Save Details</button>
+        </div>
+      `;
+      openModal("itemModal");
+    }
+
+    async function toggleRosterItemAccounted(key) {
+      const roster = getActiveRoster();
+      const it = roster && roster.items.find(x => x.key === key);
+      if (!it) return;
+      it.accounted = !it.accounted;
+      it.scanned_at = it.accounted ? formatNow() : "";
+      it.method = it.accounted ? "MANUAL" : "";
+      updateRosterStatus(roster);
+      await persistState();
+      closeModal("itemModal");
+      renderActiveRoster();
+    }
+
+    async function saveRosterItemDetails(key) {
+      const roster = getActiveRoster();
+      const it = roster && roster.items.find(x => x.key === key);
+      if (!it) return;
+      it.condition = document.getElementById("editItemCond").value;
+      it.notes = document.getElementById("editItemNotes").value.trim();
+      it.custom_qr = document.getElementById("editItemQr").value.trim();
+
+      // Sync back to master inventory item too
+      const master = state.items.find(g => itemKey(g.serial_number, g.tamcn) === key);
+      if (master) {
+        master.condition = it.condition;
+        master.notes = it.notes;
+        master.custom_qr = it.custom_qr;
+      }
+      await persistState();
+      closeModal("itemModal");
+      renderActiveRoster();
+      showToast("Item details saved");
+    }
+
+    // Inventory Renderer
+    function renderInventory() {
+      const sel = document.getElementById("invTamcnFilter");
+      const currentVal = sel.value;
+      const groups = getTamcnGroups();
+      sel.innerHTML = `<option value="">All TAMCNs (${state.items.length})</option>` +
+        groups.map(g => `<option value="${escapeAttr(g.tamcn)}">${escapeHtml(g.tamcn)} — ${escapeHtml(g.nomenclature)} (${g.count})</option>`).join("");
+      sel.value = currentVal;
+
+      const q = (document.getElementById("invSearchInput").value || "").trim().toLowerCase();
+      const tFilter = sel.value;
+      const filtered = state.items.filter(it => {
+        if (tFilter && it.tamcn !== tFilter) return false;
+        if (q) {
+          const hay = `${it.serial_number} ${it.tamcn} ${it.nsn_formatted || it.nsn} ${it.nomenclature} ${it.notes || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("invCountLabel").textContent = `Showing ${Math.min(filtered.length, 250)} of ${filtered.length} items`;
+      const slice = filtered.slice(0, 250);
+      document.getElementById("inventoryList").innerHTML = slice.length
+        ? slice.map(it => `
+          <div class="item-row" onclick="openMasterItemModal('${escapeAttr(itemKey(it.serial_number, it.tamcn))}')">
+            <div style="min-width:0;">
+              <div class="item-sn">${escapeHtml(it.serial_number)}</div>
+              <div class="item-meta">${escapeHtml(it.tamcn)} • ${escapeHtml(it.nomenclature)}</div>
+            </div>
+            <span class="badge">${escapeHtml(it.category || "Gear")}</span>
+          </div>`).join("")
+        : `<div class="empty-state"><h3>No matching gear</h3></div>`;
+    }
+
+    function openMasterItemModal(key) {
+      const it = state.items.find(g => itemKey(g.serial_number, g.tamcn) === key);
+      if (!it) return;
+      document.getElementById("modalItemTitle").textContent = `Gear: ${it.serial_number}`;
+      document.getElementById("modalItemBody").innerHTML = `
+        <div class="muted small" style="margin-bottom:12px;">
+          <strong>TAMCN:</strong> ${escapeHtml(it.tamcn)}<br/>
+          <strong>Nomenclature:</strong> ${escapeHtml(it.nomenclature)}<br/>
+          <strong>NSN:</strong> ${escapeHtml(it.nsn_formatted || it.nsn || "—")}<br/>
+          <strong>Category:</strong> ${escapeHtml(it.category || "—")}<br/>
+          <strong>Location:</strong> ${escapeHtml(it.location || "—")}
+        </div>
+        <div class="field">
+          <label>Condition</label>
+          <select id="mCond" class="select">
+            ${["Serviceable", "Unserviceable", "Missing Tag", "Needs Repair"].map(c => `<option value="${c}" ${it.condition === c ? "selected" : ""}>${c}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea id="mNotes" class="textarea">${escapeHtml(it.notes || "")}</textarea>
+        </div>
+        <div class="field">
+          <label>Replacement QR Payload</label>
+          <input type="text" id="mQr" class="input" value="${escapeAttr(it.custom_qr || "")}" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" style="flex:1;" onclick="saveMasterItem('${escapeAttr(key)}')">Save Changes</button>
+          <button class="btn btn-danger" onclick="deleteMasterItem('${escapeAttr(key)}')">Delete</button>
+        </div>
+      `;
+      openModal("itemModal");
+    }
+
+    async function saveMasterItem(key) {
+      const it = state.items.find(g => itemKey(g.serial_number, g.tamcn) === key);
+      if (!it) return;
+      it.condition = document.getElementById("mCond").value;
+      it.notes = document.getElementById("mNotes").value.trim();
+      it.custom_qr = document.getElementById("mQr").value.trim();
+      await persistState();
+      closeModal("itemModal");
+      renderInventory();
+      showToast("Saved");
+    }
+
+    async function deleteMasterItem(key) {
+      if (!confirm("Delete this serialized item from local inventory?")) return;
+      state.items = state.items.filter(g => itemKey(g.serial_number, g.tamcn) !== key);
+      await persistState();
+      closeModal("itemModal");
+      renderAll();
+      showToast("Item deleted");
+    }
+
+    function renderImportMeta() {
+      const card = document.getElementById("cmrMetaCard");
+      const box = document.getElementById("cmrMetaDetails");
+      if (!state.cmrMeta) { card.style.display = "none"; return; }
+      card.style.display = "block";
+      const m = state.cmrMeta;
+      box.innerHTML = `
+        <strong>CMR Date:</strong> ${escapeHtml(m.cmr_date || "—")}<br/>
+        <strong>AAC / Sub-Unit:</strong> ${escapeHtml(m.aac || "—")} / ${escapeHtml(m.subordinate_unit_code || "—")}<br/>
+        <strong>Accountable Officer:</strong> ${escapeHtml(m.accountable_officer || "—")}<br/>
+        <strong>Responsible Officer:</strong> ${escapeHtml(m.responsible_officer || "—")}<br/>
+        <strong>Total Pages Parsed:</strong> ${m.total_pages || 0}
+      `;
+    }
+
+    // =========================================================================
+    // 11. EXPORT PDF & CSV (Native Android Share + Browser Download Fallback)
+    // =========================================================================
+    async function saveOrShareFile(filename, base64Data, mimeType) {
+      const Cap = window.Capacitor;
+      if (Cap && Cap.Plugins && Cap.Plugins.Filesystem && Cap.Plugins.Share) {
+        try {
+          const writeRes = await Cap.Plugins.Filesystem.writeFile({
+            path: filename,
+            data: base64Data,
+            directory: "CACHE",
+          });
+          await Cap.Plugins.Share.share({
+            title: filename,
+            text: `USMC CMR Accountability Report: ${filename}`,
+            url: writeRes.uri,
+            dialogTitle: "Save or Share Accountability Report",
+          });
+          return;
+        } catch (err) {
+          console.warn("Capacitor Share fallback:", err);
+        }
+      }
+      // Browser fallback
+      const bin = atob(base64Data);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast(`Downloaded ${filename}`);
+    }
+
+    async function exportActiveRosterPdf() {
+      const roster = getActiveRoster();
+      if (!roster) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("PDF generator not available.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+      const cmr = state.cmrMeta || {};
+      const total = roster.items.length;
+      const acc = roster.items.filter(i => i.accounted).length;
+      const missing = total - acc;
+      const isComplete = total > 0 && missing === 0;
+
+      // Title
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(15);
+      doc.setTextColor(15, 23, 42);
+      doc.text("CONSOLIDATED MEMORANDUM RECEIPT (CMR) ACCOUNTABILITY REPORT", 36, 42, { maxWidth: 540 });
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Generated: ${formatNow()}  |  Mobile Roster`, 36, 62);
+
+      // Status Banner
+      doc.setFillColor(isComplete ? 22 : 180, isComplete ? 128 : 83, isComplete ? 61 : 9);
+      doc.rect(36, 72, 540, 24, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.setTextColor(255, 255, 255);
+      const bannerTxt = isComplete
+        ? "100% COMPLETE — ALL ITEMS ACCOUNTED FOR"
+        : `INCOMPLETE — ${acc} OF ${total} ACCOUNTED (${missing} MISSING / UNSCANNED)`;
+      doc.text(bannerTxt, 306, 88, { align: "center" });
+
+      // Metadata Table (clean wrapping, zero overlap)
+      doc.autoTable({
+        startY: 104,
+        margin: { left: 36, right: 36 },
+        theme: "grid",
+        styles: { fontSize: 8.5, cellPadding: 4.5, overflow: "linebreak", textColor: [15, 23, 42] },
+        columnStyles: {
+          0: { fontStyle: "bold", fillColor: [241, 245, 249], cellWidth: 98 },
+          1: { cellWidth: 172 },
+          2: { fontStyle: "bold", fillColor: [241, 245, 249], cellWidth: 98 },
+          3: { cellWidth: 172 },
+        },
+        body: [
+          ["Roster / Scope:", roster.roster_name, "TAMCN:", roster.tamcn],
+          ["Nomenclature:", roster.nomenclature, "Total Items:", `${acc} / ${total}`],
+          ["Accountable Officer:", cmr.accountable_officer || "—", "Responsible Officer:", cmr.responsible_officer || "—"],
+          ["AAC / Sub-Unit:", `${cmr.aac || "—"} / ${cmr.subordinate_unit_code || "—"}`, "CMR Date:", cmr.cmr_date || "—"],
+          ["Started At:", roster.started_at, "Completed At:", roster.completed_at || "In Progress"],
+          ["Conducted By:", roster.conducted_by || "—", "Missing / Unscanned:", String(missing)],
+        ],
+      });
+
+      // Serialized Items Table
+      const bodyRows = roster.items.map((it, idx) => [
+        String(idx + 1),
+        it.serial_number,
+        it.tamcn,
+        it.nsn || "—",
+        it.accounted ? "ACCOUNTED" : "MISSING",
+        it.scanned_at || "—",
+        it.method || "—",
+      ]);
+
+      doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 12,
+        margin: { left: 36, right: 36 },
+        head: [["#", "Serial Number", "TAMCN", "NSN", "Status", "Scanned At", "Method"]],
+        body: bodyRows,
+        styles: { fontSize: 8, cellPadding: 4, overflow: "linebreak", textColor: [15, 23, 42] },
+        headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
+        columnStyles: {
+          0: { cellWidth: 26, halign: "center" },
+          1: { cellWidth: 96, fontStyle: "bold" },
+          2: { cellWidth: 58 },
+          3: { cellWidth: 88 },
+          4: { cellWidth: 74, halign: "center" },
+          5: { cellWidth: 102 },
+          6: { cellWidth: 96 },
+        },
+        didParseCell: (data) => {
+          if (data.section === "body") {
+            const it = roster.items[data.row.index];
+            data.cell.styles.fillColor = it && it.accounted ? [211, 249, 216] : [255, 227, 227];
+          }
+        },
+      });
+
+      const endY = doc.lastAutoTable.finalY + 20;
+      const certY = endY > 710 ? (doc.addPage(), 48) : endY;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(30, 41, 59);
+      doc.text(
+        "CERTIFICATION: I certify that a physical serialized inventory of the above-listed TAMCN / equipment items was conducted on the date indicated and that all items marked ACCOUNTED were physically verified by serial number / UII barcode scan.",
+        36,
+        certY,
+        { maxWidth: 540 }
+      );
+      doc.text("Responsible Officer / Conductor Signature: ________________________________   Date: ______________", 36, certY + 38);
+
+      const safeTamcn = roster.tamcn.replace(/[^A-Za-z0-9_-]/g, "");
+      const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
+      const fname = `Accountability_${safeTamcn}_${stamp}.pdf`;
+      const dataUri = doc.output("datauristring");
+      const b64 = dataUri.split(",")[1];
+      await saveOrShareFile(fname, b64, "application/pdf");
+    }
+
+    async function exportActiveRosterCsv() {
+      const roster = getActiveRoster();
+      if (!roster) return;
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [
+        ["#", "Serial Number", "TAMCN", "NSN", "Nomenclature", "Status", "Scanned At", "Method", "Condition", "Notes"].map(esc).join(","),
+        ...roster.items.map((it, idx) => [
+          idx + 1, it.serial_number, it.tamcn, it.nsn, it.nomenclature,
+          it.accounted ? "ACCOUNTED" : "MISSING", it.scanned_at, it.method, it.condition, it.notes
+        ].map(esc).join(","))
+      ];
+      const csvText = lines.join("\r\n");
+      const b64 = btoa(unescape(encodeURIComponent(csvText)));
+      const safeTamcn = roster.tamcn.replace(/[^A-Za-z0-9_-]/g, "");
+      const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
+      await saveOrShareFile(`Accountability_${safeTamcn}_${stamp}.csv`, b64, "text/csv");
+    }
+
+    // =========================================================================
+    // 12. EVENT WIRING
+    // =========================================================================
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function escapeAttr(s) { return escapeHtml(s).replace(/\\/g, "\\\\"); }
+
+    document.getElementById("tamcnSearchInput").addEventListener("input", renderAccountability);
+    document.getElementById("rosterItemSearch").addEventListener("input", renderActiveRoster);
+    document.getElementById("invSearchInput").addEventListener("input", renderInventory);
+    document.getElementById("invTamcnFilter").addEventListener("change", renderInventory);
+
+    document.getElementById("btnStartAllGear").addEventListener("click", () => {
+      startNewRoster("all", "ALL", "All Serialized Equipment");
+    });
+
+    document.getElementById("btnBackToRosters").addEventListener("click", () => {
+      state.activeRosterId = null;
+      renderAccountability();
+    });
+
+    document.getElementById("btnUndoScan").addEventListener("click", async () => {
+      const roster = getActiveRoster();
+      if (!roster || !state.lastScannedItemKey) return;
+      const it = roster.items.find(x => x.key === state.lastScannedItemKey);
+      if (it) {
+        it.accounted = false;
+        it.scanned_at = "";
+        it.method = "";
+        state.lastScannedItemKey = null;
+        updateRosterStatus(roster);
+        await persistState();
+        setScanBanner("neutral", `Undid scan for ${it.serial_number}`);
+        renderActiveRoster();
+      }
+    });
+
+    document.getElementById("btnToggleSoftKb").addEventListener("click", () => {
+      const inp = document.getElementById("hidScanInput");
+      const btn = document.getElementById("btnToggleSoftKb");
+      state.softKbEnabled = !state.softKbEnabled;
+      inp.setAttribute("inputmode", state.softKbEnabled ? "text" : "none");
+      btn.textContent = state.softKbEnabled ? "HID Mode" : "Type";
+      inp.focus();
+    });
+
+    document.querySelectorAll("#rosterFilterPills .pill").forEach(p => {
+      p.addEventListener("click", () => {
+        state.rosterFilter = p.dataset.filter;
+        renderActiveRoster();
+      });
+    });
+
+    document.getElementById("btnExportPdf").addEventListener("click", exportActiveRosterPdf);
+    document.getElementById("btnExportCsv").addEventListener("click", exportActiveRosterCsv);
+
+    document.getElementById("btnEditConductedBy").addEventListener("click", async () => {
+      const roster = getActiveRoster();
+      if (!roster) return;
+      const val = prompt("Conducted By (Rank & Name):", roster.conducted_by || state.settings.conductedBy || "");
+      if (val !== null) {
+        roster.conducted_by = val.trim();
+        await persistState();
+        renderActiveRoster();
+      }
+    });
+
+    // CMR PDF Import
+    document.getElementById("btnPickCmrPdf").addEventListener("click", () => {
+      document.getElementById("cmrPdfInput").value = "";
+      document.getElementById("cmrPdfInput").click();
+    });
+
+    document.getElementById("cmrPdfInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const progBox = document.getElementById("importProgressBox");
+      const progText = document.getElementById("importProgressText");
+      const progFill = document.getElementById("importProgressFill");
+      const resBox = document.getElementById("importResultBox");
+
+      progBox.style.display = "block";
+      resBox.style.display = "none";
+      progText.textContent = `Reading ${file.name}...`;
+      progFill.style.width = "10%";
+
+      try {
+        const buf = await file.arrayBuffer();
+        const parsed = await parseCmrPdf(buf, (p, tot) => {
+          progText.textContent = `Parsing page ${p} of ${tot}...`;
+          progFill.style.width = `${Math.round((p / tot) * 100)}%`;
+        });
+
+        // Duplicate-free upsert preserving notes/condition/custom_qr
+        const existingMap = new Map(state.items.map(it => [itemKey(it.serial_number, it.tamcn), it]));
+        let added = 0, updated = 0;
+
+        for (const incoming of parsed.items) {
+          const k = itemKey(incoming.serial_number, incoming.tamcn);
+          if (existingMap.has(k)) {
+            const old = existingMap.get(k);
+            existingMap.set(k, {
+              ...incoming,
+              condition: old.condition || incoming.condition,
+              notes: old.notes || "",
+              custom_qr: old.custom_qr || "",
+              active: true,
+            });
+            updated++;
+          } else {
+            existingMap.set(k, incoming);
+            added++;
+          }
+        }
+
+        state.items = Array.from(existingMap.values());
+        state.cmrMeta = parsed.metadata;
+        await persistState();
+        renderAll();
+
+        progBox.style.display = "none";
+        resBox.style.display = "block";
+        resBox.innerHTML = `
+          <div class="scan-banner ok" style="margin-bottom:8px;">
+            <span>Imported ${parsed.items.length} serialized items (${added} new, ${updated} updated) from ${parsed.metadata.total_pages} pages.</span>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="switchView('accountability')">Start Scanning Accountability</button>
+        `;
+        playTone("ok");
+      } catch (err) {
+        progBox.style.display = "none";
+        resBox.style.display = "block";
+        resBox.innerHTML = `<div class="scan-banner err"><span>Failed to parse PDF: ${escapeHtml(err.message || err)}</span></div>`;
+        playTone("err");
+      }
+    });
+
+    // Manual Add Gear
+    document.getElementById("btnOpenAddItem").addEventListener("click", () => {
+      ["addSn", "addTamcn", "addNom", "addNsn", "addNote"].forEach(id => document.getElementById(id).value = "");
+      openModal("addItemModal");
+    });
+
+    document.getElementById("btnSaveManualItem").addEventListener("click", async () => {
+      const sn = normalizeSerial(document.getElementById("addSn").value);
+      const tamcn = document.getElementById("addTamcn").value.trim().toUpperCase();
+      const nom = document.getElementById("addNom").value.trim().toUpperCase();
+      const nsn = document.getElementById("addNsn").value.trim();
+      const notes = document.getElementById("addNote").value.trim();
+      if (!sn || !tamcn || !nom) {
+        showToast("Serial Number, TAMCN, and Nomenclature are required.");
+        return;
+      }
+      const k = itemKey(sn, tamcn);
+      if (state.items.some(i => itemKey(i.serial_number, i.tamcn) === k)) {
+        showToast("That Serial Number + TAMCN already exists.");
+        return;
+      }
+      state.items.push({
+        serial_number: sn,
+        tamcn,
+        nsn,
+        nsn_formatted: formatNsn(nsn),
+        nomenclature: nom,
+        category: classifyCategory(tamcn, nom),
+        condition: "Serviceable",
+        notes,
+        custom_qr: "",
+        active: true,
+      });
+      await persistState();
+      closeModal("addItemModal");
+      renderAll();
+      showToast(`Added ${sn}`);
+    });
+
+    // Backup / Restore JSON
+    document.getElementById("btnExportBackup").addEventListener("click", async () => {
+      const payload = JSON.stringify({
+        exported_at: formatNow(),
+        cmrMeta: state.cmrMeta,
+        items: state.items,
+        rosters: state.rosters,
+        settings: state.settings,
+      }, null, 2);
+      const b64 = btoa(unescape(encodeURIComponent(payload)));
+      const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
+      await saveOrShareFile(`USMC_CMR_Backup_${stamp}.json`, b64, "application/json");
+    });
+
+    document.getElementById("btnImportBackup").addEventListener("click", () => {
+      document.getElementById("backupJsonInput").value = "";
+      document.getElementById("backupJsonInput").click();
+    });
+
+    document.getElementById("backupJsonInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (data.cmrMeta !== undefined) state.cmrMeta = data.cmrMeta;
+        if (Array.isArray(data.items)) state.items = data.items;
+        if (Array.isArray(data.rosters)) state.rosters = data.rosters;
+        if (data.settings) Object.assign(state.settings, data.settings);
+        await persistState();
+        applyTheme();
+        syncSettingsUI();
+        renderAll();
+        showToast(`Restored ${state.items.length} items & ${state.rosters.length} rosters`);
+      } catch (err) {
+        showToast("Invalid backup JSON file");
+      }
+    });
+
+    // Settings Listeners
+    document.getElementById("optDarkTheme").addEventListener("change", async (e) => {
+      state.settings.darkTheme = e.target.checked;
+      applyTheme();
+      await persistState();
+    });
+    document.getElementById("optSound").addEventListener("change", async (e) => {
+      state.settings.sound = e.target.checked;
+      await persistState();
+    });
+    document.getElementById("optVibrate").addEventListener("change", async (e) => {
+      state.settings.vibrate = e.target.checked;
+      await persistState();
+    });
+    ["optConductedBy", "optStripPrefix", "optStripSuffix"].forEach(id => {
+      document.getElementById(id).addEventListener("change", async () => {
+        state.settings.conductedBy = document.getElementById("optConductedBy").value.trim();
+        state.settings.stripPrefix = document.getElementById("optStripPrefix").value;
+        state.settings.stripSuffix = document.getElementById("optStripSuffix").value;
+        await persistState();
+      });
+    });
+
+    document.getElementById("btnClearTest").addEventListener("click", () => {
+      document.getElementById("scannerTestInput").value = "";
+      document.getElementById("scannerTestOutput").textContent = "Waiting for scan...";
+    });
+
+    document.getElementById("btnResetAllData").addEventListener("click", async () => {
+      if (!confirm("Erase ALL imported CMR items and accountability rosters on this phone?")) return;
+      state.cmrMeta = null;
+      state.items = [];
+      state.rosters = [];
+      state.activeRosterId = null;
+      await persistState();
+      renderAll();
+      showToast("All local data erased");
+    });
+
+    // Boot
+    loadAppState();
+  </script>
+</body>
+</html>

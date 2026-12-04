@@ -1,0 +1,10 @@
+{
+  "appId": "com.usmc.cmraccountability",
+  "appName": "USMC CMR Accountability",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0f172a"
+  }
+}
