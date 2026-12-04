@@ -145,9 +145,7 @@
       flex-shrink: 0;
     }
 
-    html[data-theme="light"] .bt-pill {
-      color: #15803d;
-    }
+    html[data-theme="light"] .bt-pill { color: #15803d; }
 
     .bt-dot {
       width: 8px;
@@ -167,7 +165,7 @@
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px calc(14px + var(--safe-right)) calc(18px + var(--nav-h) + var(--safe-bottom)) calc(14px + var(--safe-left));
+      padding: 12px calc(14px + var(--safe-right)) calc(18px + var(--nav-h) + var(--safe-bottom)) calc(14px + var(--safe-left));
     }
 
     .container {
@@ -186,6 +184,19 @@
       border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .sticky-roster-bar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
     }
 
     .card-title {
@@ -219,7 +230,7 @@
       text-decoration: none;
     }
 
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.97); }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-success { background: var(--green); border-color: var(--green); color: #fff; }
     .btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
@@ -229,7 +240,7 @@
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .input, .select, .textarea {
@@ -337,12 +348,12 @@
     /* Progress Bar */
     .progress-wrap {
       width: 100%;
-      height: 14px;
+      height: 12px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
-      margin: 8px 0;
+      margin: 6px 0;
     }
 
     .progress-fill {
@@ -354,13 +365,13 @@
 
     /* Live Scan Feedback Banner */
     .scan-banner {
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg-elev);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 13.5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -374,11 +385,11 @@
     html[data-theme="light"] .scan-banner.dup { color: #b45309; }
     html[data-theme="light"] .scan-banner.err { color: #b91c1c; }
 
-    /* Scan Input Bar (HID-friendly: no soft keyboard popup) */
+    /* Scan Input Bar */
     .scan-bar {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .scan-bar .input {
@@ -391,18 +402,18 @@
     .pills {
       display: flex;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       overflow-x: auto;
       padding-bottom: 2px;
     }
 
     .pill {
-      padding: 7px 13px;
+      padding: 7px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-elev);
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -439,9 +450,7 @@
       border-color: var(--green-border);
     }
 
-    .item-row.flash {
-      animation: flashRow 0.7s ease;
-    }
+    .item-row.flash { animation: flashRow 0.7s ease; }
 
     @keyframes flashRow {
       0% { box-shadow: 0 0 0 3px #22c55e; }
@@ -459,6 +468,25 @@
       font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
+    }
+
+    /* QR Preview Box */
+    .qr-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px dashed #64748b;
+    }
+
+    .qr-preview-wrap canvas {
+      image-rendering: pixelated;
+      max-width: 100%;
     }
 
     /* Bottom Navigation */
@@ -500,11 +528,11 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.68);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
       padding: 12px;
       padding-bottom: calc(12px + var(--safe-bottom));
     }
@@ -518,7 +546,7 @@
     .modal-sheet {
       width: 100%;
       max-width: 520px;
-      max-height: 86dvh;
+      max-height: 88dvh;
       overflow-y: auto;
       background: var(--bg-elev);
       border: 1px solid var(--border);
@@ -531,6 +559,7 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 12px;
+      gap: 8px;
     }
 
     .modal-title { font-size: 16px; font-weight: 800; }
@@ -596,7 +625,7 @@
       </div>
       <div class="bt-pill" id="btStatusPill" title="Bluetooth HID Scanner Ready">
         <span class="bt-dot"></span>
-        <span>BT Scanner Ready</span>
+        <span>BT Ready</span>
       </div>
     </header>
 
@@ -606,7 +635,7 @@
 
         <!-- VIEW 1: ACCOUNTABILITY -->
         <section id="view-accountability" class="view active">
-          <!-- Roster Launcher (shown when no active roster is open) -->
+          <!-- Roster Launcher -->
           <div id="roster-home">
             <div class="stats-grid">
               <div class="stat-box">
@@ -638,7 +667,7 @@
                 <button class="btn btn-sm btn-primary" id="btnStartAllGear" style="display:none;">All Gear</button>
               </div>
               <div class="field">
-                <input type="search" id="tamcnSearchInput" class="input" placeholder="Search TAMCN, nomenclature, or category (e.g. A91007G, Laptop)..." />
+                <input type="search" id="tamcnSearchInput" class="input" placeholder="Search TAMCN, nomenclature, or category..." />
               </div>
               <div id="tamcnPickerList" class="tamcn-grid"></div>
               <div id="tamcnEmptyState" class="empty-state" style="display:none;">
@@ -651,17 +680,18 @@
 
           <!-- Active Live Scanning Roster -->
           <div id="roster-active" style="display:none;">
-            <div class="card">
-              <div class="card-title" style="margin-bottom:4px;">
-                <span id="activeRosterTitle" style="word-break:break-word;">TAMCN</span>
+            <!-- Sticky Top Control & Progress Bar -->
+            <div class="sticky-roster-bar">
+              <div class="card-title" style="margin-bottom:2px;">
+                <span id="activeRosterTitle" style="word-break:break-word; font-size:14.5px;">TAMCN</span>
                 <button class="btn btn-sm" id="btnBackToRosters">← Back</button>
               </div>
-              <div class="muted small" id="activeRosterSub"></div>
+              <div class="muted small" id="activeRosterSub" style="margin-bottom:4px;"></div>
 
               <div class="progress-wrap">
                 <div class="progress-fill" id="rosterProgressFill"></div>
               </div>
-              <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:8px;">
                 <span id="rosterProgressText">0 / 0 Accounted (0%)</span>
                 <span id="rosterRemainingText" style="color:var(--text-muted);">0 Missing</span>
               </div>
@@ -672,16 +702,17 @@
                 <button class="btn btn-sm" id="btnUndoScan" style="display:none;">Undo</button>
               </div>
 
-              <!-- Scan Capture Bar (inputmode="none" prevents Android soft keyboard popup) -->
+              <!-- Scan Capture Bar -->
               <div class="scan-bar">
-                <input type="text" id="hidScanInput" class="input" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Bluetooth HID Scan Ready (or tap Type)..." />
-                <button class="btn btn-sm" id="btnToggleSoftKb" title="Show on-screen keyboard to type a serial manually">Type</button>
+                <input type="text" id="hidScanInput" class="input" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="BT HID Ready (tap Type for keyboard)..." />
+                <button class="btn btn-sm" id="btnToggleSoftKb" title="Toggle on-screen keyboard to type a serial">Type</button>
               </div>
 
               <!-- Action Buttons -->
               <div class="btn-row">
-                <button class="btn btn-sm btn-success" id="btnExportPdf">Save / Share PDF</button>
-                <button class="btn btn-sm" id="btnExportCsv">Export CSV</button>
+                <button class="btn btn-sm btn-success" id="btnExportPdf">PDF Report</button>
+                <button class="btn btn-sm" id="btnExportCsv">CSV</button>
+                <button class="btn btn-sm btn-primary" id="btnRosterQrLabels">QR Labels</button>
                 <button class="btn btn-sm" id="btnEditConductedBy">Conducted By</button>
               </div>
             </div>
@@ -691,12 +722,14 @@
               <button class="pill active" data-filter="all">All (<span id="cntAll">0</span>)</button>
               <button class="pill" data-filter="missing">Missing (<span id="cntMissing">0</span>)</button>
               <button class="pill" data-filter="accounted">Accounted (<span id="cntAccounted">0</span>)</button>
+              <button class="pill" id="btnToggleSortMissing" title="Keep unscanned items at the top">Missing First: ON</button>
             </div>
             <div class="field">
               <input type="search" id="rosterItemSearch" class="input" placeholder="Filter serial numbers in this roster..." />
             </div>
 
             <div id="rosterItemsList" class="item-list"></div>
+            <button class="btn btn-block" id="btnShowMoreRoster" style="display:none; margin-top:10px;">Show All Items</button>
           </div>
         </section>
 
@@ -705,7 +738,10 @@
           <div class="card">
             <div class="card-title">
               <span>Serialized Gear Inventory</span>
-              <button class="btn btn-sm btn-primary" id="btnOpenAddItem">+ Add Gear</button>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-primary" id="btnInvQrLabels">QR Labels</button>
+                <button class="btn btn-sm" id="btnOpenAddItem">+ Add Gear</button>
+              </div>
             </div>
             <div class="field">
               <input type="search" id="invSearchInput" class="input" placeholder="Search serial number, TAMCN, NSN, or nomenclature..." />
@@ -718,6 +754,7 @@
           </div>
           <div class="muted small" id="invCountLabel" style="margin:0 0 8px 4px;">0 items</div>
           <div id="inventoryList" class="item-list"></div>
+          <button class="btn btn-block" id="btnShowMoreInv" style="display:none; margin-top:10px;">Show More Items</button>
         </section>
 
         <!-- VIEW 3: IMPORT CMR -->
@@ -725,8 +762,8 @@
           <div class="card">
             <div class="card-title">Import GCSS-MC CMR PDF (Offline)</div>
             <p class="muted" style="margin-top:0;">
-              Select your GCSS-MC Consolidated Memorandum Receipt PDF from your phone storage. All parsing happens 100% locally on your Android device — no internet required.
-              Re-importing a newer CMR updates gear without duplicating serials or erasing your notes/QR pairings.
+              Select your GCSS-MC Consolidated Memorandum Receipt PDF from your phone storage. All parsing runs 100% locally on your Android device — no internet required.
+              Re-importing updates gear without duplicating serials or erasing notes/QR pairings.
             </p>
             <input type="file" id="cmrPdfInput" accept="application/pdf,.pdf" style="display:none;" />
             <button class="btn btn-primary btn-block" id="btnPickCmrPdf">Choose CMR PDF File</button>
@@ -744,7 +781,7 @@
 
           <div class="card">
             <div class="card-title">Backup &amp; Restore Database (JSON)</div>
-            <p class="muted" style="margin-top:0;">Transfer your entire CMR gear list, replacement QR pairings, and accountability rosters between devices.</p>
+            <p class="muted" style="margin-top:0;">Transfer your CMR gear list, replacement QR pairings, and accountability rosters between devices.</p>
             <div class="btn-row">
               <button class="btn btn-sm" id="btnExportBackup">Export JSON Backup</button>
               <button class="btn btn-sm" id="btnImportBackup">Import JSON Backup</button>
@@ -792,15 +829,15 @@
             </div>
             <div class="field" style="margin-top:12px;">
               <label for="optConductedBy">Default "Conducted By" (for PDF Reports)</label>
-              <input type="text" id="optConductedBy" class="input" placeholder="e.g. Sgt Morgan" />
+              <input type="text" id="optConductedBy" class="input" inputmode="text" placeholder="e.g. Sgt Morgan" />
             </div>
             <div class="field">
               <label for="optStripPrefix">Strip Custom Scanner Prefix (optional)</label>
-              <input type="text" id="optStripPrefix" class="input" placeholder="Leave blank for Netum / standard HID" />
+              <input type="text" id="optStripPrefix" class="input" inputmode="text" placeholder="Leave blank for Netum / standard HID" />
             </div>
             <div class="field" style="margin-bottom:0;">
               <label for="optStripSuffix">Strip Custom Scanner Suffix (optional)</label>
-              <input type="text" id="optStripSuffix" class="input" placeholder="Leave blank for Netum / standard HID" />
+              <input type="text" id="optStripSuffix" class="input" inputmode="text" placeholder="Leave blank for Netum / standard HID" />
             </div>
           </div>
 
@@ -834,6 +871,61 @@
     </nav>
   </div>
 
+  <!-- Conducted By Modal (Auto-opens Android Soft Keyboard) -->
+  <div class="modal-backdrop" id="conductedByModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Conducted By</div>
+        <button class="btn btn-sm" onclick="closeModal('conductedByModal')">Cancel</button>
+      </div>
+      <div class="field">
+        <label for="conductedByInput">Rank &amp; Name (printed on PDF Accountability Report)</label>
+        <input type="text" id="conductedByInput" class="input" inputmode="text" autocomplete="name" enterkeyhint="done" placeholder="e.g. Sgt Morgan" />
+      </div>
+      <div class="switch-row" style="padding-top:0; border:none;">
+        <label for="conductedByDefaultChk" class="muted small" style="margin:0;">Also save as my default name</label>
+        <input type="checkbox" id="conductedByDefaultChk" class="toggle" checked />
+      </div>
+      <button class="btn btn-primary btn-block" id="btnSaveConductedBy" style="margin-top:8px;">Save</button>
+    </div>
+  </div>
+
+  <!-- Printable QR Labels Generator Modal -->
+  <div class="modal-backdrop" id="qrGenModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Generate Printable QR Labels</div>
+        <button class="btn btn-sm" onclick="closeModal('qrGenModal')">Close</button>
+      </div>
+      <div class="field">
+        <label for="qrTamcnSelect">Select TAMCN</label>
+        <select id="qrTamcnSelect" class="select"></select>
+      </div>
+      <div class="field" id="qrScopeWrap" style="display:none;">
+        <label for="qrScopeSelect">Which Items?</label>
+        <select id="qrScopeSelect" class="select">
+          <option value="all">All items in this roster / TAMCN</option>
+          <option value="missing">Only Missing / Unscanned items</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="qrSizeSelect">Sticker Cut-Out Size Preset (Letter 8.5" × 11")</label>
+        <select id="qrSizeSelect" class="select">
+          <option value="tiny">Tiny / Micro — 5 × 10 (50/page, ~1.4" × 0.9")</option>
+          <option value="small">Small — 4 × 8 (32/page, ~1.8" × 1.1")</option>
+          <option value="medium" selected>Medium / Standard — 3 × 6 (18/page, ~2.4" × 1.5")</option>
+          <option value="large">Large — 2 × 4 (8/page, ~3.6" × 2.2")</option>
+        </select>
+      </div>
+      <div class="muted small" id="qrSummaryText" style="margin-bottom:6px;"></div>
+      <div class="qr-preview-wrap">
+        <canvas id="qrPreviewCanvas" width="240" height="120"></canvas>
+        <div style="font-size:11px; color:#475569; margin-top:4px;">Live sample sticker preview (Shift-free CMRQR payload)</div>
+      </div>
+      <button class="btn btn-success btn-block" id="btnBuildQrPdf">Save / Share Printable QR PDF</button>
+    </div>
+  </div>
+
   <!-- Item Detail / Edit Modal -->
   <div class="modal-backdrop" id="itemModal">
     <div class="modal-sheet">
@@ -854,25 +946,39 @@
       </div>
       <div class="field">
         <label>Serial Number *</label>
-        <input type="text" id="addSn" class="input" placeholder="e.g. 2MQ5120VBH" />
+        <input type="text" id="addSn" class="input" inputmode="text" placeholder="e.g. 2MQ5120VBH" />
       </div>
       <div class="field">
         <label>TAMCN *</label>
-        <input type="text" id="addTamcn" class="input" placeholder="e.g. A91007G" />
+        <input type="text" id="addTamcn" class="input" inputmode="text" placeholder="e.g. A91007G" />
       </div>
       <div class="field">
         <label>Nomenclature *</label>
-        <input type="text" id="addNom" class="input" placeholder="e.g. COMPUTER SYSTEM,LAPTOP" />
+        <input type="text" id="addNom" class="input" inputmode="text" placeholder="e.g. COMPUTER SYSTEM,LAPTOP" />
       </div>
       <div class="field">
         <label>NSN (optional)</label>
-        <input type="text" id="addNsn" class="input" placeholder="e.g. 7010-01-702-8010" />
+        <input type="text" id="addNsn" class="input" inputmode="text" placeholder="e.g. 7010-01-702-8010" />
       </div>
       <div class="field">
         <label>Notes (optional)</label>
-        <input type="text" id="addNote" class="input" placeholder="Location or remarks" />
+        <input type="text" id="addNote" class="input" inputmode="text" placeholder="Location or remarks" />
       </div>
       <button class="btn btn-primary btn-block" id="btnSaveManualItem">Save Gear Item</button>
+    </div>
+  </div>
+
+  <!-- Generic Confirm Modal (replaces native Android confirm() dialogs) -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="confirmModalTitle">Confirm</div>
+      </div>
+      <p id="confirmModalMsg" class="muted" style="margin-top:0;"></p>
+      <div class="btn-row">
+        <button class="btn" style="flex:1;" onclick="closeModal('confirmModal')">Cancel</button>
+        <button class="btn btn-danger" style="flex:1;" id="btnConfirmProceed">Confirm</button>
+      </div>
     </div>
   </div>
 
@@ -887,7 +993,198 @@
     }
 
     // =========================================================================
-    // 2. BARCODE / DoD IUID / REPLACEMENT QR PARSER (Ported from barcode_utils.py)
+    // 2. PURE-JS ISO/IEC 18004 QR CODE GENERATOR (Byte Mode, ECC M, V1..V6)
+    //    Zero external libraries — renders crisp vector QR codes in PDF & Canvas
+    // =========================================================================
+    const QRCodeGen = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+      function rsGenPoly(ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], EXP[i]);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsGenPoly(ecLen);
+        const out = new Uint8Array(ecLen);
+        for (const b of data) {
+          const factor = b ^ out[0];
+          for (let i = 0; i < ecLen - 1; i++) out[i] = out[i + 1];
+          out[ecLen - 1] = 0;
+          if (factor !== 0) {
+            for (let i = 0; i < ecLen; i++) out[i] ^= gfMul(gen[i + 1], factor);
+          }
+        }
+        return out;
+      }
+
+      const VERSIONS = [
+        null,
+        { total: 26,  ec: 10, blocks: 1, align: [] },
+        { total: 44,  ec: 16, blocks: 1, align: [6, 18] },
+        { total: 70,  ec: 26, blocks: 1, align: [6, 22] },
+        { total: 100, ec: 18, blocks: 2, align: [6, 26] },
+        { total: 134, ec: 24, blocks: 2, align: [6, 30] },
+        { total: 172, ec: 16, blocks: 4, align: [6, 34] },
+      ];
+      const FORMAT_M = [0x5412, 0x5125, 0x5e7c, 0x5b4b, 0x45f9, 0x40ce, 0x4f97, 0x4aa0];
+
+      function generate(text) {
+        const bytes = new TextEncoder().encode(String(text));
+        let ver = 1;
+        for (; ver <= 6; ver++) {
+          const cap = VERSIONS[ver].total - VERSIONS[ver].ec * VERSIONS[ver].blocks;
+          if (bytes.length + 2 <= cap) break;
+        }
+        if (ver > 6) throw new Error("QR payload too long (>106 bytes)");
+
+        const info = VERSIONS[ver];
+        const dataCap = info.total - info.ec * info.blocks;
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, 8);
+        for (const b of bytes) pushBits(b, 8);
+        for (let i = 0; i < 4 && bits.length < dataCap * 8; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          dataBytes.push(b);
+        }
+        const padBytes = [0xec, 0x11];
+        let pi = 0;
+        while (dataBytes.length < dataCap) dataBytes.push(padBytes[pi++ & 1]);
+
+        const blockLen = dataCap / info.blocks;
+        const dBlocks = [];
+        const eBlocks = [];
+        for (let b = 0; b < info.blocks; b++) {
+          const blk = dataBytes.slice(b * blockLen, (b + 1) * blockLen);
+          dBlocks.push(blk);
+          eBlocks.push(rsEncode(blk, info.ec));
+        }
+
+        const finalBytes = [];
+        for (let i = 0; i < blockLen; i++) for (const blk of dBlocks) finalBytes.push(blk[i]);
+        for (let i = 0; i < info.ec; i++) for (const blk of eBlocks) finalBytes.push(blk[i]);
+
+        const size = ver * 4 + 17;
+        const grid = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+        const setFunc = (r, c, val) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            grid[r][c] = val ? 1 : 0;
+            isFunc[r][c] = 1;
+          }
+        };
+
+        const drawFinder = (tr, tc) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = tr + dr, c = tc + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+                (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setFunc(r, c, on);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        for (const ar of info.align) {
+          for (const ac of info.align) {
+            if (isFunc[ar][ac]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                setFunc(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+              }
+            }
+          }
+        }
+
+        for (let i = 0; i < 9; i++) {
+          if (!isFunc[8][i]) setFunc(8, i, 0);
+          if (!isFunc[i][8]) setFunc(i, 8, 0);
+        }
+        for (let i = 0; i < 8; i++) {
+          setFunc(8, size - 1 - i, 0);
+          setFunc(size - 1 - i, 8, 0);
+        }
+        setFunc(size - 8, 8, 1);
+
+        let bitIdx = 0;
+        const totalBits = finalBytes.length * 8;
+        let upward = true;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < size; step++) {
+            const r = upward ? size - 1 - step : step;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!isFunc[r][c]) {
+                grid[r][c] = bitIdx < totalBits ? (finalBytes[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1 : 0;
+                bitIdx++;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        const mask = 0;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!isFunc[r][c] && ((r + c) % 2 === 0)) grid[r][c] ^= 1;
+          }
+        }
+
+        const fmt = FORMAT_M[mask];
+        for (let i = 0; i < 6; i++) setFunc(8, i, (fmt >> (14 - i)) & 1);
+        setFunc(8, 7, (fmt >> 8) & 1);
+        setFunc(8, 8, (fmt >> 7) & 1);
+        setFunc(7, 8, (fmt >> 6) & 1);
+        for (let i = 0; i < 6; i++) setFunc(5 - i, 8, (fmt >> (5 - i)) & 1);
+        for (let i = 0; i < 8; i++) setFunc(8, size - 1 - i, (fmt >> i) & 1);
+        for (let i = 0; i < 7; i++) setFunc(size - 7 + i, 8, (fmt >> (14 - i)) & 1);
+
+        return { size, grid };
+      }
+
+      return { generate };
+    })();
+
+    // =========================================================================
+    // 3. BARCODE / DoD IUID / REPLACEMENT QR PARSER (Ported from barcode_utils.py)
     // =========================================================================
     const AIM_PREFIX_RE = /^\](?:d|Q|C|A|E|I|G|H|L|M|X)[0-9A-Za-z]/;
     const CUSTOM_QR_RE = /^CMR[\-_]?QR[\s:;_\-]+(.+)$/i;
@@ -1005,7 +1302,7 @@
     }
 
     // =========================================================================
-    // 3. GCSS-MC CMR PDF PARSER (Ported from cmr_parser.py)
+    // 4. GCSS-MC CMR PDF PARSER (Ported from cmr_parser.py)
     // =========================================================================
     const CATEGORY_RULES = [
       ["Laptops / Computers", ["A91007G", "COMPUTER SYSTEM", "LAPTOP", "WORKSTATION", "NOTEBOOK", "TABLET"]],
@@ -1068,19 +1365,31 @@
           if (!item.str || !item.str.trim()) continue;
           const x = item.transform[4];
           const y = item.transform[5];
+          const w = item.width || 0;
           let row = rows.find(r => Math.abs(r.y - y) <= 2.8);
           if (!row) {
             row = { y, chunks: [] };
             rows.push(row);
           }
-          row.chunks.push({ x, str: item.str });
+          row.chunks.push({ x, w, str: item.str });
         }
 
-        // Top-to-bottom (descending Y in PDF coords), left-to-right (ascending X)
         rows.sort((a, b) => b.y - a.y);
         const lines = rows.map(r => {
           r.chunks.sort((a, b) => a.x - b.x);
-          return r.chunks.map(c => c.str).join(" ").replace(/\s+/g, " ").trim();
+          let lineStr = "";
+          let prevEnd = null;
+          for (const c of r.chunks) {
+            if (prevEnd !== null) {
+              const gap = c.x - prevEnd;
+              if (gap > 1.5 && !lineStr.endsWith(" ") && !c.str.startsWith(" ")) {
+                lineStr += " ";
+              }
+            }
+            lineStr += c.str;
+            prevEnd = c.x + c.w;
+          }
+          return lineStr.replace(/\s+/g, " ").trim();
         }).filter(Boolean);
 
         pagesLines.push(lines);
@@ -1258,7 +1567,7 @@
     }
 
     // =========================================================================
-    // 4. INDEXEDDB STORAGE LAYER (Persistent on Android WebView)
+    // 5. INDEXEDDB STORAGE & UTILITIES
     // =========================================================================
     const DB_NAME = "usmc_cmr_accountability_db";
     const DB_VERSION = 1;
@@ -1296,13 +1605,29 @@
       });
     }
 
+    // Safe UTF-8 string -> Base64 (no stack overflow on large JSON/CSV files)
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function escapeAttr(s) { return escapeHtml(s).replace(/\\/g, "\\\\"); }
+
     // =========================================================================
-    // 5. APP STATE
+    // 6. APP STATE & FAST LOOKUP INDEX
     // =========================================================================
     const state = {
       cmrMeta: null,
-      items: [],          // Array of gear items keyed logically by serial_number + tamcn
-      rosters: [],        // Array of saved accountability rosters
+      items: [],
+      rosters: [],
       settings: {
         darkTheme: true,
         sound: true,
@@ -1313,21 +1638,41 @@
       },
       activeRosterId: null,
       rosterFilter: "all",
+      sortMissingFirst: true,
+      rosterRenderLimit: 150,
+      invRenderLimit: 150,
       lastScannedItemKey: null,
       softKbEnabled: false,
+      qrLaunchFromRoster: false,
     };
+
+    // O(1) lookup maps for active roster
+    let activeSerialMap = new Map();
+    let activeQrMap = new Map();
 
     function itemKey(sn, tamcn) {
       return `${normalizeSerial(sn)}::${(tamcn || "NO_TAMCN").toUpperCase()}`;
     }
 
+    function rebuildActiveRosterIndex() {
+      activeSerialMap = new Map();
+      activeQrMap = new Map();
+      const roster = getActiveRoster();
+      if (!roster) return;
+      for (const it of roster.items) {
+        activeSerialMap.set(it.serial_number.toUpperCase(), it);
+        if (it.custom_qr) activeQrMap.set(it.custom_qr.toUpperCase(), it);
+      }
+    }
+
     async function loadAppState() {
       await openDb();
-      const savedMeta = await dbGet("cmrMeta");
-      const savedItems = await dbGet("items");
-      const savedRosters = await dbGet("rosters");
-      const savedSettings = await dbGet("settings");
-
+      const [savedMeta, savedItems, savedRosters, savedSettings] = await Promise.all([
+        dbGet("cmrMeta"),
+        dbGet("items"),
+        dbGet("rosters"),
+        dbGet("settings"),
+      ]);
       if (savedMeta) state.cmrMeta = savedMeta;
       if (Array.isArray(savedItems)) state.items = savedItems;
       if (Array.isArray(savedRosters)) state.rosters = savedRosters;
@@ -1338,15 +1683,19 @@
       renderAll();
     }
 
-    async function persistState() {
-      await dbSet("cmrMeta", state.cmrMeta);
-      await dbSet("items", state.items);
-      await dbSet("rosters", state.rosters);
-      await dbSet("settings", state.settings);
+    let persistQueue = Promise.resolve();
+    function persistState() {
+      persistQueue = persistQueue.then(async () => {
+        await dbSet("cmrMeta", state.cmrMeta);
+        await dbSet("items", state.items);
+        await dbSet("rosters", state.rosters);
+        await dbSet("settings", state.settings);
+      }).catch(err => console.error("Persist error:", err));
+      return persistQueue;
     }
 
     // =========================================================================
-    // 6. AUDIO & HAPTICS FEEDBACK
+    // 7. AUDIO, HAPTICS, TOAST & CUSTOM MODALS
     // =========================================================================
     let audioCtx = null;
     function playTone(type) {
@@ -1396,8 +1745,34 @@
       el._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function isAnyModalOpen() { return !!document.querySelector(".modal-backdrop.open"); }
+
+    let pendingConfirmAction = null;
+    function showConfirm(title, message, onConfirm) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMsg").textContent = message;
+      pendingConfirmAction = onConfirm;
+      openModal("confirmModal");
+    }
+
+    document.getElementById("btnConfirmProceed").addEventListener("click", async () => {
+      const fn = pendingConfirmAction;
+      pendingConfirmAction = null;
+      closeModal("confirmModal");
+      if (fn) await fn();
+    });
+
+    // Close modal when tapping dark backdrop
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.addEventListener("click", (e) => {
+        if (e.target === bd) bd.classList.remove("open");
+      });
+    });
+
     // =========================================================================
-    // 7. NAVIGATION & THEME
+    // 8. NAVIGATION & THEME
     // =========================================================================
     function switchView(viewName) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -1405,7 +1780,7 @@
       document.querySelectorAll(".nav-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.view === viewName);
       });
-      if (viewName === "inventory") renderInventory();
+      if (viewName === "inventory") { state.invRenderLimit = 150; renderInventory(); }
       if (viewName === "accountability") renderAccountability();
       if (viewName === "import") renderImportMeta();
     }
@@ -1430,11 +1805,8 @@
       document.getElementById("optStripSuffix").value = state.settings.stripSuffix || "";
     }
 
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
     // =========================================================================
-    // 8. BLUETOOTH HID SCANNER ENGINE (Global + Focus-Free Capture)
+    // 9. BLUETOOTH HID SCANNER ENGINE (Global + Focus-Free Capture)
     // =========================================================================
     let hidBuffer = "";
     let hidTimer = null;
@@ -1445,17 +1817,25 @@
       hidBuffer = "";
       clearTimeout(hidTimer);
       hidTimer = null;
-      if (payload.length >= 2) {
-        routeIncomingScan(payload);
-      }
+      if (payload.length >= 2) routeIncomingScan(payload);
     }
 
     document.addEventListener("keydown", (e) => {
-      // Ignore if modal is open or user is typing in a normal text field
       const active = document.activeElement;
       const isScanField = active && (active.id === "hidScanInput" || active.id === "scannerTestInput");
       const isNormalInput = active && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName) && !isScanField;
+
+      // Allow Enter in Conducted By modal to save immediately
+      if (active && active.id === "conductedByInput" && e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btnSaveConductedBy").click();
+        return;
+      }
+
       if (isNormalInput) return;
+
+      // If a modal is open and no input is focused, ignore background HID keystrokes
+      if (isAnyModalOpen() && !isScanField) return;
 
       if (e.key === "Enter" || e.key === "Tab") {
         if (isScanField && active.value.trim()) {
@@ -1472,18 +1852,15 @@
         return;
       }
 
-      // If focused directly on scan input, let it collect naturally until Enter
       if (isScanField) return;
-
-      // Global background HID burst capture (even if nothing is focused!)
       if (e.ctrlKey || e.altKey || e.metaKey) return;
+
       if (e.key.length === 1) {
         const now = Date.now();
         if (now - lastKeyTime > 250) hidBuffer = "";
         lastKeyTime = now;
         hidBuffer += e.key;
         clearTimeout(hidTimer);
-        // Auto-flush if scanner doesn't send trailing Enter
         hidTimer = setTimeout(() => {
           if (hidBuffer.length >= 4) flushHidBuffer();
           else hidBuffer = "";
@@ -1509,7 +1886,6 @@
       if (state.activeRosterId) {
         handleRosterScan(stripped);
       } else {
-        // Quick lookup if user scans outside an active roster
         const known = state.items.map(i => i.serial_number);
         const { candidates } = extractCandidateSerials(stripped, known);
         const hit = state.items.find(i =>
@@ -1527,7 +1903,7 @@
     }
 
     // =========================================================================
-    // 9. ACCOUNTABILITY ROSTER LOGIC
+    // 10. ACCOUNTABILITY ROSTER LOGIC (O(1) Scan Updates)
     // =========================================================================
     function formatNow() {
       const d = new Date();
@@ -1586,7 +1962,9 @@
       state.rosters.unshift(roster);
       state.activeRosterId = roster.id;
       state.rosterFilter = "all";
+      state.rosterRenderLimit = 150;
       state.lastScannedItemKey = null;
+      rebuildActiveRosterIndex();
       await persistState();
       renderAccountability();
       setScanBanner("neutral", `Roster started (${roster.items.length} items) — pull Bluetooth scanner trigger`);
@@ -1604,24 +1982,46 @@
       }
     }
 
+    function updateActiveRosterCountersOnly() {
+      const roster = getActiveRoster();
+      if (!roster) return;
+      const total = roster.items.length;
+      const accounted = roster.items.filter(i => i.accounted).length;
+      const missing = total - accounted;
+      const pct = total ? Math.round((accounted / total) * 100) : 0;
+
+      document.getElementById("rosterProgressFill").style.width = `${pct}%`;
+      document.getElementById("rosterProgressText").textContent = `${accounted} / ${total} Accounted (${pct}%)`;
+      document.getElementById("rosterRemainingText").textContent = missing === 0 ? "100% Complete" : `${missing} Missing`;
+      document.getElementById("cntAll").textContent = total;
+      document.getElementById("cntMissing").textContent = missing;
+      document.getElementById("cntAccounted").textContent = accounted;
+    }
+
     async function handleRosterScan(rawPayload) {
       const roster = getActiveRoster();
       if (!roster) return;
 
-      const knownInRoster = roster.items.map(i => i.serial_number);
-      const { parsed, candidates } = extractCandidateSerials(rawPayload, knownInRoster);
       const rawUp = rawPayload.trim().toUpperCase();
+      let match = activeQrMap.get(rawUp) || null;
+      let parsed = parseDodUid(rawPayload);
 
-      let match = roster.items.find(it =>
-        (it.custom_qr && it.custom_qr.toUpperCase() === rawUp) ||
-        candidates.includes(it.serial_number.toUpperCase())
-      );
+      if (!match && parsed.serial) {
+        match = activeSerialMap.get(parsed.serial.toUpperCase()) || null;
+      }
 
-      // Also check global item custom_qr pairings mapped to this serial
+      if (!match) {
+        const { parsed: p2, candidates } = extractCandidateSerials(rawPayload, Array.from(activeSerialMap.keys()));
+        parsed = p2;
+        for (const c of candidates) {
+          if (activeSerialMap.has(c)) { match = activeSerialMap.get(c); break; }
+        }
+      }
+
       if (!match) {
         const globalQrMatch = state.items.find(gi => gi.custom_qr && gi.custom_qr.toUpperCase() === rawUp);
         if (globalQrMatch) {
-          match = roster.items.find(it => it.serial_number === globalQrMatch.serial_number && it.tamcn === globalQrMatch.tamcn);
+          match = activeSerialMap.get(globalQrMatch.serial_number.toUpperCase()) || null;
         }
       }
 
@@ -1637,7 +2037,7 @@
         match.method = parsed.scan_type || "BARCODE_1D";
         state.lastScannedItemKey = match.key;
         updateRosterStatus(roster);
-        await persistState();
+        persistState(); // async non-blocking persist
         playTone("ok");
 
         const accCount = roster.items.filter(i => i.accounted).length;
@@ -1645,10 +2045,24 @@
           ? `100% COMPLETE! Last item: ${match.serial_number}`
           : `ACCOUNTED (${accCount}/${roster.items.length}): ${match.serial_number}`;
         setScanBanner("ok", msg, true);
-        renderActiveRoster();
-        highlightRosterRow(match.key);
+
+        // O(1) fast DOM update when possible
+        updateActiveRosterCountersOnly();
+        const rowEl = document.querySelector(`[data-item-key="${CSS.escape(match.key)}"]`);
+        if (rowEl && state.rosterFilter === "all" && !state.sortMissingFirst) {
+          rowEl.classList.add("accounted");
+          const badge = rowEl.querySelector(".badge");
+          if (badge) { badge.className = "badge badge-green"; badge.textContent = "ACCOUNTED"; }
+          const meta = rowEl.querySelector(".item-meta");
+          if (meta) {
+            meta.textContent = `${match.tamcn} • NSN ${match.nsn || "—"} • ${match.scanned_at.split(" ")[1] || match.scanned_at} (${match.method})` + (match.notes ? ` • Note: ${match.notes}` : "");
+          }
+          highlightRosterRow(match.key);
+        } else {
+          renderActiveRoster();
+          highlightRosterRow(match.key);
+        }
       } else {
-        // Check if serial belongs to a DIFFERENT TAMCN in the CMR
         const allKnown = state.items.map(i => i.serial_number);
         const { candidates: allCands } = extractCandidateSerials(rawPayload, allKnown);
         const other = state.items.find(i => allCands.includes(i.serial_number.toUpperCase()));
@@ -1679,7 +2093,7 @@
     }
 
     // =========================================================================
-    // 10. RENDERERS
+    // 11. RENDERERS
     // =========================================================================
     function renderAll() {
       renderHeader();
@@ -1727,7 +2141,6 @@
       document.getElementById("statTotalTamcns").textContent = groups.length;
       document.getElementById("statTotalRosters").textContent = state.rosters.length;
 
-      // Saved Rosters
       const savedCard = document.getElementById("savedRostersCard");
       const savedList = document.getElementById("savedRostersList");
       if (state.rosters.length) {
@@ -1753,7 +2166,6 @@
         savedCard.style.display = "none";
       }
 
-      // TAMCN Picker
       const q = (document.getElementById("tamcnSearchInput").value || "").trim().toLowerCase();
       const filtered = groups.filter(g =>
         !q ||
@@ -1780,58 +2192,62 @@
     function openRoster(id) {
       state.activeRosterId = id;
       state.rosterFilter = "all";
+      state.rosterRenderLimit = 150;
       state.lastScannedItemKey = null;
+      rebuildActiveRosterIndex();
       renderAccountability();
       setScanBanner("neutral", "Roster resumed — pull your Bluetooth scanner trigger anytime");
     }
 
-    async function deleteRoster(id) {
-      if (!confirm("Delete this saved accountability roster?")) return;
-      state.rosters = state.rosters.filter(r => r.id !== id);
-      if (state.activeRosterId === id) state.activeRosterId = null;
-      await persistState();
-      renderAccountability();
+    function deleteRoster(id) {
+      showConfirm("Delete Roster?", "Remove this saved accountability roster from your phone?", async () => {
+        state.rosters = state.rosters.filter(r => r.id !== id);
+        if (state.activeRosterId === id) state.activeRosterId = null;
+        await persistState();
+        renderAccountability();
+        showToast("Roster deleted");
+      });
     }
 
     function renderActiveRoster() {
       const roster = getActiveRoster();
       if (!roster) return;
 
-      const total = roster.items.length;
-      const accounted = roster.items.filter(i => i.accounted).length;
-      const missing = total - accounted;
-      const pct = total ? Math.round((accounted / total) * 100) : 0;
-
       document.getElementById("activeRosterTitle").textContent = `${roster.tamcn} — ${roster.nomenclature}`;
       document.getElementById("activeRosterSub").textContent =
         `Started: ${roster.started_at}` + (roster.conducted_by ? ` • By: ${roster.conducted_by}` : "");
-      document.getElementById("rosterProgressFill").style.width = `${pct}%`;
-      document.getElementById("rosterProgressText").textContent = `${accounted} / ${total} Accounted (${pct}%)`;
-      document.getElementById("rosterRemainingText").textContent = missing === 0 ? "100% Complete" : `${missing} Missing`;
+      updateActiveRosterCountersOnly();
 
-      document.getElementById("cntAll").textContent = total;
-      document.getElementById("cntMissing").textContent = missing;
-      document.getElementById("cntAccounted").textContent = accounted;
-
-      document.querySelectorAll("#rosterFilterPills .pill").forEach(p => {
+      document.querySelectorAll("#rosterFilterPills .pill[data-filter]").forEach(p => {
         p.classList.toggle("active", p.dataset.filter === state.rosterFilter);
       });
+      const sortBtn = document.getElementById("btnToggleSortMissing");
+      sortBtn.textContent = `Missing First: ${state.sortMissingFirst ? "ON" : "OFF"}`;
+      sortBtn.classList.toggle("active", state.sortMissingFirst);
 
       const q = (document.getElementById("rosterItemSearch").value || "").trim().toLowerCase();
-      const visible = roster.items.filter(it => {
+      let visible = roster.items.filter(it => {
         if (state.rosterFilter === "missing" && it.accounted) return false;
         if (state.rosterFilter === "accounted" && !it.accounted) return false;
         if (q && !it.serial_number.toLowerCase().includes(q) && !it.tamcn.toLowerCase().includes(q) && !(it.notes || "").toLowerCase().includes(q)) return false;
         return true;
       });
 
+      if (state.sortMissingFirst) {
+        visible = [...visible].sort((a, b) => Number(a.accounted) - Number(b.accounted));
+      }
+
       const listEl = document.getElementById("rosterItemsList");
+      const moreBtn = document.getElementById("btnShowMoreRoster");
+
       if (!visible.length) {
         listEl.innerHTML = `<div class="empty-state"><h3>No items match this filter</h3></div>`;
+        moreBtn.style.display = "none";
         return;
       }
 
-      listEl.innerHTML = visible.map(it => `
+      const slice = visible.slice(0, state.rosterRenderLimit);
+      listEl.innerHTML = slice.map(it => `
         <div class="item-row ${it.accounted ? "accounted" : ""}" data-item-key="${escapeAttr(it.key)}" onclick="openRosterItemModal('${escapeAttr(it.key)}')">
           <div style="min-width:0;">
             <div class="item-sn">${escapeHtml(it.serial_number)}</div>
@@ -1846,6 +2262,13 @@
           </span>
         </div>
       `).join("");
+
+      if (visible.length > state.rosterRenderLimit) {
+        moreBtn.style.display = "block";
+        moreBtn.textContent = `Show All (${visible.length - state.rosterRenderLimit} more)`;
+      } else {
+        moreBtn.style.display = "none";
+      }
     }
 
     function openRosterItemModal(key) {
@@ -1856,11 +2279,15 @@
 
       document.getElementById("modalItemTitle").textContent = `Serial: ${it.serial_number}`;
       document.getElementById("modalItemBody").innerHTML = `
-        <div class="muted small" style="margin-bottom:12px;">
+        <div class="muted small" style="margin-bottom:10px;">
           <strong>TAMCN:</strong> ${escapeHtml(it.tamcn)}<br/>
           <strong>Nomenclature:</strong> ${escapeHtml(it.nomenclature)}<br/>
           <strong>NSN:</strong> ${escapeHtml(it.nsn || "—")}<br/>
           <strong>Status:</strong> ${it.accounted ? `ACCOUNTED (${escapeHtml(it.scanned_at)} via ${escapeHtml(it.method)})` : "MISSING / UNSCANNED"}
+        </div>
+        <div class="qr-preview-wrap" style="padding:8px;">
+          <canvas id="singleItemQrCanvas" width="132" height="132"></canvas>
+          <div style="font-size:11px; font-weight:700; margin-top:4px; font-family:monospace;">CMRQR-${escapeHtml(it.serial_number)}</div>
         </div>
         <div class="field">
           <label>Condition</label>
@@ -1874,16 +2301,17 @@
         </div>
         <div class="field">
           <label>Paired Replacement QR Payload (optional)</label>
-          <input type="text" id="editItemQr" class="input" value="${escapeAttr(it.custom_qr || "")}" placeholder="e.g. CMRQR-${escapeAttr(it.serial_number)}" />
+          <input type="text" id="editItemQr" class="input" inputmode="text" value="${escapeAttr(it.custom_qr || "")}" placeholder="e.g. CMRQR-${escapeAttr(it.serial_number)}" />
         </div>
         <div class="btn-row">
           <button class="btn ${it.accounted ? "btn-danger" : "btn-success"}" style="flex:1;" onclick="toggleRosterItemAccounted('${escapeAttr(key)}')">
-            ${it.accounted ? "Mark Unaccounted" : "Mark Accounted (Manual)"}
+            ${it.accounted ? "Mark Unaccounted" : "Mark Accounted"}
           </button>
           <button class="btn btn-primary" style="flex:1;" onclick="saveRosterItemDetails('${escapeAttr(key)}')">Save Details</button>
         </div>
       `;
       openModal("itemModal");
+      drawQrOnCanvas(document.getElementById("singleItemQrCanvas"), `CMRQR-${it.serial_number}`);
     }
 
     async function toggleRosterItemAccounted(key) {
@@ -1907,13 +2335,13 @@
       it.notes = document.getElementById("editItemNotes").value.trim();
       it.custom_qr = document.getElementById("editItemQr").value.trim();
 
-      // Sync back to master inventory item too
       const master = state.items.find(g => itemKey(g.serial_number, g.tamcn) === key);
       if (master) {
         master.condition = it.condition;
         master.notes = it.notes;
         master.custom_qr = it.custom_qr;
       }
+      rebuildActiveRosterIndex();
       await persistState();
       closeModal("itemModal");
       renderActiveRoster();
@@ -1940,8 +2368,8 @@
         return true;
       });
 
-      document.getElementById("invCountLabel").textContent = `Showing ${Math.min(filtered.length, 250)} of ${filtered.length} items`;
-      const slice = filtered.slice(0, 250);
+      const slice = filtered.slice(0, state.invRenderLimit);
+      document.getElementById("invCountLabel").textContent = `Showing ${slice.length} of ${filtered.length} items`;
       document.getElementById("inventoryList").innerHTML = slice.length
         ? slice.map(it => `
           <div class="item-row" onclick="openMasterItemModal('${escapeAttr(itemKey(it.serial_number, it.tamcn))}')">
@@ -1952,6 +2380,14 @@
             <span class="badge">${escapeHtml(it.category || "Gear")}</span>
           </div>`).join("")
         : `<div class="empty-state"><h3>No matching gear</h3></div>`;
+
+      const moreInv = document.getElementById("btnShowMoreInv");
+      if (filtered.length > state.invRenderLimit) {
+        moreInv.style.display = "block";
+        moreInv.textContent = `Show More (${filtered.length - state.invRenderLimit} remaining)`;
+      } else {
+        moreInv.style.display = "none";
+      }
     }
 
     function openMasterItemModal(key) {
@@ -1959,12 +2395,16 @@
       if (!it) return;
       document.getElementById("modalItemTitle").textContent = `Gear: ${it.serial_number}`;
       document.getElementById("modalItemBody").innerHTML = `
-        <div class="muted small" style="margin-bottom:12px;">
+        <div class="muted small" style="margin-bottom:10px;">
           <strong>TAMCN:</strong> ${escapeHtml(it.tamcn)}<br/>
           <strong>Nomenclature:</strong> ${escapeHtml(it.nomenclature)}<br/>
           <strong>NSN:</strong> ${escapeHtml(it.nsn_formatted || it.nsn || "—")}<br/>
           <strong>Category:</strong> ${escapeHtml(it.category || "—")}<br/>
           <strong>Location:</strong> ${escapeHtml(it.location || "—")}
+        </div>
+        <div class="qr-preview-wrap" style="padding:8px;">
+          <canvas id="masterItemQrCanvas" width="132" height="132"></canvas>
+          <div style="font-size:11px; font-weight:700; margin-top:4px; font-family:monospace;">CMRQR-${escapeHtml(it.serial_number)}</div>
         </div>
         <div class="field">
           <label>Condition</label>
@@ -1978,7 +2418,7 @@
         </div>
         <div class="field">
           <label>Replacement QR Payload</label>
-          <input type="text" id="mQr" class="input" value="${escapeAttr(it.custom_qr || "")}" />
+          <input type="text" id="mQr" class="input" inputmode="text" value="${escapeAttr(it.custom_qr || "")}" />
         </div>
         <div class="btn-row">
           <button class="btn btn-primary" style="flex:1;" onclick="saveMasterItem('${escapeAttr(key)}')">Save Changes</button>
@@ -1986,6 +2426,7 @@
         </div>
       `;
       openModal("itemModal");
+      drawQrOnCanvas(document.getElementById("masterItemQrCanvas"), `CMRQR-${it.serial_number}`);
     }
 
     async function saveMasterItem(key) {
@@ -2000,13 +2441,14 @@
       showToast("Saved");
     }
 
-    async function deleteMasterItem(key) {
-      if (!confirm("Delete this serialized item from local inventory?")) return;
-      state.items = state.items.filter(g => itemKey(g.serial_number, g.tamcn) !== key);
-      await persistState();
+    function deleteMasterItem(key) {
       closeModal("itemModal");
-      renderAll();
-      showToast("Item deleted");
+      showConfirm("Delete Gear Item?", "Remove this serialized item from local inventory?", async () => {
+        state.items = state.items.filter(g => itemKey(g.serial_number, g.tamcn) !== key);
+        await persistState();
+        renderAll();
+        showToast("Item deleted");
+      });
     }
 
     function renderImportMeta() {
@@ -2025,7 +2467,242 @@
     }
 
     // =========================================================================
-    // 11. EXPORT PDF & CSV (Native Android Share + Browser Download Fallback)
+    // 12. PRINTABLE QR CODE LABEL GENERATOR (Live Preview + Vector PDF)
+    // =========================================================================
+    const QR_PRESETS = {
+      tiny:   { cols: 5, rows: 10, fontSn: 6.5, fontMeta: 5.0 },
+      small:  { cols: 4, rows: 8,  fontSn: 7.5, fontMeta: 5.8 },
+      medium: { cols: 3, rows: 6,  fontSn: 9.0, fontMeta: 6.8 },
+      large:  { cols: 2, rows: 4,  fontSn: 11.5, fontMeta: 8.5 },
+    };
+
+    function drawQrOnCanvas(canvas, payload) {
+      if (!canvas) return;
+      try {
+        const { size, grid } = QRCodeGen.generate(payload);
+        const ctx = canvas.getContext("2d");
+        const quiet = 2;
+        const dim = Math.min(canvas.width, canvas.height);
+        const cell = Math.floor(dim / (size + quiet * 2));
+        const total = cell * (size + quiet * 2);
+        const ox = Math.floor((canvas.width - total) / 2);
+        const oy = Math.floor((canvas.height - total) / 2);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#000000";
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c] === 1) {
+              ctx.fillRect(ox + (c + quiet) * cell, oy + (r + quiet) * cell, cell, cell);
+            }
+          }
+        }
+      } catch (e) {
+        console.error("QR canvas error:", e);
+      }
+    }
+
+    function openQrGeneratorModal(fromRoster = false) {
+      const groups = getTamcnGroups();
+      if (!groups.length) {
+        showToast("Import a CMR PDF or add gear first.");
+        return;
+      }
+      state.qrLaunchFromRoster = fromRoster;
+      const sel = document.getElementById("qrTamcnSelect");
+      const roster = fromRoster ? getActiveRoster() : null;
+
+      sel.innerHTML = groups.map(g =>
+        `<option value="${escapeAttr(g.tamcn)}">${escapeHtml(g.tamcn)} — ${escapeHtml(g.nomenclature)} (${g.count})</option>`
+      ).join("");
+
+      if (roster && roster.tamcn !== "ALL") {
+        sel.value = roster.tamcn;
+      } else if (!fromRoster) {
+        const invFilter = document.getElementById("invTamcnFilter").value;
+        if (invFilter) sel.value = invFilter;
+      }
+
+      document.getElementById("qrScopeWrap").style.display = roster ? "block" : "none";
+      document.getElementById("qrScopeSelect").value = "all";
+      updateQrPreview();
+      openModal("qrGenModal");
+    }
+
+    function getQrTargetItems() {
+      const tamcn = document.getElementById("qrTamcnSelect").value;
+      const roster = state.qrLaunchFromRoster ? getActiveRoster() : null;
+      const scope = document.getElementById("qrScopeSelect").value;
+
+      if (roster && (roster.tamcn === tamcn || roster.tamcn === "ALL")) {
+        return roster.items.filter(it =>
+          (roster.tamcn === "ALL" ? it.tamcn === tamcn : true) &&
+          (scope === "missing" ? !it.accounted : true)
+        );
+      }
+      return state.items.filter(it => it.tamcn === tamcn && it.active !== false);
+    }
+
+    function updateQrPreview() {
+      const items = getQrTargetItems();
+      const presetKey = document.getElementById("qrSizeSelect").value;
+      const preset = QR_PRESETS[presetKey] || QR_PRESETS.medium;
+      const perPage = preset.cols * preset.rows;
+      const pages = Math.max(1, Math.ceil(items.length / perPage));
+      document.getElementById("qrSummaryText").textContent =
+        `${items.length} sticker(s) • ${perPage}/page • ${pages} page(s) Letter PDF`;
+
+      const canvas = document.getElementById("qrPreviewCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const sample = items[0] || { serial_number: "2MQ5120VBH", tamcn: "A91007G", nomenclature: "COMPUTER,LAPTOP" };
+      const payload = `CMRQR-${sample.serial_number}`;
+      const { size, grid } = QRCodeGen.generate(payload);
+
+      // Draw sticker preview box (QR on left, text on right)
+      ctx.strokeStyle = "#94a3b8";
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+      ctx.setLineDash([]);
+
+      const qrBox = 92;
+      const cell = Math.floor(qrBox / (size + 2));
+      const ox = 12;
+      const oy = Math.floor((canvas.height - cell * (size + 2)) / 2);
+      ctx.fillStyle = "#000000";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c] === 1) ctx.fillRect(ox + (c + 1) * cell, oy + (r + 1) * cell, cell, cell);
+        }
+      }
+
+      const tx = ox + cell * (size + 2) + 8;
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText(`SN: ${sample.serial_number}`.slice(0, 16), tx, 38);
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillStyle = "#1d4ed8";
+      ctx.fillText(`TAMCN: ${sample.tamcn}`, tx, 58);
+      ctx.font = "10px sans-serif";
+      ctx.fillStyle = "#475569";
+      ctx.fillText((sample.nomenclature || "").slice(0, 20), tx, 76);
+      ctx.font = "9px monospace";
+      ctx.fillText(payload.slice(0, 20), tx, 96);
+    }
+
+    async function generateQrLabelsPdf() {
+      const items = getQrTargetItems();
+      if (!items.length) {
+        showToast("No items match that selection.");
+        return;
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("PDF engine not loaded.");
+        return;
+      }
+
+      const tamcn = document.getElementById("qrTamcnSelect").value;
+      const presetKey = document.getElementById("qrSizeSelect").value;
+      const preset = QR_PRESETS[presetKey] || QR_PRESETS.medium;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+
+      const pageW = 612, pageH = 792;
+      const marginX = 28, marginTop = 44, marginBottom = 28;
+      const gap = 4;
+      const usableW = pageW - marginX * 2;
+      const usableH = pageH - marginTop - marginBottom;
+      const cellW = (usableW - gap * (preset.cols - 1)) / preset.cols;
+      const cellH = (usableH - gap * (preset.rows - 1)) / preset.rows;
+      const perPage = preset.cols * preset.rows;
+
+      const drawHeader = (pageNum, totalPages) => {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`USMC CMR REPLACEMENT QR LABELS — TAMCN ${tamcn} (${items.length} items)`, marginX, 26);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Page ${pageNum} of ${totalPages}`, pageW - marginX, 26, { align: "right" });
+      };
+
+      const totalPages = Math.ceil(items.length / perPage);
+      drawHeader(1, totalPages);
+
+      for (let idx = 0; idx < items.length; idx++) {
+        if (idx > 0 && idx % perPage === 0) {
+          doc.addPage();
+          drawHeader(Math.floor(idx / perPage) + 1, totalPages);
+        }
+        const slot = idx % perPage;
+        const row = Math.floor(slot / preset.cols);
+        const col = slot % preset.cols;
+        const x = marginX + col * (cellW + gap);
+        const y = marginTop + row * (cellH + gap);
+
+        // Dashed cut border
+        doc.setDrawColor(148, 163, 184);
+        doc.setLineWidth(0.5);
+        doc.setLineDashPattern([2, 2], 0);
+        doc.rect(x, y, cellW, cellH);
+        doc.setLineDashPattern([], 0);
+
+        const it = items[idx];
+        const payload = `CMRQR-${it.serial_number}`;
+        const { size, grid } = QRCodeGen.generate(payload);
+
+        // Vector QR on left side of sticker
+        const pad = 4;
+        const qrMax = Math.min(cellH - pad * 2, cellW * 0.48);
+        const modSize = qrMax / (size + 2);
+        const qrX = x + pad;
+        const qrY = y + (cellH - modSize * (size + 2)) / 2;
+
+        doc.setFillColor(0, 0, 0);
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c] === 1) {
+              doc.rect(qrX + (c + 1) * modSize, qrY + (r + 1) * modSize, modSize + 0.08, modSize + 0.08, "F");
+            }
+          }
+        }
+
+        // Label text on right side of sticker
+        const textX = qrX + modSize * (size + 2) + 4;
+        const textMaxW = (x + cellW - pad) - textX;
+        const midY = y + cellH * 0.36;
+
+        doc.setFont("courier", "bold");
+        doc.setFontSize(preset.fontSn);
+        doc.setTextColor(15, 23, 42);
+        doc.text(String(it.serial_number), textX, midY, { maxWidth: textMaxW });
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(preset.fontMeta);
+        doc.setTextColor(29, 78, 216);
+        doc.text(`TAMCN: ${it.tamcn}`, textX, midY + preset.fontSn + 2, { maxWidth: textMaxW });
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(Math.max(4.5, preset.fontMeta - 0.5));
+        doc.setTextColor(71, 85, 105);
+        doc.text((it.nomenclature || "").slice(0, 28), textX, midY + preset.fontSn + preset.fontMeta + 5, { maxWidth: textMaxW });
+      }
+
+      const safeTamcn = tamcn.replace(/[^A-Za-z0-9_-]/g, "");
+      const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
+      const fname = `QR_Labels_${safeTamcn}_${stamp}.pdf`;
+      const dataUri = doc.output("datauristring");
+      const b64 = dataUri.split(",")[1];
+      closeModal("qrGenModal");
+      await saveOrShareFile(fname, b64, "application/pdf");
+    }
+
+    // =========================================================================
+    // 13. EXPORT PDF & CSV (Native Android Share + Browser Download Fallback)
     // =========================================================================
     async function saveOrShareFile(filename, base64Data, mimeType) {
       const Cap = window.Capacitor;
@@ -2038,16 +2715,15 @@
           });
           await Cap.Plugins.Share.share({
             title: filename,
-            text: `USMC CMR Accountability Report: ${filename}`,
+            text: `USMC CMR Accountability: ${filename}`,
             url: writeRes.uri,
-            dialogTitle: "Save or Share Accountability Report",
+            dialogTitle: "Save or Share File",
           });
           return;
         } catch (err) {
           console.warn("Capacitor Share fallback:", err);
         }
       }
-      // Browser fallback
       const bin = atob(base64Data);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -2060,7 +2736,7 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      showToast(`Downloaded ${filename}`);
+      showToast(`Saved ${filename}`);
     }
 
     async function exportActiveRosterPdf() {
@@ -2079,7 +2755,6 @@
       const missing = total - acc;
       const isComplete = total > 0 && missing === 0;
 
-      // Title
       doc.setFont("helvetica", "bold");
       doc.setFontSize(15);
       doc.setTextColor(15, 23, 42);
@@ -2090,7 +2765,6 @@
       doc.setTextColor(71, 85, 105);
       doc.text(`Generated: ${formatNow()}  |  Mobile Roster`, 36, 62);
 
-      // Status Banner
       doc.setFillColor(isComplete ? 22 : 180, isComplete ? 128 : 83, isComplete ? 61 : 9);
       doc.rect(36, 72, 540, 24, "F");
       doc.setFont("helvetica", "bold");
@@ -2101,7 +2775,6 @@
         : `INCOMPLETE — ${acc} OF ${total} ACCOUNTED (${missing} MISSING / UNSCANNED)`;
       doc.text(bannerTxt, 306, 88, { align: "center" });
 
-      // Metadata Table (clean wrapping, zero overlap)
       doc.autoTable({
         startY: 104,
         margin: { left: 36, right: 36 },
@@ -2123,7 +2796,6 @@
         ],
       });
 
-      // Serialized Items Table
       const bodyRows = roster.items.map((it, idx) => [
         String(idx + 1),
         it.serial_number,
@@ -2190,25 +2862,37 @@
           it.accounted ? "ACCOUNTED" : "MISSING", it.scanned_at, it.method, it.condition, it.notes
         ].map(esc).join(","))
       ];
-      const csvText = lines.join("\r\n");
-      const b64 = btoa(unescape(encodeURIComponent(csvText)));
+      const b64 = utf8ToBase64(lines.join("\r\n"));
       const safeTamcn = roster.tamcn.replace(/[^A-Za-z0-9_-]/g, "");
       const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
       await saveOrShareFile(`Accountability_${safeTamcn}_${stamp}.csv`, b64, "text/csv");
     }
 
     // =========================================================================
-    // 12. EVENT WIRING
+    // 14. EVENT WIRING
     // =========================================================================
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-    function escapeAttr(s) { return escapeHtml(s).replace(/\\/g, "\\\\"); }
-
     document.getElementById("tamcnSearchInput").addEventListener("input", renderAccountability);
-    document.getElementById("rosterItemSearch").addEventListener("input", renderActiveRoster);
-    document.getElementById("invSearchInput").addEventListener("input", renderInventory);
-    document.getElementById("invTamcnFilter").addEventListener("change", renderInventory);
+    document.getElementById("rosterItemSearch").addEventListener("input", () => {
+      state.rosterRenderLimit = 150;
+      renderActiveRoster();
+    });
+    document.getElementById("invSearchInput").addEventListener("input", () => {
+      state.invRenderLimit = 150;
+      renderInventory();
+    });
+    document.getElementById("invTamcnFilter").addEventListener("change", () => {
+      state.invRenderLimit = 150;
+      renderInventory();
+    });
+
+    document.getElementById("btnShowMoreRoster").addEventListener("click", () => {
+      state.rosterRenderLimit += 1000;
+      renderActiveRoster();
+    });
+    document.getElementById("btnShowMoreInv").addEventListener("click", () => {
+      state.invRenderLimit += 300;
+      renderInventory();
+    });
 
     document.getElementById("btnStartAllGear").addEventListener("click", () => {
       startNewRoster("all", "ALL", "All Serialized Equipment");
@@ -2241,28 +2925,58 @@
       state.softKbEnabled = !state.softKbEnabled;
       inp.setAttribute("inputmode", state.softKbEnabled ? "text" : "none");
       btn.textContent = state.softKbEnabled ? "HID Mode" : "Type";
+      btn.classList.toggle("btn-primary", state.softKbEnabled);
       inp.focus();
     });
 
-    document.querySelectorAll("#rosterFilterPills .pill").forEach(p => {
+    document.querySelectorAll("#rosterFilterPills .pill[data-filter]").forEach(p => {
       p.addEventListener("click", () => {
         state.rosterFilter = p.dataset.filter;
+        state.rosterRenderLimit = 150;
         renderActiveRoster();
       });
     });
 
+    document.getElementById("btnToggleSortMissing").addEventListener("click", () => {
+      state.sortMissingFirst = !state.sortMissingFirst;
+      renderActiveRoster();
+    });
+
     document.getElementById("btnExportPdf").addEventListener("click", exportActiveRosterPdf);
     document.getElementById("btnExportCsv").addEventListener("click", exportActiveRosterCsv);
+    document.getElementById("btnRosterQrLabels").addEventListener("click", () => openQrGeneratorModal(true));
+    document.getElementById("btnInvQrLabels").addEventListener("click", () => openQrGeneratorModal(false));
 
-    document.getElementById("btnEditConductedBy").addEventListener("click", async () => {
+    document.getElementById("qrTamcnSelect").addEventListener("change", updateQrPreview);
+    document.getElementById("qrScopeSelect").addEventListener("change", updateQrPreview);
+    document.getElementById("qrSizeSelect").addEventListener("change", updateQrPreview);
+    document.getElementById("btnBuildQrPdf").addEventListener("click", generateQrLabelsPdf);
+
+    // Conducted By Modal — synchronously focuses input inside user click so Android opens soft keyboard
+    document.getElementById("btnEditConductedBy").addEventListener("click", () => {
       const roster = getActiveRoster();
       if (!roster) return;
-      const val = prompt("Conducted By (Rank & Name):", roster.conducted_by || state.settings.conductedBy || "");
-      if (val !== null) {
-        roster.conducted_by = val.trim();
-        await persistState();
-        renderActiveRoster();
+      const inp = document.getElementById("conductedByInput");
+      inp.value = roster.conducted_by || state.settings.conductedBy || "";
+      openModal("conductedByModal");
+      inp.focus();
+      inp.select();
+      setTimeout(() => { inp.focus(); }, 60);
+    });
+
+    document.getElementById("btnSaveConductedBy").addEventListener("click", async () => {
+      const roster = getActiveRoster();
+      if (!roster) return;
+      const val = document.getElementById("conductedByInput").value.trim();
+      roster.conducted_by = val;
+      if (document.getElementById("conductedByDefaultChk").checked) {
+        state.settings.conductedBy = val;
+        document.getElementById("optConductedBy").value = val;
       }
+      await persistState();
+      closeModal("conductedByModal");
+      renderActiveRoster();
+      showToast(val ? `Conducted By: ${val}` : "Conducted By cleared");
     });
 
     // CMR PDF Import
@@ -2291,7 +3005,6 @@
           progFill.style.width = `${Math.round((p / tot) * 100)}%`;
         });
 
-        // Duplicate-free upsert preserving notes/condition/custom_qr
         const existingMap = new Map(state.items.map(it => [itemKey(it.serial_number, it.tamcn), it]));
         let added = 0, updated = 0;
 
@@ -2335,10 +3048,13 @@
       }
     });
 
-    // Manual Add Gear
+    // Manual Add Gear (auto-focus Serial Number so keyboard opens)
     document.getElementById("btnOpenAddItem").addEventListener("click", () => {
       ["addSn", "addTamcn", "addNom", "addNsn", "addNote"].forEach(id => document.getElementById(id).value = "");
       openModal("addItemModal");
+      const snEl = document.getElementById("addSn");
+      snEl.focus();
+      setTimeout(() => snEl.focus(), 60);
     });
 
     document.getElementById("btnSaveManualItem").addEventListener("click", async () => {
@@ -2383,7 +3099,7 @@
         rosters: state.rosters,
         settings: state.settings,
       }, null, 2);
-      const b64 = btoa(unescape(encodeURIComponent(payload)));
+      const b64 = utf8ToBase64(payload);
       const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
       await saveOrShareFile(`USMC_CMR_Backup_${stamp}.json`, b64, "application/json");
     });
@@ -2440,15 +3156,16 @@
       document.getElementById("scannerTestOutput").textContent = "Waiting for scan...";
     });
 
-    document.getElementById("btnResetAllData").addEventListener("click", async () => {
-      if (!confirm("Erase ALL imported CMR items and accountability rosters on this phone?")) return;
-      state.cmrMeta = null;
-      state.items = [];
-      state.rosters = [];
-      state.activeRosterId = null;
-      await persistState();
-      renderAll();
-      showToast("All local data erased");
+    document.getElementById("btnResetAllData").addEventListener("click", () => {
+      showConfirm("Erase All Local Data?", "This will permanently delete all imported CMR items and saved accountability rosters on this phone.", async () => {
+        state.cmrMeta = null;
+        state.items = [];
+        state.rosters = [];
+        state.activeRosterId = null;
+        await persistState();
+        renderAll();
+        showToast("All local data erased");
+      });
     });
 
     // Boot
