@@ -610,6 +610,207 @@
     }
 
     .toast.show { display: block; }
+
+    /* 5-tab Bottom Nav */
+    .bottom-nav { grid-template-columns: repeat(5, 1fr); }
+
+    /* Sub-tabs inside Forms Hub */
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .subtab-btn {
+      padding: 9px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .subtab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Batch Action Bar */
+    .batch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--accent);
+    }
+
+    /* Full-height scrollable form modal */
+    .modal-sheet.form-sheet {
+      max-width: 680px;
+      max-height: 92dvh;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .form-sheet-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+    .form-sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px;
+    }
+    .form-sheet-foot {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+    }
+
+    .form-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      margin: 14px 0 8px 0;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .form-section-title:first-child { margin-top: 0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 420px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Fast Tap Choice Pills (YES/NO/NA & C/S/U/M/I) */
+    .choice-group {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .choice-pill {
+      min-width: 36px;
+      min-height: 34px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .choice-pill.sel-yes, .choice-pill.sel-C, .choice-pill.sel-S {
+      background: var(--green); border-color: var(--green); color: #fff;
+    }
+    .choice-pill.sel-no, .choice-pill.sel-M, .choice-pill.sel-U {
+      background: var(--red); border-color: var(--red); color: #fff;
+    }
+    .choice-pill.sel-na, .choice-pill.sel-I {
+      background: var(--amber); border-color: var(--amber); color: #fff;
+    }
+    .choice-pill.sel-accent {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+
+    .check-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .check-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .check-row-label {
+      font-size: 13px;
+      font-weight: 700;
+      flex: 1;
+      min-width: 150px;
+    }
+    .check-row .input {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .form-card-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+    }
+    .form-card-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .form-card-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .notice-box {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+    html[data-theme="light"] .notice-box { color: #b45309; }
+
+    .quick-form-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
   </style>
 </head>
 <body>
@@ -757,6 +958,95 @@
           <button class="btn btn-block" id="btnShowMoreInv" style="display:none; margin-top:10px;">Show More Items</button>
         </section>
 
+
+        <!-- VIEW 5: FORMS HUB (LTI / ECR / SL-3) -->
+        <section id="view-forms" class="view">
+          <div class="subtabs" id="formsSubtabs">
+            <button class="subtab-btn active" data-subtab="lti">LTIs (<span id="tabCntLti">0</span>)</button>
+            <button class="subtab-btn" data-subtab="ecr">ECRs (<span id="tabCntEcr">0</span>)</button>
+            <button class="subtab-btn" data-subtab="sl3">SL-3s (<span id="tabCntSl3">0</span>)</button>
+            <button class="subtab-btn" data-subtab="templates">SL-3 PDFs</button>
+          </div>
+
+          <!-- LTI SUBTAB -->
+          <div id="forms-sub-lti">
+            <div class="card">
+              <div class="card-title">
+                <span>12th LAAB LTI / QC Forms</span>
+                <button class="btn btn-sm btn-primary" onclick="openGearPickerForForm('lti')">+ Start LTI</button>
+              </div>
+              <div class="muted small">Tap any gear item in Inventory or click <strong>+ Start LTI</strong> above. Select multiple LTIs below to download or email a combined batch PDF.</div>
+            </div>
+            <div class="batch-bar" id="ltiBatchBar" style="display:none;">
+              <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700;">
+                <input type="checkbox" id="chkAllLti" onchange="toggleSelectAllForms('lti', this.checked)" style="width:20px;height:20px;accent-color:var(--accent);" />
+                <span id="ltiSelCount">0 selected</span>
+              </label>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-success" onclick="exportBatchForms('lti', 'pdf')">Batch PDF</button>
+                <button class="btn btn-sm btn-primary" onclick="exportBatchForms('lti', 'email')">Email / Share</button>
+              </div>
+            </div>
+            <div id="ltiList" class="item-list"></div>
+          </div>
+
+          <!-- ECR SUBTAB -->
+          <div id="forms-sub-ecr" style="display:none;">
+            <div class="card">
+              <div class="card-title">
+                <span>Equipment Custody Records (ECR)</span>
+                <button class="btn btn-sm btn-primary" onclick="openGearPickerForForm('ecr')">+ Start ECR</button>
+              </div>
+              <div class="muted small">NAVMC 10359 (4440) — 12th LAAB. Auto-fills gear serials &amp; saved custodian/authority profiles.</div>
+            </div>
+            <div class="batch-bar" id="ecrBatchBar" style="display:none;">
+              <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700;">
+                <input type="checkbox" id="chkAllEcr" onchange="toggleSelectAllForms('ecr', this.checked)" style="width:20px;height:20px;accent-color:var(--accent);" />
+                <span id="ecrSelCount">0 selected</span>
+              </label>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-success" onclick="exportBatchForms('ecr', 'pdf')">Batch PDF</button>
+                <button class="btn btn-sm btn-primary" onclick="exportBatchForms('ecr', 'email')">Email / Share</button>
+              </div>
+            </div>
+            <div id="ecrList" class="item-list"></div>
+          </div>
+
+          <!-- SL-3 SUBTAB -->
+          <div id="forms-sub-sl3" style="display:none;">
+            <div class="card">
+              <div class="card-title">
+                <span>Completed &amp; In-Progress SL-3s</span>
+                <button class="btn btn-sm btn-primary" onclick="openGearPickerForForm('sl3')">+ Start SL-3</button>
+              </div>
+              <div class="muted small">Select a Tool Kit (e.g. A79022E) or any TAMCN with an attached SL-3 to check off components and export official PDFs.</div>
+            </div>
+            <div class="batch-bar" id="sl3BatchBar" style="display:none;">
+              <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700;">
+                <input type="checkbox" id="chkAllSl3" onchange="toggleSelectAllForms('sl3', this.checked)" style="width:20px;height:20px;accent-color:var(--accent);" />
+                <span id="sl3SelCount">0 selected</span>
+              </label>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-success" onclick="exportBatchForms('sl3', 'pdf')">Batch PDF</button>
+                <button class="btn btn-sm btn-primary" onclick="exportBatchForms('sl3', 'email')">Email / Share</button>
+              </div>
+            </div>
+            <div id="sl3List" class="item-list"></div>
+          </div>
+
+          <!-- SL-3 TEMPLATES SUBTAB -->
+          <div id="forms-sub-templates" style="display:none;">
+            <div class="card">
+              <div class="card-title">
+                <span>SL-3 Templates &amp; TAMCN Links</span>
+                <button class="btn btn-sm btn-primary" onclick="openSl3UploadModal()">+ Upload SL-3 PDF</button>
+              </div>
+              <div class="muted small">SL-3-11477B (192 items) is pre-loaded for <strong>A79022E</strong>. Upload any new Marine Corps SL-3 PDF and attach it to one or more TAMCNs.</div>
+            </div>
+            <div id="sl3TemplatesList" class="item-list"></div>
+          </div>
+        </section>
+
         <!-- VIEW 3: IMPORT CMR -->
         <section id="view-import" class="view">
           <div class="card">
@@ -854,15 +1144,19 @@
     <nav class="bottom-nav">
       <button class="nav-btn active" data-view="accountability">
         <span class="nav-ico">✓</span>
-        <span>Accountability</span>
+        <span>Scan</span>
       </button>
       <button class="nav-btn" data-view="inventory">
         <span class="nav-ico">☰</span>
-        <span>Inventory</span>
+        <span>Gear</span>
+      </button>
+      <button class="nav-btn" data-view="forms">
+        <span class="nav-ico">📋</span>
+        <span>Forms</span>
       </button>
       <button class="nav-btn" data-view="import">
         <span class="nav-ico">⬆</span>
-        <span>Import CMR</span>
+        <span>Import</span>
       </button>
       <button class="nav-btn" data-view="settings">
         <span class="nav-ico">⚙</span>
@@ -978,6 +1272,132 @@
       <div class="btn-row">
         <button class="btn" style="flex:1;" onclick="closeModal('confirmModal')">Cancel</button>
         <button class="btn btn-danger" style="flex:1;" id="btnConfirmProceed">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Gear Picker Modal (for starting LTI / ECR / SL-3 from Forms tab) -->
+  <div class="modal-backdrop" id="gearPickerModal">
+    <div class="modal-sheet form-sheet">
+      <div class="form-sheet-head">
+        <div class="modal-title" id="gearPickerTitle">Select Gear Item</div>
+        <button class="btn btn-sm" onclick="closeModal('gearPickerModal')">Cancel</button>
+      </div>
+      <div class="form-sheet-body">
+        <div class="field">
+          <input type="search" id="gearPickerSearch" class="input" placeholder="Search serial number, TAMCN, or nomenclature..." />
+        </div>
+        <button class="btn btn-sm btn-block" id="btnGearPickerBlank" style="margin-bottom:10px;">Start Blank Form (Enter Gear Manually)</button>
+        <div id="gearPickerList" class="item-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LTI Form Modal -->
+  <div class="modal-backdrop" id="ltiModal">
+    <div class="modal-sheet form-sheet">
+      <div class="form-sheet-head">
+        <div>
+          <div class="modal-title" id="ltiModalTitle">LTI / QC Inspection</div>
+          <div class="muted small">S6 12th LAAB (623-4192)</div>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('ltiModal')">Close</button>
+      </div>
+      <div class="form-sheet-body" id="ltiFormBody"></div>
+      <div class="form-sheet-foot">
+        <button class="btn btn-primary" style="flex:1;" id="btnSaveLti">Save LTI</button>
+        <button class="btn btn-success" id="btnSaveAndPdfLti">Save &amp; PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ECR Form Modal -->
+  <div class="modal-backdrop" id="ecrModal">
+    <div class="modal-sheet form-sheet">
+      <div class="form-sheet-head">
+        <div>
+          <div class="modal-title" id="ecrModalTitle">Equipment Custody Record</div>
+          <div class="muted small">NAVMC 10359 (4440) — 12th LAAB</div>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('ecrModal')">Close</button>
+      </div>
+      <div class="form-sheet-body" id="ecrFormBody"></div>
+      <div class="form-sheet-foot">
+        <button class="btn btn-primary" style="flex:1;" id="btnSaveEcr">Save ECR</button>
+        <button class="btn btn-success" id="btnSaveAndPdfEcr">Save &amp; PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SL-3 Checklist Modal -->
+  <div class="modal-backdrop" id="sl3Modal">
+    <div class="modal-sheet form-sheet">
+      <div class="form-sheet-head">
+        <div style="min-width:0;">
+          <div class="modal-title" id="sl3ModalTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SL-3 Inventory</div>
+          <div class="muted small" id="sl3ModalSub"></div>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('sl3Modal')">Close</button>
+      </div>
+      <div class="form-sheet-body" id="sl3FormBody"></div>
+      <div class="form-sheet-foot">
+        <button class="btn btn-primary" style="flex:1;" id="btnSaveSl3">Save SL-3</button>
+        <button class="btn btn-success" id="btnSaveAndPdfSl3">Save &amp; PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Profile Selector Modal (LTI & ECR) -->
+  <div class="modal-backdrop" id="profileSaveModal">
+    <div class="modal-sheet form-sheet">
+      <div class="form-sheet-head">
+        <div class="modal-title" id="profileSaveTitle">Save Profile for Future Forms?</div>
+        <button class="btn btn-sm" onclick="closeModal('profileSaveModal')">Skip</button>
+      </div>
+      <div class="form-sheet-body">
+        <p class="muted small" style="margin-top:0;">Select the fields you want automatically filled next time you start this form:</p>
+        <div id="profileSaveChecklist"></div>
+      </div>
+      <div class="form-sheet-foot">
+        <button class="btn" style="flex:1;" onclick="closeModal('profileSaveModal')">Don't Save</button>
+        <button class="btn btn-primary" style="flex:1;" id="btnConfirmSaveProfile">Save Selected</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload / Attach SL-3 PDF Modal -->
+  <div class="modal-backdrop" id="sl3UploadModal">
+    <div class="modal-sheet form-sheet">
+      <div class="form-sheet-head">
+        <div class="modal-title">Upload &amp; Attach SL-3 PDF</div>
+        <button class="btn btn-sm" onclick="closeModal('sl3UploadModal')">Cancel</button>
+      </div>
+      <div class="form-sheet-body">
+        <p class="muted small" style="margin-top:0;">Upload any Marine Corps Stocklist (SL-3) PDF. The app parses its component list offline and attaches it to the TAMCN(s) you choose.</p>
+        <input type="file" id="sl3PdfFileInput" accept="application/pdf,.pdf" style="display:none;" />
+        <button class="btn btn-primary btn-block" id="btnPickSl3Pdf" style="margin-bottom:10px;">Choose SL-3 PDF File</button>
+        <div id="sl3ParseStatus" class="muted small" style="margin-bottom:10px;"></div>
+        <div class="field">
+          <label>Publication Number *</label>
+          <input type="text" id="sl3TplPubNo" class="input" placeholder="e.g. SL-3-11477B" />
+        </div>
+        <div class="field">
+          <label>Attach to TAMCN(s) * (comma-separated for multiple)</label>
+          <input type="text" id="sl3TplTamcn" class="input" placeholder="e.g. A79022E or A91007G" />
+        </div>
+        <div class="field">
+          <label>End Item Nomenclature *</label>
+          <input type="text" id="sl3TplNomen" class="input" placeholder="e.g. TOOL KIT, ELECTRONIC SYSTEMS" />
+        </div>
+        <div class="field">
+          <label>Publication Date</label>
+          <input type="text" id="sl3TplDate" class="input" placeholder="e.g. 30 June 2025" />
+        </div>
+        <div id="sl3ParsedPreview" class="muted small"></div>
+      </div>
+      <div class="form-sheet-foot">
+        <button class="btn btn-success btn-block" id="btnSaveSl3Template" disabled>Save SL-3 Template</button>
       </div>
     </div>
   </div>
@@ -1644,6 +2064,14 @@
       lastScannedItemKey: null,
       softKbEnabled: false,
       qrLaunchFromRoster: false,
+      ltis: [],
+      ecrs: [],
+      sl3s: [],
+      ltiProfile: {},
+      ecrProfile: {},
+      sl3Templates: [],
+      formsSubtab: "lti",
+      selectedForms: { lti: new Set(), ecr: new Set(), sl3: new Set() },
     };
 
     // O(1) lookup maps for active roster
@@ -1667,16 +2095,29 @@
 
     async function loadAppState() {
       await openDb();
-      const [savedMeta, savedItems, savedRosters, savedSettings] = await Promise.all([
+      const [savedMeta, savedItems, savedRosters, savedSettings, savedLtis, savedEcrs, savedSl3s, savedLtiProf, savedEcrProf, savedSl3Tpls] = await Promise.all([
         dbGet("cmrMeta"),
         dbGet("items"),
         dbGet("rosters"),
         dbGet("settings"),
+        dbGet("ltis"),
+        dbGet("ecrs"),
+        dbGet("sl3s"),
+        dbGet("ltiProfile"),
+        dbGet("ecrProfile"),
+        dbGet("sl3Templates"),
       ]);
       if (savedMeta) state.cmrMeta = savedMeta;
       if (Array.isArray(savedItems)) state.items = savedItems;
       if (Array.isArray(savedRosters)) state.rosters = savedRosters;
       if (savedSettings) Object.assign(state.settings, savedSettings);
+      if (Array.isArray(savedLtis)) state.ltis = savedLtis;
+      if (Array.isArray(savedEcrs)) state.ecrs = savedEcrs;
+      if (Array.isArray(savedSl3s)) state.sl3s = savedSl3s;
+      if (savedLtiProf) state.ltiProfile = savedLtiProf;
+      if (savedEcrProf) state.ecrProfile = savedEcrProf;
+      if (Array.isArray(savedSl3Tpls)) state.sl3Templates = savedSl3Tpls;
+      ensureDefaultSl3Template();
 
       applyTheme();
       syncSettingsUI();
@@ -1690,6 +2131,12 @@
         await dbSet("items", state.items);
         await dbSet("rosters", state.rosters);
         await dbSet("settings", state.settings);
+        await dbSet("ltis", state.ltis);
+        await dbSet("ecrs", state.ecrs);
+        await dbSet("sl3s", state.sl3s);
+        await dbSet("ltiProfile", state.ltiProfile);
+        await dbSet("ecrProfile", state.ecrProfile);
+        await dbSet("sl3Templates", state.sl3Templates);
       }).catch(err => console.error("Persist error:", err));
       return persistQueue;
     }
@@ -1783,6 +2230,7 @@
       if (viewName === "inventory") { state.invRenderLimit = 150; renderInventory(); }
       if (viewName === "accountability") renderAccountability();
       if (viewName === "import") renderImportMeta();
+      if (viewName === "forms") renderFormsHub();
     }
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -2100,6 +2548,7 @@
       renderAccountability();
       renderInventory();
       renderImportMeta();
+      renderFormsHub();
     }
 
     function renderHeader() {
@@ -2279,6 +2728,11 @@
 
       document.getElementById("modalItemTitle").textContent = `Serial: ${it.serial_number}`;
       document.getElementById("modalItemBody").innerHTML = `
+        <div class="quick-form-actions">
+          <button class="btn btn-sm btn-primary" onclick="closeModal('itemModal'); startLtiForItem('${escapeAttr(it.serial_number)}', '${escapeAttr(it.tamcn)}')">Start LTI</button>
+          <button class="btn btn-sm btn-primary" onclick="closeModal('itemModal'); startEcrForItem('${escapeAttr(it.serial_number)}', '${escapeAttr(it.tamcn)}')">Start ECR</button>
+          <button class="btn btn-sm btn-success" onclick="closeModal('itemModal'); startSl3ForItem('${escapeAttr(it.serial_number)}', '${escapeAttr(it.tamcn)}')">Start SL-3</button>
+        </div>
         <div class="muted small" style="margin-bottom:10px;">
           <strong>TAMCN:</strong> ${escapeHtml(it.tamcn)}<br/>
           <strong>Nomenclature:</strong> ${escapeHtml(it.nomenclature)}<br/>
@@ -2395,6 +2849,11 @@
       if (!it) return;
       document.getElementById("modalItemTitle").textContent = `Gear: ${it.serial_number}`;
       document.getElementById("modalItemBody").innerHTML = `
+        <div class="quick-form-actions">
+          <button class="btn btn-sm btn-primary" onclick="closeModal('itemModal'); startLtiForItem('${escapeAttr(it.serial_number)}', '${escapeAttr(it.tamcn)}')">Start LTI</button>
+          <button class="btn btn-sm btn-primary" onclick="closeModal('itemModal'); startEcrForItem('${escapeAttr(it.serial_number)}', '${escapeAttr(it.tamcn)}')">Start ECR</button>
+          <button class="btn btn-sm btn-success" onclick="closeModal('itemModal'); startSl3ForItem('${escapeAttr(it.serial_number)}', '${escapeAttr(it.tamcn)}')">Start SL-3</button>
+        </div>
         <div class="muted small" style="margin-bottom:10px;">
           <strong>TAMCN:</strong> ${escapeHtml(it.tamcn)}<br/>
           <strong>Nomenclature:</strong> ${escapeHtml(it.nomenclature)}<br/>
@@ -3098,6 +3557,12 @@
         items: state.items,
         rosters: state.rosters,
         settings: state.settings,
+        ltis: state.ltis,
+        ecrs: state.ecrs,
+        sl3s: state.sl3s,
+        ltiProfile: state.ltiProfile,
+        ecrProfile: state.ecrProfile,
+        sl3Templates: state.sl3Templates,
       }, null, 2);
       const b64 = utf8ToBase64(payload);
       const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
@@ -3118,6 +3583,13 @@
         if (Array.isArray(data.items)) state.items = data.items;
         if (Array.isArray(data.rosters)) state.rosters = data.rosters;
         if (data.settings) Object.assign(state.settings, data.settings);
+        if (Array.isArray(data.ltis)) state.ltis = data.ltis;
+        if (Array.isArray(data.ecrs)) state.ecrs = data.ecrs;
+        if (Array.isArray(data.sl3s)) state.sl3s = data.sl3s;
+        if (data.ltiProfile) state.ltiProfile = data.ltiProfile;
+        if (data.ecrProfile) state.ecrProfile = data.ecrProfile;
+        if (Array.isArray(data.sl3Templates)) state.sl3Templates = data.sl3Templates;
+        ensureDefaultSl3Template();
         await persistState();
         applyTheme();
         syncSettingsUI();
@@ -3161,12 +3633,1468 @@
         state.cmrMeta = null;
         state.items = [];
         state.rosters = [];
+        state.ltis = [];
+        state.ecrs = [];
+        state.sl3s = [];
+        state.ltiProfile = {};
+        state.ecrProfile = {};
+        state.sl3Templates = [];
+        ensureDefaultSl3Template();
         state.activeRosterId = null;
         await persistState();
         renderAll();
         showToast("All local data erased");
       });
     });
+
+
+    // =========================================================================
+    // 15. EMBEDDED SL-3-11477B (TAMCN A79022E — 192 ITEMS) + FORMS ENGINE
+    // =========================================================================
+    const DEFAULT_SL3_11477B = {"id":"sl3_11477b_default","pubNo":"SL-3-11477B","pubDate":"30 June 2025","tamcn":"A79022E","nomenclature":"TOOL KIT, ELECTRONIC SYSTEMS (TK-2800)","nsn":"5180-01-583-7579","sections":["SUPPLY SYSTEM RESPONSIBILITY ITEMS","DRAWER #1 CONTENTS","DRAWER #2 CONTENTS","DRAWER #3 CONTENTS","DRAWER #4 CONTENTS","DRAWER #5 CONTENTS","DRAWER #6 CONTENTS","DRAWER #7 CONTENTS","BOTTOM DRAWER STORAGE","USING UNIT RESPONSIBILITY ITEMS"],"items":[[1,"","CASE,Storage: Green with Trays and Wheels; PN KMC18001NGR CAGE 55719; c/o","EA","1",0],[2,"","1 \u2013 DRAWER #1, Blow-Molded Preformed: PN 2800DRW1 CAGE 55719","EA","1",0],[3,"","1 \u2013 DRAWER #2, Blow-Molded Preformed: PN 2800DRW2 CAGE 55719","EA","1",0],[4,"","1 \u2013 DRAWER #3, Blow-Molded Preformed: PN 2800DRW3 CAGE 55719","EA","1",0],[5,"","1 \u2013 DRAWER #4, Blow-Molded Preformed: PN 2800DRW4 CAGE 55719","EA","1",0],[6,"","1 \u2013 DRAWER #5, Blow-Molded Preformed: PN 2800DRW5 CAGE 55719","EA","1",0],[7,"","1 \u2013 DRAWER #6, Blow-Molded Preformed: PN 2800DRW6 CAGE 55719","EA","1",0],[8,"","1 \u2013 DRAWER #7, Blow-Molded Preformed: PN 2800DRW7 CAGE 55719","EA","1",0],[9,"5120-01-399-9227","PLIERS (Curved Round Needle Nose): 6-1/4 in. long; PN J225G CAGE 1CV05","EA","1",1],[10,"5120-01-652-6110","PLIERS (Linemans): 8 in. Long; PN PRA 5028 CAGE 00NS2","EA","1",1],[11,"5120-01-367-4641","PLIERS (Needle Nose w/o Cutter): 6 in. long; PN 95ACF CAGE 55719","EA","1",1],[12,"5110-00-542-4852","NIPPERS,End Cutting: 4-1/2 in. long; PN 45667 CAGE 53800","EA","1",1],[13,"5120-01-435-7065","PLIERS (Curved Round Needle Nose): 4-1/2 in. long; PN 41066 CAGE 3JKA4","EA","1",1],[14,"5120-00-087-4106","PLIERS (Straight Round Needle Nose): 5 in. long; PN NN54G CAGE 65LN0","EA","1",1],[15,"5120-01-399-9220","PLIERS (Straight Round Needle Nose) : 7-1/8 in. Long; PN J222G CAGE 1CV05","EA","1",1],[16,"5110-00-935-0892","PLIERS,Diagonal Cutting: 4 in. long; PN 184P CAGE 55719","EA","1",1],[17,"5120-01-474-5107","SCREWDRIVER SET, Jeweler\u2019s,Swivel: 7 piece set; PN SGDE70ESD CAGE 55719; c/o:","SE","1",1],[18,"5120-01-547-0096","1 \u2013 SCREWDRIVER,Cross Tip: Phillips Head 00; PN SGDEP200ESD CAGE 55719","EA","1",1],[19,"5120-01-566-0513","1 \u2013 SCREWDRIVER,Cross Tip: Phillips Head 0; PN SGDEP20ESD CAGE 55719","EA","1",1],[20,"5120-01-566-9715","1 \u2013 SCREWDRIVER,Cross Tip: Phillips Head 1; PN SGDEP21ESD CAGE 55719","EA","1",1],[21,"5120-01-566-0516","1 \u2013 SCREWDRIVER,Flat Tip: 1.5mm.; PN SGDE215ESD CAGE 55719","EA","1",1],[22,"5120-01-723-6668","1 \u2013 SCREWDRIVER,Jewelwe\u2019s,Swivel Knob: 2.0mm Slotted; PN SGDE220ESD CAGE 55719","EA","1",1],[23,"5120-01-566-0515","1 \u2013 SCREWDRIVER,Flat Tip: 2.5mm.; PN SGDE215ESD CAGE 55719","EA","1",1],[24,"5120-01-665-5269","1 \u2013 SCREWDRIVER,Flat Tip: 3.0mm.; PN SGDE230ESD CAGE 55719","EA","1",1],[25,"3439-00-132-1331","DESOLDERING TOOL,Electric: PN DS017 CAGE 21325","EA","1",2],[26,"5120-00-012-4013","FORCEPS,Nonsurgical: Straight: PN 42HV CAGE 65LN0","EA","1",2],[27,"5120-01-369-9999","FORCEPS,Nonsurgical: Curved: PN 43HV CAGE 65LN0","EA","1",2],[28,"5110-01-456-0578","MULTI-TOOL,Folding,Pocket: PN 832531 CAGE 0CAD1","EA","1",2],[29,"5120-01-428-8427","PLIERS,Retaining Ring: Universal 0.070 Tip; PN SRPCR7000 CAGE 55719","EA","1",2],[30,"5110-01-473-9446","SCISSORS,Electricians\u2019: 5 in. long; PN 100C CAGE 0KN34","EA","1",2],[31,"3439-01-083-6294","SOLDERING Aid Set (Solder Tool Set): PN 112-9410 CAGE 62576","EA","1",2],[32,"3439-01-564-0828","SOLDERING IRON,Electric: 30w, 800 deg.(f); PN WP30 CAGE 65LN0","EA","1",2],[33,"3439-01-564-0817","TIP,Electric Soldering Iron: 0.093 in.; PN ST2 CAGE 65LN0","EA","1",2],[34,"3439-01-576-4159","TIP,Electric Soldering Iron: 0.125 in.; PN ST3 CAGE 65LN0","EA","1",2],[35,"3439-01-576-4074","TIP,Electric Soldering Iron: 0.187 in.; PN ST4 CAGE 65LN0","EA","1",2],[36,"5120-01-539-2108","CRIMPING TOOL,Terminal,Hand: For RJ45 and RJ11 plugs; PN30-696 CAGE 30119","EA","1",3],[37,"5120-01-564-7218","CRIMPING TOOL,Terminal,Hand: For RJ22 and RJ11 plugs; PN30-499 CAGE 30119","EA","1",3],[38,"5120-01-587-9563","PLIERS,Slip Joint: Self Adjusting; PN 10U037 CAGE 25795","EA","1",3],[39,"5120-01-446-7115","PLIERS: Self Locking, Curved; PN 9-45309 CAGE 53800","EA","1",3],[40,"5110-01-335-1517","STRIPPER,Wire,Hand: 10 to 20 awg.; PN PWC6 CAGE 55719","EA","1",3],[41,"5120-01-477-8905","KEY SET,Socket Head Screw: 13 piece ball end , SAE .050 thru 3/8 in.; PN BHS13A CAGE 55719; c/o","SE","1",4],[42,"","1 - KEY,Hex Head: .050 in.; PN BHS13A7 CAGE 55719","EA","1",4],[43,"","1 - KEY,Hex Head: 1/16 in.; PN BHS13A6 CAGE 55719","EA","1",4],[44,"","1 - KEY,Hex Head: 5/64 in.; PN BHS13A5 CAGE 55719","EA","1",4],[45,"","1 - KEY,Hex Head: 3/32 in.; PN BHS13A4 CAGE 55719","EA","1",4],[46,"","1 - KEY,Hex Head: 7/64 in.; PN BHS13A3CAGE 55719","EA","1",4],[47,"","1 - KEY,Hex Head: 1/8 in.; PN BHS13A2 CAGE 55719","EA","1",4],[48,"","1 - KEY,Hex Head: 9/64 in.; PN BHS13A1 CAGE 55719","EA","1",4],[49,"","1 - KEY,Hex Head: 5/32 in.; PN BHS13A9 CAGE 55719","EA","1",4],[50,"","1 - KEY,Hex Head: 3/16 in.; PN BHS13A10 CAGE 55719","EA","1",4],[51,"","1 - KEY,Hex Head: 7/32 in.; PN BHS13A8 CAGE 55719","EA","1",4],[52,"","1 - KEY,Hex Head: 1/4 in.; PN BHS13A11 CAGE 55719","EA","1",4],[53,"","1 - KEY,Hex Head: 5/16 in.; PN BHS13A12 CAGE 55719","EA","1",4],[54,"","1 - KEY,Hex Head: 3/8 in.; PN BHS13A13 CAGE 55719","EA","1",4],[55,"5120-01-542-3840","KEY SET,Socket Head Screw: 13 piece ball end , Metric 1.5 mm thru 10 mm.; PN 46755 CAGE 53800; c/o","SE","1",4],[56,"","1 - KEY,Hex Head: 1.5 mm.; PN SN10950 CAGE 55719","EA","1",4],[57,"","1 - KEY,Hex Head: 2 mm.; PN SN10952 CAGE 55719","EA","1",4],[58,"","1 - KEY,Hex Head: 2.5 mm.; PN SN10954 CAGE 55719","EA","1",4],[59,"","1 - KEY,Hex Head: 3 mm.; PN SN10956 CAGE 55719","EA","1",4],[60,"","1 - KEY,Hex Head: 4 mm.; PN SN10960 CAGE 55719","EA","1",4],[61,"","1 - KEY,Hex Head: 4.5 mm.; PN SN10962 CAGE 55719","EA","1",4],[62,"","1 - KEY,Hex Head: 5 mm.; PN SN10964 CAGE 55719","EA","1",4],[63,"","1 - KEY,Hex Head: 5.5 mm.; PN SN10966 CAGE 55719","EA","1",4],[64,"","1 - KEY,Hex Head: 6 mm.; PN SN10968 CAGE 55719","EA","1",4],[65,"","1 - KEY,Hex Head: 7 mm.; PN SN10970 CAGE 55719","EA","1",4],[66,"","1 - KEY,Hex Head: 8 mm.; PN SN10972 CAGE 55719","EA","1",4],[67,"","1 - KEY,Hex Head: 9 mm.; PN SN10974 CAGE 55719","EA","1",4],[68,"","1 - KEY,Hex Head: 10 mm.; PN SN10976 CAGE 55719","EA","1",4],[69,"5120-00-278-0341","WRENCH,Adjustable: 10 in. long; PN W-72 CAGE 01DJ4","EA","1",4],[70,"5120-00-288-6468","WRENCH,Spanner: Adjustable Hook 3/4 in. \u2013 2 in.; PN AHS300B CAGE 55719","EA","1",4],[71,"5120-01-335-0705","WRENCH,Spanner: Adjustable Hook 1 1/4 in. \u2013 3 in.; PN AHS301C CAGE 55719","EA","1",4],[72,"5120-01-335-0706","WRENCH,Spanner: Adjustable Hook 2 in. \u2013 4 3/4 in.; PN AHS304B CAGE 55719","EA","1",4],[73,"5120-01-335-0707","WRENCH,Spanner: Adjustable Hook 4 1/2 in. \u2013 6 1/2 in.; PN AHS307B CAGE 55719","EA","1",4],[74,"5120-00-240-8703","ADAPTER,Socket Wrench: 3/8 \u2013 1/2 in.; PN J5254 CAGE 1CV05","EA","1",5],[75,"5120-01-335-0700","ADAPTER,Socket Wrench: 3/8 - 1/4 in.; PN GTM1 CAGE 55719","EA","1",5],[76,"5120-00-227-8107","EXTENSION,Socket Wrench: 3/8 dr., 6 in. long; PN FXK6 CAGE 55719","EA","1",5],[77,"5120-01-474-5182","HANDLE,Socket Wrench: 3/8 dr.; PN F80 CAGE 55719","EA","1",5],[78,"5120-01-335-0873","SOCKET,Socket Wrench: 3/8 dr., 3/4 in., 6 point; PN FS241 CAGE 55719","EA","1",5],[79,"5120-01-335-0920","SOCKET,Socket Wrench: 3/8 dr., 5/8 in., 6 point; PN FS201 CAGE 55719","EA","1",5],[80,"5120-01-335-0919","SOCKET,Socket Wrench: 3/8 dr., 9/16 in., 6 point; PN FS181 CAGE 55719","EA","1",5],[81,"5120-01-335-0918","SOCKET,Socket Wrench: 3/8 dr., 1/2 in., 6 point; PN FS161 CAGE 55719","EA","1",5],[82,"5120-01-335-0917","SOCKET,Socket Wrench: 3/8 dr., 7/16 in., 6 point; PN FS141 CAGE 55719","EA","1",5],[83,"5120-00-293-0163","SOCKET,Socket Wrench: 3/8 dr., 3/8 in., 6 point; PN FS121 CAGE 55719","EA","1",5],[84,"5120-01-335-2625","SOCKET,Socket Wrench: 3/8 dr., 5/16 in., 6 point; PN FS101 CAGE 55719","EA","1",5],[85,"5120-01-335-1622","SOCKET,Socket Wrench: 3/8 dr., 1/4 in., 6 point; PN FS081 CAGE 55719","EA","1",5],[86,"5120-01-348-9118","SOCKET,Socket Wrench: 3/8 dr., 15 mm., 6 point; PN FSM151 CAGE 55719","EA","1",5],[87,"5120-01-430-7697","SOCKET,Socket Wrench: 3/8 dr., 14 mm., 6 point; PN 30-14MM CAGE 14846","EA","1",5],[88,"5120-01-115-9166","SOCKET,Socket Wrench: 3/8 dr., 13 mm., 6 point; PN 30-13MM CAGE 14846","EA","1",5],[89,"5120-01-348-9191","SOCKET,Socket Wrench: 3/8 dr., 12 mm., 6 point; PN 30-12MM CAGE 14846","EA","1",5],[90,"5120-01-115-1140","SOCKET,Socket Wrench: 3/8 dr., 11 mm., 6 point; PN 30-11MM CAGE 14846","EA","1",5],[91,"5120-01-115-5633","SOCKET,Socket Wrench: 3/8 dr., 10 mm., 6 point; PN B107.5 CAGE 05047","EA","1",5],[92,"5120-01-115-1138","SOCKET,Socket Wrench: 3/8 dr., 9 mm., 6 point; PN 30-09MM CAGE 14846","EA","1",5],[93,"5120-01-113-9556","SOCKET,Socket Wrench: 3/8 dr., 8 mm., 6 point; PN B107.5 CAGE 05047","EA","1",5],[94,"5120-01-348-9110","SOCKET,Socket Wrench: 3/8 dr., 7 mm., 6 point; PN FSM71 CAGE 55719","EA","1",5],[95,"5120-01-335-1044","UNIVERSAL JOINT,Socket Wrench Attachment: 3/8 in. Dr.; PN FU8A CAGE 55719","EA","1",5],[96,"5120-01-656-2898","WRENCH,Box And Open End,Combination: 1/4 in.; PN BOESR8 CAGE 55719","EA","1",5],[97,"5120-01-662-7202","WRENCH,Box And Open End,Combination: 5/16 in.; PN OEXR10 CAGE 55719","EA","1",5],[98,"5120-01-571-6379","WRENCH,Box And Open End,Combination: 3/8 in.; PN OEXR12 CAGE 55719","EA","1",5],[99,"5120-01-571-6377","WRENCH,Box And Open End,Combination: 7/16 in.; PN OXR14 CAGE 55719","EA","1",5],[100,"5120-01-610-1266","WRENCH,Box And Open End,Combination: 1/2 in.; PN OXR16 CAGE 55719","EA","1",5],[101,"5120-01-571-6381","WRENCH,Box And Open End,Combination: 9/16 in.; PN OXR18 CAGE 55719","EA","1",5],[102,"5120-01-610-1262","WRENCH,Box And Open End,Combination: 5/8 in.; PN OXR20 CAGE 55719","EA","1",5],[103,"5120-01-571-6378","WRENCH,Box And Open End,Combination: 3/4 in.; PN OXR24 CAGE 55719","EA","1",5],[104,"5120-01-565-1303","WRENCH,Box And Open End,Combination: 15 mm.; PN 9615N CAGE 636D0","EA","1",5],[105,"5120-01-616-9842","WRENCH,Box And Open End,Combination: 14 mm.; PN SOXRRM14A CAGE 55719","EA","1",5],[106,"5120-01-616-9758","WRENCH,Box And Open End,Combination: 13 mm.; PN SOXRRM13A CAGE 55719","EA","1",5],[107,"5120-01-649-5279","WRENCH,Box And Open End,Combination: 12 mm.; PN OEXRM12 CAGE 55719","EA","1",5],[108,"5120-01-616-9706","WRENCH,Box And Open End,Combination: 11 mm.; PN SOXRRM11A CAGE 55719","EA","1",5],[109,"5120-01-565-1313","WRENCH,Box And Open End,Combination: 10 mm.; PN 9610N CAGE 636D0","EA","1",5],[110,"5120-01-718-4491","WRENCH,Box And Open End,Combination: 9 mm.; PN SOXRRM9A CAGE 55719","EA","1",5],[111,"5120-01-718-4720","WRENCH,Box And Open End,Combination: 8 mm.; PN SOXRRM8A CAGE 55719","EA","1",5],[112,"5110-01-702-3815","FILE,Hand: Single Cut; PN SGF8MA CAGE 55719","EA","1",6],[113,"5110-01-632-2707","FILE,Hand: Double Cut; PN SGF8HR CAGE 55719","EA","1",6],[114,"5110-01-702-3818","FILE,Hand: Double Cut, Round; PN SGF8R CAGE 55719","EA","1",6],[115,"5120-01-380-8971","FINGER,Mechanical: Flexible; PN YA837A CAGE 55719","EA","1",6],[116,"5120-01-112-8350","HAMMER,Hand: 16 oz.; PN 10910 CAGE 79171","EA","1",6],[117,"5120-01-335-1462","PUNCH,Center,Solid: 6 in. long; PN PPC4A CAGE 55719","EA","1",6],[118,"5120-01-565-1311","RETRIEVING TOOL,Magnetic: Telescoping; PN LT-2 CAGE 11676","EA","1",6],[119,"5120-01-725-9512","BIT SET,Screwdriver: 8 Piece Hex Head, 2 \u2013 10 mm.; PN SDMC8MH CAGE 55719, c/o","EA","1",7],[120,"5120-01-430-5680","1 - BIT,Screwdriver: 2 mm.; PN 185-2MM CAGE 03705","EA","1",7],[121,"5120-01-430-5637","1 - BIT,Screwdriver: 2.5 mm.; PN 185-2.5MM CAGE 03705","EA","1",7],[122,"5120-01-430-5694","1 - BIT,Screwdriver: 3 mm.; PN 185-3MM CAGE 03705","EA","1",7],[123,"5120-01-430-5657","1 - BIT,Screwdriver: 4 mm.; PN 185-4MM CAGE 03705","EA","1",7],[124,"5120-01-430-5660","1 - BIT,Screwdriver: 5 mm.; PN 185-5MM CAGE 03705","EA","1",7],[125,"5120-01-428-8590","1 - BIT,Screwdriver: 6 mm.; PN SDMM2706 CAGE 55719","EA","1",7],[126,"5120-01-430-6104","1 - BIT,Screwdriver: 8 mm.; PN 185-8MM CAGE 03705","EA","1",7],[127,"5120-01-701-3034","1 - BIT,Screwdriver: 10 mm.; PN 11076 CAGE 31734","EA","1",7],[128,"","1 - CASE,Bit Set: PN SDMC8 CAGE 55719","EA","1",7],[129,"5130-01-348-9535","HOLDER,Screwdriver Bit: PN SDM12 CAGE 55719","EA","1",7],[130,"6230-01-509-0802","FLASHLIGHT: Mini Maglite; PN SP2P01H CAGE 06134","EA","1",7],[131,"6230-01-567-9017","FLASHLIGHT: LED with lanyard; PN 51045 CAGE 56654","EA","1",7],[132,"3439-01-379-7096","HOLDER,Soldering Iron: PN PH60 CAGE 65LN0","EA","1",7],[133,"5120-00-234-8912","SCREWDRIVER,Cross Tip: 6 in. Long, # 3 tip; PN 314 CAGE 36139","EA","1",7],[134,"5120-01-563-1451","SCREWDRIVER,Flat Tip: 10.8 in. Long, 5/16 tip; PN SHD6R CAGE 55719","EA","1",7],[135,"5120-01-621-9441","SCREWDRIVER,Ratchet: PN SGDMRC44B CAGE 55719, c/o","EA","1",7],[136,"5120-01-428-8536","1 - BIT,Screwdriver: Flat Tip; PN SDM213B CAGE 55719","EA","1",7],[137,"5120-01-397-2945","1 - BIT,Screwdriver: Cross Tip.; PN ATIPA2A1 CAGE 55719","EA","1",7],[138,"5210-01-428-5502","TAPE,Measuring: 26 ft.; PN 33-428 CAGE 1CV05","EA","1",7],[139,"5140-01-644-2770","BAG,Tool: Black, with handles; PN T-GMTKBG CAGE 55719","EA","1",8],[140,"5130-01-661-4696","SCREWDRIVER,Battery Powered: 7.2 vdc.; PN CTS561CL CAGE 55719, c/o","EA","1",8],[141,"","1 \u2013 CHARGER,Battery: PN CTC596 CAGE 55719","EA","1",8],[142,"6140-01-616-9750","2 \u2013 BATTERY,Storage : PN CTB5172 CAGE 55719","EA","2",8],[143,"","1 \u2013 CASE,Storage: PN CTSC1R CAGE 55719","EA","1",8],[144,"5120-01-702-4369","BIT SET,Screwdriver: 72 Piece set, Plastic Case; PN 24900 CAGE 55719, c/o","EA","1",8],[145,"5120-01-428-7953","2 - BIT,Screwdriver: Square Bit, # 2; PN BTS2 CAGE 55719","EA","2",8],[146,"5120-01-428-7971","2 - BIT,Screwdriver: Square Bit, # 3; PN BTS3 CAGE 55719","EA","2",8],[147,"5120-01-428-8558","2 - BIT,Screwdriver: Torx Bit, T30; PN SDMT30D CAGE 55719","EA","2",8],[148,"5120-01-529-7029","2 - BIT,Screwdriver: Torx Bit, T40; PN SDMT40D CAGE 55719","EA","2",8],[149,"5120-01-428-8678","3 - BIT,Screwdriver: Cross Tip # 1; PN SDM221IRB CAGE 55719","EA","3",8],[150,"5120-01-397-2945","4 - BIT,Screwdriver: Cross Tip, # 2; PN ATIPA2A1 CAGE 55719","EA","4",8],[151,"5120-01-428-8680","2 - BIT,Screwdriver: Cross Tip, # 3; PN SDM223IRB CAGE 55719","EA","2",8],[152,"5120-01-428-8498","2 - BIT,Screwdriver: 5/16 in. Hex Bit; PN SDM2720D CAGE 55719","EA","2",8],[153,"5120-01-428-8557","2 - BIT,Screwdriver: 1/4 in. Hex Bit; PN SDM2716D CAGE 55719","EA","2",8],[154,"5120-01-428-8549","2 - BIT,Screwdriver: 7/32 in. Hex Bit; PN SDM2714D CAGE 55719","EA","2",8],[155,"5120-01-428-8576","2 - BIT,Screwdriver: 3/16 in. Hex Bit; PN SDM2712D CAGE 55719","EA","2",8],[156,"5120-01-428-8515","1 - BIT,Screwdriver: Torx Bit, T7; PN SDMT7A CAGE 55719","EA","1",8],[157,"5120-01-368-2307","1 - BIT,Screwdriver: Torx Bit, T8; PN 440-TX-08X CAGE 03705","EA","1",8],[158,"5120-01-723-2594","1 - BIT,Screwdriver: Torx Bit, T10; PN SDMTR10 CAGE 55719","EA","1",8],[159,"5130-01-566-6685","1 - BIT,Screwdriver: Torx Bit, T15; PN SDMTR15 CAGE 55719","EA","1",8],[160,"5120-01-335-1494","1 - BIT,Screwdriver: Torx, T20; PN TTXR20E2 CAGE 55719","EA","1",8],[161,"5120-01-335-1495","1 - BIT,Screwdriver: Torx, T25; PN TTXR25E2 CAGE 55719","EA","1",8],[162,"5120-01-723-2850","1 - BIT,Screwdriver: Torx, T27; PN SDMTR27 CAGE 55719","EA","1",8],[163,"5120-01-723-2593","1- BIT,Screwdriver: Torx, T30; PN SDMTR30 CAGE 55719","EA","1",8],[164,"5130-00-459-2185","1 - BIT,Screwdriver: Flat Tip; PN SDM221IRB CAGE 55719","EA","1",8],[165,"5120-00-242-0615","2 - BIT,Screwdriver: Flat Tip; PN 892-6-X CAGE 03705","EA","2",8],[166,"5120-01-529-7027","2 - BIT,Screwdriver: Flat Tip; PN 445-3X CAGE 03705","EA","2",8],[167,"5130-01-698-3701","3 - BIT,Screwdriver: Flat Tip; PN 410Z68 CAGE 25795","EA","3",8],[168,"5120-01-428-8360","3 - BIT,Screwdriver: Cross Tip, # 2; PN SDM252IRB CAGE 55719","EA","3",8],[169,"5120-01-428-8311","2 - BIT,Screwdriver: Cross Tip, # 1; PN SDM253IRC CAGE 55719","EA","2",8],[170,"5120-01-428-8484","2 - BIT,Screwdriver: 5/32 in. Hex Bit; PN SDM2710D CAGE 55719","EA","2",8],[171,"5130-01-565-9980","1 - BIT,Screwdriver: Torx Bit, T25; PN SDMT325A CAGE 55719","EA","1",8],[172,"5130-01-565-9981","1 - BIT,Screwdriver: Torx Bit, T20; PN SDMT320A CAGE 55719","EA","1",8],[173,"5130-01-566-6685","1 - BIT,Screwdriver: Torx Bit, T15; PN SDMT315A CAGE 55719","EA","1",8],[174,"5130-01-322-6226","2 - BIT,Screwdriver: Flat Tip; PN E3104X CAGE 67179","EA","2",8],[175,"5130-01-474-0292","1 - BIT,Screwdriver: Flat Tip; PN 20-10S CAGE 053Q2","EA","1",8],[176,"5130-00-459-2185","1 - BIT,Screwdriver: Flat Tip; PN 320-6X CAGE 03705","EA","1",8],[177,"5120-01-563-3617","1 - HOLDER,Screwdriver Bit: Magnetic; PN 93714 CAGE 78525","EA","1",8],[178,"5130-01-397-3248","1 - BIT,Screwdriver: Cross Tip, # 1; PN P1H2 CAGE 55719","EA","1",8],[179,"5130-01-144-7873","2 - BIT,Screwdriver: Cross Tip, # 2; PN SDM322C CAGE 55719","EA","2",8],[180,"5130-00-021-2025","1 - BIT,Screwdriver: Cross Tip, # 3; PN SDM323A CAGE 55719","EA","1",8],[181,"5130-01-473-9388","2 - BIT,Screwdriver: Square Tip, # 2; PN DW2212 CAGE 7CGP8","EA","2",8],[182,"5130-01-353-4393","1 - BIT,Screwdriver: Pozidrive, # 2; PN SDM325B CAGE 55719","EA","1",8],[183,"5120-01-723-5372","1 - BIT,Screwdriver: Pozidrive, # 3; PN SDM353B CAGE 55719","EA","1",8],[184,"5130-01-566-8663","1 - NUT SETTER ATTACHMENT,Power Tool: 5/32 in.; PN 5/32HXNS-E CAGE 65853","EA","1",8],[185,"","1 - NUT SETTER ATTACHMENT,Power Tool: 3/16 in.; PN 24940 CAGE 55719","EA","1",8],[186,"5130-01-229-6824","1 - NUT SETTER ATTACHMENT,Power Tool: 1/4 in.; PN Z10MSH-1/4 CAGE 67179","EA","1",8],[187,"5130-01-534-7340","1 - NUT SETTER ATTACHMENT,Power Tool: 9/32 in.; PN 79263/BCAGE 11195","EA","1",8],[188,"5130-01-350-3485","1 - NUT SETTER ATTACHMENT,Power Tool: 5/16 in.; PN J61622 CAGE 65868","EA","1",8],[189,"5120-01-529-3637","1 - NUT SETTER ATTACHMENT,Power Tool: 11/32 in.; PN 79265/B CAGE 34YJ9","EA","1",8],[190,"5130-01-026-9592","1 - NUT SETTER ATTACHMENT,Power Tool: 3/8 in.; PN Z10MSH-3/8 CAGE 67179","EA","1",8],[191,"5130-01-474-5256","1 - NUT SETTER ATTACHMENT,Power Tool: 7/16 in.; PN Z10MSH-7/16 CAGE 67179","EA","1",8],[193,"5340-00-158-3805","PADLOCK: 2 Keys; PN A5200GLN CAGE 22107","EA","AR",9]]};
+
+    const LTI_EQUIP_CHECKS = [
+      "PARENT-CHILD RELATIONSHIP CONFIRMED",
+      "EQUIPMENT VERIFIED FROM CMR",
+      "SL-3 COMPLETE",
+      "OPERATOR/CREW PMCS COMPLETE/CLEAN",
+      "RECORDS COMPLETE/ACCURATE",
+      "EQUIPMENT OPERATIONAL",
+      "MODS VERIFIED",
+      "WARRANTY EXPIRED",
+      "VISUAL DEFECTS",
+    ];
+
+    const LTI_QC_CHECKS = [
+      "REPAIRS INSPECTED",
+      "MODS VERIFIED",
+      "QC COMPLETE",
+    ];
+
+    const LTI_PURPOSES = ["LTI", "INDUCTION", "FINAL INSPECTION (QC)", "WIR"];
+
+    function todayDateStr() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+
+    function ensureDefaultSl3Template() {
+      const exists = state.sl3Templates.some(t => t.id === DEFAULT_SL3_11477B.id);
+      if (!exists) {
+        state.sl3Templates.unshift({
+          id: DEFAULT_SL3_11477B.id,
+          pubNo: DEFAULT_SL3_11477B.pubNo,
+          pubDate: DEFAULT_SL3_11477B.pubDate,
+          tamcns: [DEFAULT_SL3_11477B.tamcn],
+          nomenclature: DEFAULT_SL3_11477B.nomenclature,
+          nsn: DEFAULT_SL3_11477B.nsn,
+          sections: DEFAULT_SL3_11477B.sections,
+          items: DEFAULT_SL3_11477B.items,
+          builtin: true,
+        });
+      }
+    }
+
+    function findGearItem(sn, tamcn) {
+      const k = itemKey(sn, tamcn);
+      return state.items.find(i => itemKey(i.serial_number, i.tamcn) === k) || {
+        serial_number: normalizeSerial(sn),
+        tamcn: (tamcn || "").toUpperCase(),
+        nomenclature: "",
+        nsn_formatted: "",
+        nsn: "",
+      };
+    }
+
+    // --- FORMS HUB NAVIGATION & RENDERING ---
+    document.querySelectorAll("#formsSubtabs .subtab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.formsSubtab = btn.dataset.subtab;
+        renderFormsHub();
+      });
+    });
+
+    function renderFormsHub() {
+      document.getElementById("tabCntLti").textContent = state.ltis.length;
+      document.getElementById("tabCntEcr").textContent = state.ecrs.length;
+      document.getElementById("tabCntSl3").textContent = state.sl3s.length;
+
+      document.querySelectorAll("#formsSubtabs .subtab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.subtab === state.formsSubtab);
+      });
+      ["lti", "ecr", "sl3", "templates"].forEach(k => {
+        document.getElementById(`forms-sub-${k}`).style.display = state.formsSubtab === k ? "block" : "none";
+      });
+
+      renderFormList("lti", state.ltis);
+      renderFormList("ecr", state.ecrs);
+      renderFormList("sl3", state.sl3s);
+      renderSl3TemplatesList();
+    }
+
+    function renderFormList(type, arr) {
+      const listEl = document.getElementById(`${type}List`);
+      const barEl = document.getElementById(`${type}BatchBar`);
+      const selSet = state.selectedForms[type];
+
+      // Prune stale IDs
+      const validIds = new Set(arr.map(x => x.id));
+      for (const id of Array.from(selSet)) if (!validIds.has(id)) selSet.delete(id);
+
+      barEl.style.display = arr.length ? "flex" : "none";
+      const cntEl = document.getElementById(`${type}SelCount`);
+      if (cntEl) cntEl.textContent = `${selSet.size} of ${arr.length} selected`;
+      const chkAll = document.getElementById(`chkAll${type.charAt(0).toUpperCase() + type.slice(1)}`);
+      if (chkAll) chkAll.checked = arr.length > 0 && selSet.size === arr.length;
+
+      if (!arr.length) {
+        listEl.innerHTML = `<div class="empty-state"><h3>No saved ${type.toUpperCase()} forms yet</h3><p>Tap <strong>+ Start ${type.toUpperCase()}</strong> above or select any gear item in the Gear tab.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = arr.map(doc => {
+        const checked = selSet.has(doc.id) ? "checked" : "";
+        let title = "", sub = "", badge = "";
+        if (type === "lti") {
+          title = `${doc.tamcn || "—"} • SN ${doc.serial_number || "—"}`;
+          sub = `${doc.nomenclature || ""} • ${doc.purpose || "LTI"} • ${doc.updated_at || doc.created_at}`;
+          badge = `<span class="badge badge-green">${escapeHtml(doc.condition_code || doc.purpose || "LTI")}</span>`;
+        } else if (type === "ecr") {
+          const cust = [doc.rank, doc.last_name, doc.first_name].filter(Boolean).join(" ") || "Unassigned";
+          const itemCnt = (doc.items || []).length;
+          const firstSn = doc.items && doc.items[0] ? doc.items[0].serial_number : "";
+          title = `${cust} • ${itemCnt} item${itemCnt === 1 ? "" : "s"}${firstSn ? " (" + firstSn + ")" : ""}`;
+          sub = `Pick Up: ${doc.pickup_date || "—"} • Return: ${doc.est_return_date || "—"} • ${doc.section || doc.responsible_unit || ""}`;
+          badge = `<span class="badge">ECR</span>`;
+        } else {
+          const total = doc.entries ? doc.entries.length : 0;
+          const done = doc.entries ? doc.entries.filter(e => e.status).length : 0;
+          const miss = doc.entries ? doc.entries.filter(e => e.status === "M" || e.status === "U" || e.status === "I").length : 0;
+          title = `${doc.tamcn} • SN ${doc.serial_number}`;
+          sub = `${doc.pubNo} • ${done}/${total} checked • ${doc.date || doc.updated_at}`;
+          badge = miss > 0
+            ? `<span class="badge badge-red">${miss} Issue${miss === 1 ? "" : "s"}</span>`
+            : (done === total && total > 0 ? `<span class="badge badge-green">100% C</span>` : `<span class="badge badge-amber">${done}/${total}</span>`);
+        }
+
+        return `
+          <div class="form-card-row">
+            <input type="checkbox" ${checked} onchange="toggleSelectForm('${type}', '${doc.id}', this.checked)" />
+            <div class="form-card-main" onclick="editSavedForm('${type}', '${doc.id}')">
+              <div style="font-weight:800; font-size:14px; word-break:break-word;">${escapeHtml(title)}</div>
+              <div class="item-meta">${escapeHtml(sub)}</div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0;">
+              ${badge}
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-sm" style="min-height:30px;padding:3px 8px;" onclick="exportSingleFormPdf('${type}', '${doc.id}')">PDF</button>
+                <button class="btn btn-sm" style="min-height:30px;padding:3px 8px;" onclick="deleteSavedForm('${type}', '${doc.id}')">✕</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleSelectForm(type, id, isChecked) {
+      if (isChecked) state.selectedForms[type].add(id);
+      else state.selectedForms[type].delete(id);
+      renderFormsHub();
+    }
+
+    function toggleSelectAllForms(type, isChecked) {
+      const arr = type === "lti" ? state.ltis : type === "ecr" ? state.ecrs : state.sl3s;
+      state.selectedForms[type].clear();
+      if (isChecked) arr.forEach(x => state.selectedForms[type].add(x.id));
+      renderFormsHub();
+    }
+
+    function deleteSavedForm(type, id) {
+      showConfirm(`Delete ${type.toUpperCase()}?`, "Permanently remove this saved form from your device?", async () => {
+        if (type === "lti") state.ltis = state.ltis.filter(x => x.id !== id);
+        else if (type === "ecr") state.ecrs = state.ecrs.filter(x => x.id !== id);
+        else state.sl3s = state.sl3s.filter(x => x.id !== id);
+        state.selectedForms[type].delete(id);
+        await persistState();
+        renderFormsHub();
+        showToast("Deleted");
+      });
+    }
+
+    function editSavedForm(type, id) {
+      if (type === "lti") {
+        const doc = state.ltis.find(x => x.id === id);
+        if (doc) openLtiEditor(doc);
+      } else if (type === "ecr") {
+        const doc = state.ecrs.find(x => x.id === id);
+        if (doc) openEcrEditor(doc);
+      } else {
+        const doc = state.sl3s.find(x => x.id === id);
+        if (doc) openSl3Editor(doc);
+      }
+    }
+
+    // --- GEAR PICKER FOR FORMS ---
+    let gearPickerMode = "lti";
+    let gearPickerCallback = null;
+
+    function openGearPickerForForm(mode, customCb = null) {
+      gearPickerMode = mode;
+      gearPickerCallback = customCb;
+      const titles = { lti: "Select Gear for LTI", ecr: "Select Gear for ECR", sl3: "Select Gear for SL-3", ecrAdd: "Add Gear Item to ECR" };
+      document.getElementById("gearPickerTitle").textContent = titles[mode] || "Select Gear";
+      document.getElementById("gearPickerSearch").value = "";
+      document.getElementById("btnGearPickerBlank").style.display = mode === "ecrAdd" ? "none" : "block";
+      renderGearPickerList();
+      openModal("gearPickerModal");
+    }
+
+    function renderGearPickerList() {
+      const q = (document.getElementById("gearPickerSearch").value || "").trim().toLowerCase();
+      let list = state.items.filter(i => i.active !== false);
+      if (q) {
+        list = list.filter(i =>
+          `${i.serial_number} ${i.tamcn} ${i.nomenclature} ${i.nsn_formatted || i.nsn}`.toLowerCase().includes(q)
+        );
+      }
+      // If starting SL-3, bubble items with an attached SL-3 template to the top
+      if (gearPickerMode === "sl3") {
+        const sl3Tamcns = new Set(state.sl3Templates.flatMap(t => t.tamcns || []));
+        list = [...list].sort((a, b) => Number(sl3Tamcns.has(b.tamcn)) - Number(sl3Tamcns.has(a.tamcn)));
+      }
+      const slice = list.slice(0, 120);
+      const sl3Tamcns = new Set(state.sl3Templates.flatMap(t => t.tamcns || []));
+      document.getElementById("gearPickerList").innerHTML = slice.length
+        ? slice.map(it => `
+          <div class="item-row" onclick="selectGearFromPicker('${escapeAttr(it.serial_number)}', '${escapeAttr(it.tamcn)}')">
+            <div style="min-width:0;">
+              <div class="item-sn">${escapeHtml(it.serial_number)}</div>
+              <div class="item-meta">${escapeHtml(it.tamcn)} • ${escapeHtml(it.nomenclature)}</div>
+            </div>
+            ${gearPickerMode === "sl3" && sl3Tamcns.has(it.tamcn) ? '<span class="badge badge-green">SL-3 Ready</span>' : `<span class="badge">${escapeHtml(it.tamcn)}</span>`}
+          </div>`).join("")
+        : `<div class="empty-state"><h3>No matching gear</h3><p>Import a CMR PDF or use Start Blank Form above.</p></div>`;
+    }
+
+    document.getElementById("gearPickerSearch").addEventListener("input", renderGearPickerList);
+    document.getElementById("btnGearPickerBlank").addEventListener("click", () => {
+      closeModal("gearPickerModal");
+      if (gearPickerMode === "lti") startLtiForItem("", "");
+      else if (gearPickerMode === "ecr") startEcrForItem("", "");
+      else if (gearPickerMode === "sl3") startSl3ForItem("", "A79022E");
+    });
+
+    function selectGearFromPicker(sn, tamcn) {
+      closeModal("gearPickerModal");
+      if (gearPickerCallback) {
+        const cb = gearPickerCallback;
+        gearPickerCallback = null;
+        cb(findGearItem(sn, tamcn));
+        return;
+      }
+      if (gearPickerMode === "lti") startLtiForItem(sn, tamcn);
+      else if (gearPickerMode === "ecr") startEcrForItem(sn, tamcn);
+      else if (gearPickerMode === "sl3") startSl3ForItem(sn, tamcn);
+    }
+
+    // =========================================================================
+    // 16. LTI FORM EDITOR, PROFILE SAVER & OFFICIAL PDF
+    // =========================================================================
+    let activeLtiDraft = null;
+
+    function startLtiForItem(sn, tamcn) {
+      const g = sn ? findGearItem(sn, tamcn) : { serial_number: "", tamcn: tamcn || "", nomenclature: "", nsn_formatted: "" };
+      const p = state.ltiProfile || {};
+      const draft = {
+        id: "lti_" + Date.now(),
+        created_at: formatNow(),
+        updated_at: formatNow(),
+        unit_header: p.unit_header || "S6 12TH LITTORAL ANTI-AIR BATTALION 623-4192",
+        owner_poc: p.owner_poc || "",
+        section: p.section || "",
+        rank_name: p.rank_name || state.settings.conductedBy || "",
+        dsn: p.dsn || "",
+        tamcn: g.tamcn || "",
+        nomenclature: g.nomenclature || "",
+        serial_number: g.serial_number || "",
+        nsn: g.nsn_formatted || g.nsn || "",
+        sr_number: "",
+        purpose: p.purpose || "LTI",
+        equip_checks: LTI_EQUIP_CHECKS.map((label, i) => ({
+          label,
+          val: (p.equip_checks && p.equip_checks[i]) ? p.equip_checks[i] : "",
+          remarks: "",
+        })),
+        remarks: "",
+        child_items: [
+          { asr: "", nomen: "", sn: "", remarks: "" },
+          { asr: "", nomen: "", sn: "", remarks: "" },
+        ],
+        tech_print: p.tech_print || state.settings.conductedBy || "",
+        tech_sign_date: todayDateStr(),
+        qc_checks: LTI_QC_CHECKS.map((label, i) => ({
+          label,
+          val: (p.qc_checks && p.qc_checks[i]) ? p.qc_checks[i] : "",
+          remarks: "",
+        })),
+        inspector_print: p.inspector_print || "",
+        condition_code: p.condition_code || "A",
+        inspector_sign_date: todayDateStr(),
+      };
+      openLtiEditor(draft);
+    }
+
+    function openLtiEditor(doc) {
+      activeLtiDraft = JSON.parse(JSON.stringify(doc));
+      document.getElementById("ltiModalTitle").textContent = activeLtiDraft.serial_number
+        ? `LTI — SN ${activeLtiDraft.serial_number}`
+        : "New LTI / QC Form";
+      renderLtiFormBody();
+      openModal("ltiModal");
+    }
+
+    function renderLtiFormBody() {
+      const d = activeLtiDraft;
+      const body = document.getElementById("ltiFormBody");
+      body.innerHTML = `
+        <div class="form-section-title">Unit &amp; Owner Information</div>
+        <div class="field">
+          <label>Unit Header</label>
+          <input type="text" id="ltiUnit" class="input" value="${escapeAttr(d.unit_header)}" />
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Owner POC</label><input type="text" id="ltiOwner" class="input" value="${escapeAttr(d.owner_poc)}" placeholder="Name / POC" /></div>
+          <div class="field"><label>Section</label><input type="text" id="ltiSection" class="input" value="${escapeAttr(d.section)}" placeholder="e.g. S6 / Data" /></div>
+          <div class="field"><label>Rank / Name</label><input type="text" id="ltiRankName" class="input" value="${escapeAttr(d.rank_name)}" placeholder="e.g. Sgt Morgan" /></div>
+          <div class="field"><label>DSN</label><input type="text" id="ltiDsn" class="input" value="${escapeAttr(d.dsn)}" placeholder="e.g. 623-4192" /></div>
+        </div>
+
+        <div class="form-section-title">Equipment Details</div>
+        <div class="grid-2">
+          <div class="field"><label>TAMCN#</label><input type="text" id="ltiTamcn" class="input" value="${escapeAttr(d.tamcn)}" /></div>
+          <div class="field"><label>SERIAL#</label><input type="text" id="ltiSn" class="input" value="${escapeAttr(d.serial_number)}" /></div>
+          <div class="field"><label>NSN</label><input type="text" id="ltiNsn" class="input" value="${escapeAttr(d.nsn)}" /></div>
+          <div class="field"><label>SR# (Service Request)</label><input type="text" id="ltiSr" class="input" value="${escapeAttr(d.sr_number)}" placeholder="Optional SR#" /></div>
+        </div>
+        <div class="field">
+          <label>Nomenclature</label>
+          <input type="text" id="ltiNomen" class="input" value="${escapeAttr(d.nomenclature)}" />
+        </div>
+        <div class="field">
+          <label>Purpose (Tap One)</label>
+          <div class="choice-group" id="ltiPurposeGroup">
+            ${LTI_PURPOSES.map(p => `<button type="button" class="choice-pill ${d.purpose === p ? "sel-accent" : ""}" onclick="setLtiPurpose('${escapeAttr(p)}')">${escapeHtml(p)}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="form-section-title">
+          <span>Records / Equipment Inspection</span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="bulkSetLtiChecks('equip', 'YES')">All YES</button>
+            <button type="button" class="btn btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="bulkSetLtiChecks('equip', 'N/A')">All N/A</button>
+          </div>
+        </div>
+        ${d.equip_checks.map((c, idx) => `
+          <div class="check-row">
+            <div class="check-row-top">
+              <div class="check-row-label">${escapeHtml(c.label)}</div>
+              <div class="choice-group">
+                ${["YES", "NO", "N/A"].map(opt => {
+                  const cls = c.val === opt ? (opt === "YES" ? "sel-yes" : opt === "NO" ? "sel-no" : "sel-na") : "";
+                  return `<button type="button" class="choice-pill ${cls}" onclick="setLtiCheck('equip', ${idx}, '${opt}')">${opt}</button>`;
+                }).join("")}
+              </div>
+            </div>
+            <input type="text" class="input" data-lti-eq-rem="${idx}" value="${escapeAttr(c.remarks || "")}" placeholder="Remarks (optional)" />
+          </div>
+        `).join("")}
+
+        <div class="field">
+          <label>General Remarks</label>
+          <textarea id="ltiRemarks" class="textarea" placeholder="Deficiencies, SL-3 discrepancies, or notes...">${escapeHtml(d.remarks || "")}</textarea>
+        </div>
+
+        <div class="form-section-title">
+          <span>Child / End Items (Optional)</span>
+          <button type="button" class="btn btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="addLtiChildRow()">+ Add Child</button>
+        </div>
+        ${(d.child_items || []).map((ch, idx) => `
+          <div class="check-row">
+            <div class="grid-2">
+              <input type="text" class="input" style="margin-top:0;" data-ch-asr="${idx}" value="${escapeAttr(ch.asr || "")}" placeholder="ASR #" />
+              <input type="text" class="input" style="margin-top:0;" data-ch-sn="${idx}" value="${escapeAttr(ch.sn || "")}" placeholder="Child SN" />
+            </div>
+            <input type="text" class="input" data-ch-nom="${idx}" value="${escapeAttr(ch.nomen || "")}" placeholder="Child Nomenclature" />
+            <input type="text" class="input" data-ch-rem="${idx}" value="${escapeAttr(ch.remarks || "")}" placeholder="Child Remarks" />
+          </div>
+        `).join("")}
+
+        <div class="form-section-title">Technician Sign-Off</div>
+        <div class="grid-2">
+          <div class="field"><label>Technician Print</label><input type="text" id="ltiTechPrint" class="input" value="${escapeAttr(d.tech_print)}" /></div>
+          <div class="field"><label>Technician Sign / Date</label><input type="text" id="ltiTechDate" class="input" value="${escapeAttr(d.tech_sign_date)}" /></div>
+        </div>
+
+        <div class="form-section-title">
+          <span>Quality Control Inspection</span>
+          <button type="button" class="btn btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="bulkSetLtiChecks('qc', 'YES')">All YES</button>
+        </div>
+        ${d.qc_checks.map((c, idx) => `
+          <div class="check-row">
+            <div class="check-row-top">
+              <div class="check-row-label">${escapeHtml(c.label)}</div>
+              <div class="choice-group">
+                ${["YES", "NO", "N/A"].map(opt => {
+                  const cls = c.val === opt ? (opt === "YES" ? "sel-yes" : opt === "NO" ? "sel-no" : "sel-na") : "";
+                  return `<button type="button" class="choice-pill ${cls}" onclick="setLtiCheck('qc', ${idx}, '${opt}')">${opt}</button>`;
+                }).join("")}
+              </div>
+            </div>
+            <input type="text" class="input" data-lti-qc-rem="${idx}" value="${escapeAttr(c.remarks || "")}" placeholder="Remarks (optional)" />
+          </div>
+        `).join("")}
+
+        <div class="form-section-title">Inspector Sign-Off</div>
+        <div class="grid-2">
+          <div class="field"><label>Inspector Print</label><input type="text" id="ltiInspPrint" class="input" value="${escapeAttr(d.inspector_print)}" /></div>
+          <div class="field">
+            <label>Condition Code</label>
+            <select id="ltiCondCode" class="select">
+              ${["A — Serviceable (Issuable)", "B — Serviceable (w/ Qual)", "F — Unserviceable (Repairable)", "H — Unserviceable (Condemned)", "J — Suspended"].map(opt => {
+                const code = opt.split(" ")[0];
+                return `<option value="${code}" ${d.condition_code === code ? "selected" : ""}>${opt}</option>`;
+              }).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Inspector Sign / Date</label>
+          <input type="text" id="ltiInspDate" class="input" value="${escapeAttr(d.inspector_sign_date)}" />
+        </div>
+      `;
+    }
+
+    function syncLtiInputsToDraft() {
+      const d = activeLtiDraft;
+      if (!d) return;
+      d.unit_header = document.getElementById("ltiUnit").value.trim();
+      d.owner_poc = document.getElementById("ltiOwner").value.trim();
+      d.section = document.getElementById("ltiSection").value.trim();
+      d.rank_name = document.getElementById("ltiRankName").value.trim();
+      d.dsn = document.getElementById("ltiDsn").value.trim();
+      d.tamcn = document.getElementById("ltiTamcn").value.trim().toUpperCase();
+      d.serial_number = document.getElementById("ltiSn").value.trim().toUpperCase();
+      d.nsn = document.getElementById("ltiNsn").value.trim();
+      d.sr_number = document.getElementById("ltiSr").value.trim();
+      d.nomenclature = document.getElementById("ltiNomen").value.trim();
+      d.remarks = document.getElementById("ltiRemarks").value.trim();
+      d.tech_print = document.getElementById("ltiTechPrint").value.trim();
+      d.tech_sign_date = document.getElementById("ltiTechDate").value.trim();
+      d.inspector_print = document.getElementById("ltiInspPrint").value.trim();
+      d.condition_code = document.getElementById("ltiCondCode").value;
+      d.inspector_sign_date = document.getElementById("ltiInspDate").value.trim();
+      d.equip_checks.forEach((c, i) => {
+        const el = document.querySelector(`[data-lti-eq-rem="${i}"]`);
+        if (el) c.remarks = el.value.trim();
+      });
+      d.qc_checks.forEach((c, i) => {
+        const el = document.querySelector(`[data-lti-qc-rem="${i}"]`);
+        if (el) c.remarks = el.value.trim();
+      });
+      d.child_items.forEach((ch, i) => {
+        const a = document.querySelector(`[data-ch-asr="${i}"]`);
+        const s = document.querySelector(`[data-ch-sn="${i}"]`);
+        const n = document.querySelector(`[data-ch-nom="${i}"]`);
+        const r = document.querySelector(`[data-ch-rem="${i}"]`);
+        if (a) ch.asr = a.value.trim();
+        if (s) ch.sn = s.value.trim();
+        if (n) ch.nomen = n.value.trim();
+        if (r) ch.remarks = r.value.trim();
+      });
+    }
+
+    function setLtiPurpose(p) { syncLtiInputsToDraft(); activeLtiDraft.purpose = p; renderLtiFormBody(); }
+    function setLtiCheck(kind, idx, val) {
+      syncLtiInputsToDraft();
+      const arr = kind === "equip" ? activeLtiDraft.equip_checks : activeLtiDraft.qc_checks;
+      arr[idx].val = arr[idx].val === val ? "" : val;
+      renderLtiFormBody();
+    }
+    function bulkSetLtiChecks(kind, val) {
+      syncLtiInputsToDraft();
+      const arr = kind === "equip" ? activeLtiDraft.equip_checks : activeLtiDraft.qc_checks;
+      arr.forEach(c => c.val = val);
+      renderLtiFormBody();
+    }
+    function addLtiChildRow() {
+      syncLtiInputsToDraft();
+      if (activeLtiDraft.child_items.length < 4) {
+        activeLtiDraft.child_items.push({ asr: "", nomen: "", sn: "", remarks: "" });
+        renderLtiFormBody();
+      } else {
+        showToast("Maximum 4 child/end item slots on the LTI template");
+      }
+    }
+
+    async function saveActiveLti(exportPdfAfter = false) {
+      syncLtiInputsToDraft();
+      activeLtiDraft.updated_at = formatNow();
+      const idx = state.ltis.findIndex(x => x.id === activeLtiDraft.id);
+      if (idx >= 0) state.ltis[idx] = activeLtiDraft;
+      else state.ltis.unshift(activeLtiDraft);
+      await persistState();
+      closeModal("ltiModal");
+      renderFormsHub();
+      showToast(`Saved LTI for ${activeLtiDraft.serial_number || "gear"}`);
+      const savedCopy = JSON.parse(JSON.stringify(activeLtiDraft));
+      if (exportPdfAfter) {
+        await generateLtiPdf([savedCopy]);
+      }
+      promptSaveProfile("lti", savedCopy);
+    }
+
+    document.getElementById("btnSaveLti").addEventListener("click", () => saveActiveLti(false));
+    document.getElementById("btnSaveAndPdfLti").addEventListener("click", () => saveActiveLti(true));
+
+    // =========================================================================
+    // 17. ECR FORM EDITOR, PROFILE SAVER & OFFICIAL PDF
+    // =========================================================================
+    let activeEcrDraft = null;
+
+    function startEcrForItem(sn, tamcn) {
+      const g = sn ? findGearItem(sn, tamcn) : null;
+      const p = state.ecrProfile || {};
+      const draft = {
+        id: "ecr_" + Date.now(),
+        created_at: formatNow(),
+        updated_at: formatNow(),
+        responsible_unit: p.responsible_unit || "12th LAAB TACE",
+        authority: p.authority || "12th LAAB S6",
+        date: todayDateStr(),
+        last_name: p.last_name || "",
+        first_name: p.first_name || "",
+        rank: p.rank || "",
+        edipi_last4: p.edipi_last4 || "",
+        contact_number: p.contact_number || "",
+        section: p.section || "",
+        signature: p.signature || "",
+        pickup_date: todayDateStr(),
+        est_return_date: "",
+        issue_auth: p.issue_auth || state.settings.conductedBy || "",
+        items: g ? [{
+          tamcn: g.tamcn || "",
+          nomenclature: g.nomenclature || "",
+          serial_number: g.serial_number || "",
+          nsn: g.nsn_formatted || g.nsn || "",
+          qty: "1",
+          remarks: "",
+        }] : [{ tamcn: "", nomenclature: "", serial_number: "", nsn: "", qty: "1", remarks: "" }],
+        comments: "",
+      };
+      openEcrEditor(draft);
+    }
+
+    function openEcrEditor(doc) {
+      activeEcrDraft = JSON.parse(JSON.stringify(doc));
+      document.getElementById("ecrModalTitle").textContent = "Equipment Custody Record (ECR)";
+      renderEcrFormBody();
+      openModal("ecrModal");
+    }
+
+    function renderEcrFormBody() {
+      const d = activeEcrDraft;
+      const body = document.getElementById("ecrFormBody");
+      body.innerHTML = `
+        <div class="notice-box">1ST ECHELON LTI'S WILL BE COMPLETED FOR ALL END ITEMS</div>
+
+        <div class="form-section-title">Unit &amp; Authority</div>
+        <div class="grid-2">
+          <div class="field"><label>Responsible Unit</label><input type="text" id="ecrUnit" class="input" value="${escapeAttr(d.responsible_unit)}" /></div>
+          <div class="field"><label>Authority (T/E, Allowance)</label><input type="text" id="ecrAuth" class="input" value="${escapeAttr(d.authority)}" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Date</label><input type="date" id="ecrDate" class="input" value="${escapeAttr(d.date)}" /></div>
+          <div class="field"><label>Issue Authority (Issued By)</label><input type="text" id="ecrIssueAuth" class="input" value="${escapeAttr(d.issue_auth)}" placeholder="Rank / Name" /></div>
+        </div>
+
+        <div class="form-section-title">Custodian (Marine Receiving Gear)</div>
+        <div class="grid-2">
+          <div class="field"><label>Rank</label><input type="text" id="ecrRank" class="input" value="${escapeAttr(d.rank)}" placeholder="e.g. Cpl / Sgt" /></div>
+          <div class="field"><label>Section</label><input type="text" id="ecrSection" class="input" value="${escapeAttr(d.section)}" placeholder="e.g. S6 / Radio" /></div>
+          <div class="field"><label>Last Name</label><input type="text" id="ecrLast" class="input" value="${escapeAttr(d.last_name)}" /></div>
+          <div class="field"><label>First Name</label><input type="text" id="ecrFirst" class="input" value="${escapeAttr(d.first_name)}" /></div>
+          <div class="field"><label>EDIPI Last 4</label><input type="text" id="ecrEdipi" class="input" inputmode="numeric" maxlength="4" value="${escapeAttr(d.edipi_last4)}" placeholder="4 digits" /></div>
+          <div class="field"><label>Contact Number</label><input type="tel" id="ecrPhone" class="input" value="${escapeAttr(d.contact_number)}" placeholder="Phone / DSN" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Pick Up Date</label><input type="date" id="ecrPickup" class="input" value="${escapeAttr(d.pickup_date)}" /></div>
+          <div class="field"><label>Est. Return Date</label><input type="date" id="ecrReturn" class="input" value="${escapeAttr(d.est_return_date)}" /></div>
+        </div>
+        <div class="field">
+          <label>Custodian Signature / Initials</label>
+          <input type="text" id="ecrSig" class="input" value="${escapeAttr(d.signature)}" placeholder="Typed signature or leave blank to sign on print" />
+        </div>
+
+        <div class="form-section-title">
+          <span>Record of Serial / USMC Reg Numbers</span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn btn-sm btn-primary" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="addEcrGearFromInventory()">+ Pick Gear</button>
+            <button type="button" class="btn btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="addEcrBlankItem()">+ Manual</button>
+          </div>
+        </div>
+        ${d.items.map((it, idx) => `
+          <div class="check-row">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong class="small">Item #${idx + 1}</strong>
+              ${d.items.length > 1 ? `<button type="button" class="btn btn-sm" style="min-height:26px;padding:1px 7px;font-size:11px;" onclick="removeEcrItem(${idx})">Remove</button>` : ""}
+            </div>
+            <div class="grid-2">
+              <input type="text" class="input" style="margin-top:0;" data-ecr-sn="${idx}" value="${escapeAttr(it.serial_number || "")}" placeholder="Set / Serial #" />
+              <input type="text" class="input" style="margin-top:0;" data-ecr-tamcn="${idx}" value="${escapeAttr(it.tamcn || "")}" placeholder="TAMCN" />
+            </div>
+            <div class="grid-2" style="margin-top:6px;">
+              <input type="text" class="input" style="margin-top:0;" data-ecr-nom="${idx}" value="${escapeAttr(it.nomenclature || "")}" placeholder="Nomenclature / Item" />
+              <input type="text" class="input" style="margin-top:0;" data-ecr-qty="${idx}" inputmode="numeric" value="${escapeAttr(it.qty || "1")}" placeholder="Qty" />
+            </div>
+            <input type="text" class="input" data-ecr-rem="${idx}" value="${escapeAttr(it.remarks || "")}" placeholder="Remarks (condition, SL-3 status, accessories)" />
+          </div>
+        `).join("")}
+
+        <div class="field">
+          <label>Comments</label>
+          <textarea id="ecrComments" class="textarea" placeholder="Additional custody notes...">${escapeHtml(d.comments || "")}</textarea>
+        </div>
+      `;
+    }
+
+    function syncEcrInputsToDraft() {
+      const d = activeEcrDraft;
+      if (!d) return;
+      d.responsible_unit = document.getElementById("ecrUnit").value.trim();
+      d.authority = document.getElementById("ecrAuth").value.trim();
+      d.date = document.getElementById("ecrDate").value;
+      d.issue_auth = document.getElementById("ecrIssueAuth").value.trim();
+      d.rank = document.getElementById("ecrRank").value.trim();
+      d.section = document.getElementById("ecrSection").value.trim();
+      d.last_name = document.getElementById("ecrLast").value.trim();
+      d.first_name = document.getElementById("ecrFirst").value.trim();
+      d.edipi_last4 = document.getElementById("ecrEdipi").value.trim();
+      d.contact_number = document.getElementById("ecrPhone").value.trim();
+      d.pickup_date = document.getElementById("ecrPickup").value;
+      d.est_return_date = document.getElementById("ecrReturn").value;
+      d.signature = document.getElementById("ecrSig").value.trim();
+      d.comments = document.getElementById("ecrComments").value.trim();
+      d.items.forEach((it, i) => {
+        const sn = document.querySelector(`[data-ecr-sn="${i}"]`);
+        const t = document.querySelector(`[data-ecr-tamcn="${i}"]`);
+        const n = document.querySelector(`[data-ecr-nom="${i}"]`);
+        const q = document.querySelector(`[data-ecr-qty="${i}"]`);
+        const r = document.querySelector(`[data-ecr-rem="${i}"]`);
+        if (sn) it.serial_number = sn.value.trim().toUpperCase();
+        if (t) it.tamcn = t.value.trim().toUpperCase();
+        if (n) it.nomenclature = n.value.trim();
+        if (q) it.qty = q.value.trim() || "1";
+        if (r) it.remarks = r.value.trim();
+      });
+    }
+
+    function addEcrBlankItem() {
+      syncEcrInputsToDraft();
+      activeEcrDraft.items.push({ tamcn: "", nomenclature: "", serial_number: "", nsn: "", qty: "1", remarks: "" });
+      renderEcrFormBody();
+    }
+
+    function addEcrGearFromInventory() {
+      syncEcrInputsToDraft();
+      openGearPickerForForm("ecrAdd", (g) => {
+        activeEcrDraft.items.push({
+          tamcn: g.tamcn || "",
+          nomenclature: g.nomenclature || "",
+          serial_number: g.serial_number || "",
+          nsn: g.nsn_formatted || g.nsn || "",
+          qty: "1",
+          remarks: "",
+        });
+        renderEcrFormBody();
+      });
+    }
+
+    function removeEcrItem(idx) {
+      syncEcrInputsToDraft();
+      activeEcrDraft.items.splice(idx, 1);
+      renderEcrFormBody();
+    }
+
+    async function saveActiveEcr(exportPdfAfter = false) {
+      syncEcrInputsToDraft();
+      activeEcrDraft.updated_at = formatNow();
+      const idx = state.ecrs.findIndex(x => x.id === activeEcrDraft.id);
+      if (idx >= 0) state.ecrs[idx] = activeEcrDraft;
+      else state.ecrs.unshift(activeEcrDraft);
+      await persistState();
+      closeModal("ecrModal");
+      renderFormsHub();
+      showToast("Saved ECR");
+      const savedCopy = JSON.parse(JSON.stringify(activeEcrDraft));
+      if (exportPdfAfter) {
+        await generateEcrPdf([savedCopy]);
+      }
+      promptSaveProfile("ecr", savedCopy);
+    }
+
+    document.getElementById("btnSaveEcr").addEventListener("click", () => saveActiveEcr(false));
+    document.getElementById("btnSaveAndPdfEcr").addEventListener("click", () => saveActiveEcr(true));
+
+    // =========================================================================
+    // 18. PROFILE SAVE SELECTOR (LTI & ECR)
+    // =========================================================================
+    let pendingProfileType = null;
+    let pendingProfileSource = null;
+
+    function promptSaveProfile(type, doc) {
+      pendingProfileType = type;
+      pendingProfileSource = doc;
+      document.getElementById("profileSaveTitle").textContent =
+        type === "lti" ? "Save LTI Profile for Next Time?" : "Save ECR Profile for Next Time?";
+
+      const fields = type === "lti" ? [
+        ["unit_header", "Unit Header", doc.unit_header],
+        ["owner_poc", "Owner POC", doc.owner_poc],
+        ["section", "Section", doc.section],
+        ["rank_name", "Rank / Name", doc.rank_name],
+        ["dsn", "DSN", doc.dsn],
+        ["purpose", "Purpose", doc.purpose],
+        ["equip_checks", "Records/Equipment Check Defaults", doc.equip_checks.filter(c => c.val).length + " checked"],
+        ["tech_print", "Technician Print", doc.tech_print],
+        ["qc_checks", "QC Check Defaults", doc.qc_checks.filter(c => c.val).length + " checked"],
+        ["inspector_print", "Inspector Print", doc.inspector_print],
+        ["condition_code", "Condition Code", doc.condition_code],
+      ] : [
+        ["responsible_unit", "Responsible Unit", doc.responsible_unit],
+        ["authority", "Authority", doc.authority],
+        ["issue_auth", "Issue Authority", doc.issue_auth],
+        ["rank", "Custodian Rank", doc.rank],
+        ["last_name", "Custodian Last Name", doc.last_name],
+        ["first_name", "Custodian First Name", doc.first_name],
+        ["edipi_last4", "EDIPI Last 4", doc.edipi_last4],
+        ["contact_number", "Contact Number", doc.contact_number],
+        ["section", "Section", doc.section],
+        ["signature", "Signature / Initials", doc.signature],
+      ];
+
+      document.getElementById("profileSaveChecklist").innerHTML = fields.map(([key, label, preview]) => `
+        <label class="switch-row" style="cursor:pointer;">
+          <div style="min-width:0;">
+            <div style="font-weight:700; font-size:13.5px;">${escapeHtml(label)}</div>
+            <div class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(preview || "(empty)")}</div>
+          </div>
+          <input type="checkbox" class="toggle" data-prof-key="${key}" ${preview ? "checked" : ""} />
+        </label>
+      `).join("");
+
+      openModal("profileSaveModal");
+    }
+
+    document.getElementById("btnConfirmSaveProfile").addEventListener("click", async () => {
+      const doc = pendingProfileSource;
+      const target = pendingProfileType === "lti" ? state.ltiProfile : state.ecrProfile;
+      document.querySelectorAll("#profileSaveChecklist input[data-prof-key]").forEach(chk => {
+        const k = chk.dataset.profKey;
+        if (!chk.checked) return;
+        if (k === "equip_checks") target[k] = doc.equip_checks.map(c => c.val);
+        else if (k === "qc_checks") target[k] = doc.qc_checks.map(c => c.val);
+        else target[k] = doc[k];
+      });
+      await persistState();
+      closeModal("profileSaveModal");
+      showToast(`${pendingProfileType.toUpperCase()} profile saved for future forms`);
+    });
+
+    // =========================================================================
+    // 19. SL-3 INTERACTIVE CHECKLIST & CUSTOM SL-3 PDF UPLOADER
+    // =========================================================================
+    let activeSl3Draft = null;
+    let sl3ActiveSection = "ALL";
+    let sl3SearchText = "";
+
+    function getSl3TemplateForTamcn(tamcn) {
+      const tUp = (tamcn || "").toUpperCase();
+      return state.sl3Templates.find(t => (t.tamcns || []).map(x => x.toUpperCase()).includes(tUp)) || null;
+    }
+
+    function startSl3ForItem(sn, tamcn) {
+      const g = sn ? findGearItem(sn, tamcn) : { serial_number: "", tamcn: (tamcn || "").toUpperCase(), nomenclature: "" };
+      let tpl = getSl3TemplateForTamcn(g.tamcn);
+      if (!tpl) {
+        if (state.sl3Templates.length === 1) {
+          showToast(`No SL-3 attached to ${g.tamcn || "this TAMCN"} yet — upload one in Forms → SL-3 PDFs`);
+          openSl3UploadModal(g.tamcn);
+          return;
+        }
+        tpl = state.sl3Templates[0];
+      }
+      const draft = {
+        id: "sl3_" + Date.now(),
+        templateId: tpl.id,
+        pubNo: tpl.pubNo,
+        pubDate: tpl.pubDate || "",
+        tamcn: g.tamcn || (tpl.tamcns && tpl.tamcns[0]) || "",
+        nomenclature: g.nomenclature || tpl.nomenclature || "",
+        serial_number: g.serial_number || "",
+        date: todayDateStr(),
+        inventoried_by: state.settings.conductedBy || "",
+        supervised_by: "",
+        sections: [...tpl.sections],
+        entries: tpl.items.map(([no, nsn, desc, um, qty, secIdx]) => ({
+          no,
+          nsn,
+          desc,
+          um,
+          qty,
+          secIdx,
+          status: "",     // C, S, U, M, I
+          on_hand: qty,
+          remarks: "",
+        })),
+        created_at: formatNow(),
+        updated_at: formatNow(),
+      };
+      openSl3Editor(draft);
+    }
+
+    function openSl3Editor(doc) {
+      activeSl3Draft = JSON.parse(JSON.stringify(doc));
+      sl3ActiveSection = "ALL";
+      sl3SearchText = "";
+      document.getElementById("sl3ModalTitle").textContent = `${activeSl3Draft.pubNo} — SN ${activeSl3Draft.serial_number || "New"}`;
+      document.getElementById("sl3ModalSub").textContent = `${activeSl3Draft.tamcn} • ${activeSl3Draft.nomenclature}`;
+      renderSl3FormBody();
+      openModal("sl3Modal");
+    }
+
+    function renderSl3FormBody() {
+      const d = activeSl3Draft;
+      const total = d.entries.length;
+      const checked = d.entries.filter(e => e.status).length;
+      const missing = d.entries.filter(e => e.status === "M" || e.status === "U" || e.status === "I").length;
+      const pct = total ? Math.round((checked / total) * 100) : 0;
+
+      const visible = d.entries.filter(e => {
+        if (sl3ActiveSection !== "ALL" && String(e.secIdx) !== sl3ActiveSection) return false;
+        if (sl3SearchText) {
+          const hay = `${e.no} ${e.nsn} ${e.desc} ${e.remarks}`.toLowerCase();
+          if (!hay.includes(sl3SearchText)) return false;
+        }
+        return true;
+      });
+
+      const body = document.getElementById("sl3FormBody");
+      body.innerHTML = `
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div class="field" style="margin-bottom:0;"><label>Serial Number</label><input type="text" id="sl3SnInput" class="input" value="${escapeAttr(d.serial_number)}" onchange="activeSl3Draft.serial_number=this.value.trim().toUpperCase()" /></div>
+          <div class="field" style="margin-bottom:0;"><label>Inventory Date</label><input type="date" id="sl3DateInput" class="input" value="${escapeAttr(d.date)}" onchange="activeSl3Draft.date=this.value" /></div>
+        </div>
+
+        <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%;"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:8px;">
+          <span>${checked} / ${total} Checked (${pct}%)</span>
+          <span style="color:${missing ? "#f87171" : "var(--text-muted)"};">${missing} Missing / Unsat</span>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-sm btn-success" onclick="bulkMarkSl3Visible('C')">Mark View Complete (C)</button>
+          <button type="button" class="btn btn-sm" onclick="bulkMarkSl3Visible('')">Clear View</button>
+        </div>
+
+        <div class="pills">
+          <button type="button" class="pill ${sl3ActiveSection === "ALL" ? "active" : ""}" onclick="setSl3Section('ALL')">All (${total})</button>
+          ${d.sections.map((s, idx) => {
+            const sc = d.entries.filter(e => e.secIdx === idx);
+            const sd = sc.filter(e => e.status).length;
+            const shortName = s.replace(" CONTENTS", "").replace("SUPPLY SYSTEM RESPONSIBILITY ITEMS", "CASE / DRAWERS").replace("USING UNIT RESPONSIBILITY ITEMS", "UURI");
+            return `<button type="button" class="pill ${sl3ActiveSection === String(idx) ? "active" : ""}" onclick="setSl3Section('${idx}')">${escapeHtml(shortName)} (${sd}/${sc.length})</button>`;
+          }).join("")}
+        </div>
+
+        <div class="field">
+          <input type="search" id="sl3SearchBox" class="input" value="${escapeAttr(sl3SearchText)}" placeholder="Search tool name, NSN, or item #..." oninput="sl3SearchText=this.value.trim().toLowerCase(); renderSl3ItemsOnly();" />
+        </div>
+
+        <div class="muted small" style="margin-bottom:6px;">Legend: <strong>C</strong>=Complete • <strong>S</strong>=Serviceable • <strong>U</strong>=Unserviceable • <strong>M</strong>=Missing • <strong>I</strong>=Incomplete</div>
+        <div id="sl3EntriesContainer">${renderSl3EntriesHtml(visible)}</div>
+
+        <div class="form-section-title">Sign-Off</div>
+        <div class="grid-2">
+          <div class="field"><label>Inventoried By</label><input type="text" id="sl3InvBy" class="input" value="${escapeAttr(d.inventoried_by)}" onchange="activeSl3Draft.inventoried_by=this.value.trim()" /></div>
+          <div class="field"><label>Supervised By</label><input type="text" id="sl3SupBy" class="input" value="${escapeAttr(d.supervised_by)}" onchange="activeSl3Draft.supervised_by=this.value.trim()" /></div>
+        </div>
+      `;
+    }
+
+    function renderSl3EntriesHtml(visible) {
+      if (!visible.length) return `<div class="empty-state"><h3>No matching SL-3 items</h3></div>`;
+      return visible.map(e => {
+        const realIdx = activeSl3Draft.entries.indexOf(e);
+        return `
+          <div class="check-row" id="sl3-row-${realIdx}">
+            <div class="check-row-top">
+              <div style="flex:1; min-width:170px;">
+                <div style="font-weight:800; font-size:13px;">#${e.no} — ${escapeHtml(e.desc)}</div>
+                <div class="item-meta">NSN: ${escapeHtml(e.nsn || "None")} • Qty Req: ${escapeHtml(e.qty)} ${escapeHtml(e.um)}</div>
+              </div>
+              <div class="choice-group">
+                ${["C", "S", "U", "M", "I"].map(code => `
+                  <button type="button" class="choice-pill ${e.status === code ? "sel-" + code : ""}" onclick="setSl3ItemStatus(${realIdx}, '${code}')">${code}</button>
+                `).join("")}
+              </div>
+            </div>
+            <input type="text" class="input" value="${escapeAttr(e.remarks || "")}" placeholder="Using Unit Remarks (optional)" onchange="activeSl3Draft.entries[${realIdx}].remarks=this.value.trim()" />
+          </div>`;
+      }).join("");
+    }
+
+    function renderSl3ItemsOnly() {
+      const d = activeSl3Draft;
+      const visible = d.entries.filter(e => {
+        if (sl3ActiveSection !== "ALL" && String(e.secIdx) !== sl3ActiveSection) return false;
+        if (sl3SearchText) {
+          const hay = `${e.no} ${e.nsn} ${e.desc} ${e.remarks}`.toLowerCase();
+          if (!hay.includes(sl3SearchText)) return false;
+        }
+        return true;
+      });
+      document.getElementById("sl3EntriesContainer").innerHTML = renderSl3EntriesHtml(visible);
+    }
+
+    function setSl3Section(sec) { sl3ActiveSection = sec; renderSl3FormBody(); }
+
+    function setSl3ItemStatus(idx, code) {
+      const e = activeSl3Draft.entries[idx];
+      e.status = e.status === code ? "" : code;
+      renderSl3FormBody();
+    }
+
+    function bulkMarkSl3Visible(code) {
+      activeSl3Draft.entries.forEach(e => {
+        if (sl3ActiveSection !== "ALL" && String(e.secIdx) !== sl3ActiveSection) return;
+        if (sl3SearchText) {
+          const hay = `${e.no} ${e.nsn} ${e.desc} ${e.remarks}`.toLowerCase();
+          if (!hay.includes(sl3SearchText)) return;
+        }
+        e.status = code;
+      });
+      renderSl3FormBody();
+    }
+
+    async function saveActiveSl3(exportPdfAfter = false) {
+      activeSl3Draft.serial_number = document.getElementById("sl3SnInput").value.trim().toUpperCase();
+      activeSl3Draft.date = document.getElementById("sl3DateInput").value;
+      activeSl3Draft.inventoried_by = document.getElementById("sl3InvBy").value.trim();
+      activeSl3Draft.supervised_by = document.getElementById("sl3SupBy").value.trim();
+      activeSl3Draft.updated_at = formatNow();
+      const idx = state.sl3s.findIndex(x => x.id === activeSl3Draft.id);
+      if (idx >= 0) state.sl3s[idx] = activeSl3Draft;
+      else state.sl3s.unshift(activeSl3Draft);
+      await persistState();
+      closeModal("sl3Modal");
+      renderFormsHub();
+      showToast(`Saved SL-3 for SN ${activeSl3Draft.serial_number || "item"}`);
+      if (exportPdfAfter) await generateSl3Pdf([activeSl3Draft]);
+    }
+
+    document.getElementById("btnSaveSl3").addEventListener("click", () => saveActiveSl3(false));
+    document.getElementById("btnSaveAndPdfSl3").addEventListener("click", () => saveActiveSl3(true));
+
+    // --- SL-3 TEMPLATES MANAGER & PDF UPLOADER ---
+    let parsedNewSl3 = null;
+
+    function renderSl3TemplatesList() {
+      const el = document.getElementById("sl3TemplatesList");
+      el.innerHTML = state.sl3Templates.map(t => `
+        <div class="item-row" style="cursor:default;">
+          <div style="min-width:0;">
+            <div style="font-weight:800; font-size:14px;">${escapeHtml(t.pubNo)} — ${escapeHtml(t.nomenclature)}</div>
+            <div class="item-meta">Attached TAMCNs: <strong>${escapeHtml((t.tamcns || []).join(", ") || "None")}</strong> • ${t.items.length} components</div>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button class="btn btn-sm" onclick="editTemplateTamcns('${t.id}')">TAMCNs</button>
+            ${t.builtin ? "" : `<button class="btn btn-sm btn-danger" onclick="deleteSl3Template('${t.id}')">✕</button>`}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function editTemplateTamcns(tplId) {
+      const tpl = state.sl3Templates.find(t => t.id === tplId);
+      if (!tpl) return;
+      // Reuse conductedByModal-style inline modal via itemModal
+      document.getElementById("modalItemTitle").textContent = `Attach TAMCNs — ${tpl.pubNo}`;
+      document.getElementById("modalItemBody").innerHTML = `
+        <div class="field">
+          <label>TAMCN(s) separated by commas</label>
+          <input type="text" id="tplTamcnEditInput" class="input" inputmode="text" value="${escapeAttr((tpl.tamcns || []).join(", "))}" placeholder="e.g. A79022E, A91007G" />
+        </div>
+        <button class="btn btn-primary btn-block" onclick="saveTemplateTamcns('${tplId}')">Save TAMCN Links</button>
+      `;
+      openModal("itemModal");
+      const inp = document.getElementById("tplTamcnEditInput");
+      inp.focus();
+      setTimeout(() => inp.focus(), 60);
+    }
+
+    async function saveTemplateTamcns(tplId) {
+      const tpl = state.sl3Templates.find(t => t.id === tplId);
+      if (!tpl) return;
+      const raw = document.getElementById("tplTamcnEditInput").value;
+      tpl.tamcns = raw.split(/[,\s]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+      await persistState();
+      closeModal("itemModal");
+      renderSl3TemplatesList();
+      showToast("Updated attached TAMCNs");
+    }
+
+    function deleteSl3Template(tplId) {
+      showConfirm("Delete SL-3 Template?", "Remove this uploaded SL-3 template?", async () => {
+        state.sl3Templates = state.sl3Templates.filter(t => t.id !== tplId);
+        await persistState();
+        renderSl3TemplatesList();
+      });
+    }
+
+    function openSl3UploadModal(prefillTamcn = "") {
+      parsedNewSl3 = null;
+      document.getElementById("sl3ParseStatus").textContent = "";
+      document.getElementById("sl3ParsedPreview").textContent = "";
+      document.getElementById("sl3TplPubNo").value = "";
+      document.getElementById("sl3TplTamcn").value = prefillTamcn || "";
+      document.getElementById("sl3TplNomen").value = "";
+      document.getElementById("sl3TplDate").value = "";
+      document.getElementById("btnSaveSl3Template").disabled = true;
+      openModal("sl3UploadModal");
+    }
+
+    document.getElementById("btnPickSl3Pdf").addEventListener("click", () => {
+      document.getElementById("sl3PdfFileInput").value = "";
+      document.getElementById("sl3PdfFileInput").click();
+    });
+
+    document.getElementById("sl3PdfFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const st = document.getElementById("sl3ParseStatus");
+      st.textContent = `Parsing ${file.name}...`;
+      try {
+        const buf = await file.arrayBuffer();
+        const { pagesLines } = await extractPdfLines(buf, (p, tot) => {
+          st.textContent = `Reading SL-3 page ${p} of ${tot}...`;
+        });
+
+        let pubNo = "", tamcn = "", pubDate = "", nomen = "";
+        const sections = ["COMPONENTS LIST"];
+        const secMap = { "COMPONENTS LIST": 0 };
+        let curSec = 0;
+        const parsedItems = [];
+        const seenNos = new Set();
+
+        for (let pi = 0; pi < pagesLines.length; pi++) {
+          const lines = pagesLines[pi];
+          for (const line of lines) {
+            if (!pubNo) { const m = line.match(/SL-3-[A-Z0-9\-]+/i); if (m) pubNo = m[0].toUpperCase(); }
+            if (!tamcn) { const m = line.match(/TAMCN[:\s]+([A-Z0-9]{5,8})/i); if (m) tamcn = m[1].toUpperCase(); }
+            if (!pubDate) { const m = line.match(/DATE OF PUBLICATION[:\s_]+([0-9A-Za-z\s]+?)(?:_|$)/i); if (m) pubDate = m[1].trim(); }
+            if (!nomen) { const m = line.match(/END ITEM NOMENCLATURE[:\s]+(.*?)(?:SERIAL NUMBER|$)/i); if (m) nomen = m[1].trim(); }
+
+            // Section heading detection
+            if (/^(SUPPLY SYSTEM RESPONSIBILITY|USING UNIT RESPONSIBILITY|COLLATERAL MATERIEL|DRAWER #\d+|BOTTOM DRAWER)/i.test(line)) {
+              const secName = line.replace(/\s+CONTINUED$/i, "").trim().toUpperCase();
+              if (!(secName in secMap)) { secMap[secName] = sections.length; sections.push(secName); }
+              curSec = secMap[secName];
+              continue;
+            }
+
+            // Component row: starts with item number, optional NSN, description, U/M (EA/SE/KT/PR/FT/BX), optional qty
+            const mItem = line.match(/^(\d{1,3})\s+(?:(\d{4}-\d{2}-\d{3}-\d{4})\s+)?(.+?)\s+(EA|SE|KT|PR|FT|BX|PG|RL|CN|GL|QT|PT|LB|OZ|HD|DZ|BG|AR)(?:\s+(\d+|AR))?\s*$/i);
+            if (mItem) {
+              const no = parseInt(mItem[1], 10);
+              if (no >= 1 && no <= 999 && !seenNos.has(no)) {
+                seenNos.add(no);
+                const nsn = mItem[2] || "";
+                const desc = mItem[3].trim();
+                const um = mItem[4].toUpperCase();
+                let qty = mItem[5] || "";
+                if (!qty) {
+                  const mq = desc.match(/^(\d+)\s*[–\-]\s*/);
+                  qty = mq ? mq[1] : "1";
+                }
+                parsedItems.push([no, nsn, desc, um, qty, curSec]);
+              }
+            }
+          }
+        }
+
+        parsedNewSl3 = { sections, items: parsedItems };
+        document.getElementById("sl3TplPubNo").value = pubNo || file.name.replace(/\.pdf$/i, "");
+        if (tamcn && !document.getElementById("sl3TplTamcn").value) document.getElementById("sl3TplTamcn").value = tamcn;
+        document.getElementById("sl3TplNomen").value = nomen || "END ITEM";
+        document.getElementById("sl3TplDate").value = pubDate || "";
+        st.textContent = `Parsed ${parsedItems.length} component rows across ${sections.length} section(s).`;
+        document.getElementById("sl3ParsedPreview").textContent = parsedItems.length
+          ? `Sample: #${parsedItems[0][0]} — ${parsedItems[0][2].slice(0, 60)}`
+          : "No numbered SL-3 rows found — check that this PDF has selectable text.";
+        document.getElementById("btnSaveSl3Template").disabled = parsedItems.length === 0;
+      } catch (err) {
+        st.textContent = `Error reading PDF: ${err.message || err}`;
+      }
+    });
+
+    document.getElementById("btnSaveSl3Template").addEventListener("click", async () => {
+      if (!parsedNewSl3 || !parsedNewSl3.items.length) return;
+      const pubNo = document.getElementById("sl3TplPubNo").value.trim();
+      const tamcns = document.getElementById("sl3TplTamcn").value.split(/[,\s]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+      const nomen = document.getElementById("sl3TplNomen").value.trim();
+      const pubDate = document.getElementById("sl3TplDate").value.trim();
+      if (!pubNo || !tamcns.length) {
+        showToast("Publication Number and at least one TAMCN are required.");
+        return;
+      }
+      state.sl3Templates.push({
+        id: "sl3tpl_" + Date.now(),
+        pubNo,
+        pubDate,
+        tamcns,
+        nomenclature: nomen || pubNo,
+        sections: parsedNewSl3.sections,
+        items: parsedNewSl3.items,
+        builtin: false,
+      });
+      await persistState();
+      closeModal("sl3UploadModal");
+      renderSl3TemplatesList();
+      showToast(`Saved ${pubNo} (${parsedNewSl3.items.length} items) for ${tamcns.join(", ")}`);
+    });
+
+    // =========================================================================
+    // 20. OFFICIAL PDF GENERATORS (SINGLE + BATCH) & EMAIL / SHARE
+    // =========================================================================
+    async function exportSingleFormPdf(type, id) {
+      if (type === "lti") {
+        const doc = state.ltis.find(x => x.id === id);
+        if (doc) await generateLtiPdf([doc]);
+      } else if (type === "ecr") {
+        const doc = state.ecrs.find(x => x.id === id);
+        if (doc) await generateEcrPdf([doc]);
+      } else {
+        const doc = state.sl3s.find(x => x.id === id);
+        if (doc) await generateSl3Pdf([doc]);
+      }
+    }
+
+    async function exportBatchForms(type, mode) {
+      const arr = type === "lti" ? state.ltis : type === "ecr" ? state.ecrs : state.sl3s;
+      const sel = state.selectedForms[type];
+      const chosen = sel.size ? arr.filter(x => sel.has(x.id)) : arr;
+      if (!chosen.length) { showToast("No forms to export."); return; }
+      if (type === "lti") await generateLtiPdf(chosen, mode === "email");
+      else if (type === "ecr") await generateEcrPdf(chosen, mode === "email");
+      else await generateSl3Pdf(chosen, mode === "email");
+    }
+
+    async function generateLtiPdf(ltiList, emailHint = false) {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+
+      ltiList.forEach((d, pageIdx) => {
+        if (pageIdx > 0) pdf.addPage();
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(13);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text("LIMITED TECHNICAL INSPECTION / QUALITY CONTROL", 306, 32, { align: "center" });
+        pdf.setFontSize(9.5);
+        pdf.text(d.unit_header || "S6 12TH LITTORAL ANTI-AIR BATTALION 623-4192", 306, 46, { align: "center" });
+
+        pdf.autoTable({
+          startY: 54,
+          margin: { left: 28, right: 28 },
+          theme: "grid",
+          styles: { fontSize: 8, cellPadding: 3.5, textColor: [15, 23, 42], overflow: "linebreak" },
+          body: [
+            [{ content: "OWNER POC: " + (d.owner_poc || ""), colSpan: 2 }, { content: "SECTION: " + (d.section || ""), colSpan: 2 }],
+            [{ content: "RANK/NAME: " + (d.rank_name || ""), colSpan: 2 }, { content: "DSN: " + (d.dsn || ""), colSpan: 2 }],
+            ["TAMCN#: " + (d.tamcn || ""), "NOMEN: " + (d.nomenclature || ""), "SERIAL#: " + (d.serial_number || ""), "NSN: " + (d.nsn || "")],
+            ["SR#: " + (d.sr_number || ""), { content: "PURPOSE: " + (d.purpose || "LTI"), colSpan: 3, styles: { fontStyle: "bold" } }],
+          ],
+        });
+
+        pdf.autoTable({
+          startY: pdf.lastAutoTable.finalY + 6,
+          margin: { left: 28, right: 28 },
+          theme: "grid",
+          head: [["RECORDS / EQUIPMENT INSPECTION", "YES", "NO", "N/A", "REMARKS"]],
+          body: (d.equip_checks || []).map(c => [
+            c.label,
+            c.val === "YES" ? "X" : "",
+            c.val === "NO" ? "X" : "",
+            c.val === "N/A" ? "X" : "",
+            c.remarks || "",
+          ]),
+          styles: { fontSize: 7.5, cellPadding: 3, textColor: [15, 23, 42], overflow: "linebreak" },
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
+          columnStyles: {
+            0: { cellWidth: 210, fontStyle: "bold" },
+            1: { cellWidth: 34, halign: "center", fontStyle: "bold" },
+            2: { cellWidth: 34, halign: "center", fontStyle: "bold" },
+            3: { cellWidth: 34, halign: "center", fontStyle: "bold" },
+            4: { cellWidth: 244 },
+          },
+        });
+
+        const filledChildren = (d.child_items || []).filter(ch => ch.asr || ch.nomen || ch.sn || ch.remarks);
+        const childText = filledChildren.length
+          ? filledChildren.map((ch, i) => `#${i+1} ASR:${ch.asr||"—"} | ${ch.nomen||"—"} | SN:${ch.sn||"—"} ${ch.remarks ? "(" + ch.remarks + ")" : ""}`).join("\n")
+          : "None";
+
+        pdf.autoTable({
+          startY: pdf.lastAutoTable.finalY + 6,
+          margin: { left: 28, right: 28 },
+          theme: "grid",
+          styles: { fontSize: 7.5, cellPadding: 4, textColor: [15, 23, 42], overflow: "linebreak" },
+          head: [["REMARKS", "CHILD / END ITEMS"]],
+          headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: "bold" },
+          body: [[d.remarks || "—", childText]],
+          columnStyles: { 0: { cellWidth: 278 }, 1: { cellWidth: 278 } },
+        });
+
+        pdf.autoTable({
+          startY: pdf.lastAutoTable.finalY + 5,
+          margin: { left: 28, right: 28 },
+          theme: "grid",
+          styles: { fontSize: 8, cellPadding: 4, textColor: [15, 23, 42] },
+          body: [["TECHNICIAN PRINT: " + (d.tech_print || ""), "TECHNICIAN SIGN/DATE: " + (d.tech_sign_date || "")]],
+        });
+
+        pdf.autoTable({
+          startY: pdf.lastAutoTable.finalY + 8,
+          margin: { left: 28, right: 28 },
+          theme: "grid",
+          head: [["QUALITY CONTROL INSPECTION", "YES", "NO", "N/A", "REMARKS"]],
+          body: (d.qc_checks || []).map(c => [
+            c.label,
+            c.val === "YES" ? "X" : "",
+            c.val === "NO" ? "X" : "",
+            c.val === "N/A" ? "X" : "",
+            c.remarks || "",
+          ]),
+          styles: { fontSize: 7.5, cellPadding: 3, textColor: [15, 23, 42], overflow: "linebreak" },
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
+          columnStyles: {
+            0: { cellWidth: 210, fontStyle: "bold" },
+            1: { cellWidth: 34, halign: "center", fontStyle: "bold" },
+            2: { cellWidth: 34, halign: "center", fontStyle: "bold" },
+            3: { cellWidth: 34, halign: "center", fontStyle: "bold" },
+            4: { cellWidth: 244 },
+          },
+        });
+
+        pdf.autoTable({
+          startY: pdf.lastAutoTable.finalY + 5,
+          margin: { left: 28, right: 28 },
+          theme: "grid",
+          styles: { fontSize: 8, cellPadding: 4, textColor: [15, 23, 42] },
+          body: [[
+            "INSPECTOR PRINT: " + (d.inspector_print || ""),
+            "CONDITION CODE: " + (d.condition_code || ""),
+            "INSPECTOR SIGN/DATE: " + (d.inspector_sign_date || ""),
+          ]],
+        });
+      });
+
+      const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
+      const fname = ltiList.length === 1
+        ? `LTI_${(ltiList[0].tamcn || "GEAR")}_${(ltiList[0].serial_number || "SN")}_${stamp}.pdf`
+        : `LTI_Batch_${ltiList.length}_Forms_${stamp}.pdf`;
+      const b64 = pdf.output("datauristring").split(",")[1];
+      await saveOrShareFile(fname, b64, "application/pdf");
+      if (emailHint) showToast("Choose your Email app in the Share menu to send");
+    }
+
+    async function generateEcrPdf(ecrList, emailHint = false) {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+
+      ecrList.forEach((d, pageIdx) => {
+        if (pageIdx > 0) pdf.addPage();
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(13.5);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text("EQUIPMENT CUSTODY RECORD (4440)", 306, 34, { align: "center" });
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+        pdf.text("NAVMC 10359 (Rev. 1-69)", 306, 48, { align: "center" });
+
+        pdf.autoTable({
+          startY: 58,
+          margin: { left: 32, right: 32 },
+          theme: "grid",
+          styles: { fontSize: 8.5, cellPadding: 4.5, textColor: [15, 23, 42] },
+          body: [
+            [{ content: "RESPONSIBLE UNIT: " + (d.responsible_unit || ""), styles: { fontStyle: "bold" } }, { content: "AUTHORITY: " + (d.authority || ""), styles: { fontStyle: "bold" } }],
+            ["DATE: " + (d.date || ""), "ISSUE AUTH: " + (d.issue_auth || "")],
+          ],
+        });
+
+        pdf.autoTable({
+          startY: pdf.lastAutoTable.finalY + 8,
+          margin: { left: 32, right: 32 },
+          theme: "grid",
+          head: [[{ content: "CUSTODIAN INFORMATION", colSpan: 4 }]],
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
+          styles: { fontSize: 8.5, cellPadding: 4, textColor: [15, 23, 42] },
+          body: [
+            ["RANK:", d.rank || "—", "SECTION:", d.section || "—"],
+            ["LAST NAME:", d.last_name || "—", "FIRST NAME:", d.first_name || "—"],
+            ["EDIPI LAST 4:", d.edipi_last4 || "—", "CONTACT NUMBER:", d.contact_number || "—"],
+            ["PICK UP DATE:", d.pickup_date || "—", "EST. RETURN DATE:", d.est_return_date || "—"],
+            ["SIGNATURE:", { content: d.signature || "________________________________", colSpan: 3 }],
+          ],
+          columnStyles: {
+            0: { fontStyle: "bold", fillColor: [241, 245, 249], cellWidth: 96 },
+            1: { cellWidth: 178 },
+            2: { fontStyle: "bold", fillColor: [241, 245, 249], cellWidth: 108 },
+            3: { cellWidth: 166 },
+          },
+        });
+
+        const noticeY = pdf.lastAutoTable.finalY + 14;
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(180, 83, 9);
+        pdf.text("1ST ECHELON LTI'S WILL BE COMPLETED FOR ALL END ITEMS", 306, noticeY, { align: "center" });
+
+        pdf.autoTable({
+          startY: noticeY + 8,
+          margin: { left: 32, right: 32 },
+          theme: "grid",
+          head: [["#", "TAMCN", "ITEM / NOMENCLATURE", "SET / SERIAL #", "QTY", "REMARKS"]],
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
+          styles: { fontSize: 8, cellPadding: 4, textColor: [15, 23, 42], overflow: "linebreak" },
+          body: (d.items || []).map((it, i) => [
+            String(i + 1),
+            it.tamcn || "—",
+            it.nomenclature || "—",
+            it.serial_number || "—",
+            it.qty || "1",
+            it.remarks || "",
+          ]),
+          columnStyles: {
+            0: { cellWidth: 24, halign: "center" },
+            1: { cellWidth: 64 },
+            2: { cellWidth: 165 },
+            3: { cellWidth: 105, fontStyle: "bold" },
+            4: { cellWidth: 34, halign: "center" },
+            5: { cellWidth: 156 },
+          },
+        });
+
+        pdf.autoTable({
+          startY: pdf.lastAutoTable.finalY + 8,
+          margin: { left: 32, right: 32 },
+          theme: "grid",
+          head: [["COMMENTS"]],
+          headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: "bold" },
+          styles: { fontSize: 8.5, cellPadding: 6, textColor: [15, 23, 42] },
+          body: [[d.comments || "—"]],
+        });
+      });
+
+      const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
+      const fname = ecrList.length === 1
+        ? `ECR_${(ecrList[0].last_name || "Custodian")}_${stamp}.pdf`
+        : `ECR_Batch_${ecrList.length}_Forms_${stamp}.pdf`;
+      const b64 = pdf.output("datauristring").split(",")[1];
+      await saveOrShareFile(fname, b64, "application/pdf");
+      if (emailHint) showToast("Choose your Email app in the Share menu to send");
+    }
+
+    async function generateSl3Pdf(sl3List, emailHint = false) {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
+
+      sl3List.forEach((d, idxDoc) => {
+        if (idxDoc > 0) pdf.addPage();
+        const total = d.entries.length;
+        const cCount = d.entries.filter(e => e.status === "C" || e.status === "S").length;
+        const issueCount = d.entries.filter(e => e.status === "M" || e.status === "U" || e.status === "I").length;
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(12);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text(`MARINE CORPS STOCKLIST — ${d.pubNo} (${d.tamcn})`, 396, 28, { align: "center" });
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8.5);
+        pdf.text(`END ITEM: ${d.nomenclature}   |   SERIAL NUMBER: ${d.serial_number || "___________"}   |   DATE: ${d.date || "—"}   |   OK: ${cCount}/${total}  Issues: ${issueCount}`, 396, 42, { align: "center" });
+
+        const rows = [];
+        let lastSec = -1;
+        for (const e of d.entries) {
+          if (e.secIdx !== lastSec) {
+            lastSec = e.secIdx;
+            rows.push([{ content: d.sections[e.secIdx] || "COMPONENTS", colSpan: 7, styles: { fillColor: [226, 232, 240], fontStyle: "bold", halign: "center" } }]);
+          }
+          rows.push([
+            String(e.no),
+            e.nsn || "",
+            e.desc,
+            e.um || "EA",
+            e.qty || "1",
+            e.status || "",
+            e.remarks || "",
+          ]);
+        }
+
+        pdf.autoTable({
+          startY: 50,
+          margin: { left: 28, right: 28 },
+          theme: "grid",
+          head: [["ITEM NO.", "NSN", "ITEM IDENTIFICATION", "U/M", "QTY", "INVENTORY (C/I/S/U/M)", "USING UNIT REMARKS"]],
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 7.5 },
+          styles: { fontSize: 7.2, cellPadding: 2.8, textColor: [15, 23, 42], overflow: "linebreak" },
+          columnStyles: {
+            0: { cellWidth: 38, halign: "center" },
+            1: { cellWidth: 92 },
+            2: { cellWidth: 325 },
+            3: { cellWidth: 30, halign: "center" },
+            4: { cellWidth: 30, halign: "center" },
+            5: { cellWidth: 68, halign: "center", fontStyle: "bold" },
+            6: { cellWidth: 153 },
+          },
+          body: rows,
+          didParseCell: (data) => {
+            if (data.section === "body" && data.column.index === 5) {
+              const v = data.cell.raw;
+              if (v === "C" || v === "S") data.cell.styles.fillColor = [211, 249, 216];
+              else if (v === "M" || v === "U" || v === "I") data.cell.styles.fillColor = [255, 227, 227];
+            }
+          },
+        });
+
+        const endY = pdf.lastAutoTable.finalY + 14;
+        const sigY = endY > 545 ? (pdf.addPage(), 48) : endY;
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(8.5);
+        pdf.text("Inventory Legend: C = Complete   I = Incomplete   S = Serviceable   U = Unserviceable   M = Missing", 28, sigY);
+        pdf.setFont("helvetica", "normal");
+        pdf.text(`INVENTORIED BY: ${d.inventoried_by || "____________________________"}       SUPERVISED BY: ${d.supervised_by || "____________________________"}       DATE: ${d.date || "____________"}`, 28, sigY + 22);
+      });
+
+      const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
+      const fname = sl3List.length === 1
+        ? `SL3_${(sl3List[0].tamcn || "GEAR")}_${(sl3List[0].serial_number || "SN")}_${stamp}.pdf`
+        : `SL3_Batch_${sl3List.length}_Forms_${stamp}.pdf`;
+      const b64 = pdf.output("datauristring").split(",")[1];
+      await saveOrShareFile(fname, b64, "application/pdf");
+      if (emailHint) showToast("Choose your Email app in the Share menu to send");
+    }
 
     // Boot
     loadAppState();
