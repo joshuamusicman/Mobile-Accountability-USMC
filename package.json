@@ -1,7 +1,7 @@
 {
   "name": "usmc-cmr-accountability-mobile",
-  "version": "1.0.8",
-  "description": "USMC CMR Serialized Accountability Manager — Android Mobile Edition with Bluetooth HID Scanner Support",
+  "version": "2.1.0",
+  "description": "USMC CMR Serialized Accountability Manager \u2014 Android Mobile Edition with Bluetooth HID Scanner Support",
   "private": true,
   "scripts": {
     "build": "node build_web.js",
@@ -14,7 +14,8 @@
     "@capacitor/share": "^6.0.2",
     "jspdf": "2.5.2",
     "jspdf-autotable": "3.8.4",
-    "pdfjs-dist": "3.11.174"
+    "pdfjs-dist": "3.11.174",
+    "pdf-lib": "1.17.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2"

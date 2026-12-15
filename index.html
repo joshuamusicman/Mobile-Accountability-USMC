@@ -11,6 +11,7 @@
   <script src="./vendor/pdf.min.js"></script>
   <script src="./vendor/jspdf.umd.min.js"></script>
   <script src="./vendor/jspdf.plugin.autotable.min.js"></script>
+  <script src="./vendor/pdf-lib.min.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -1403,6 +1404,27 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+
+  <!-- In-Person Touch Signature Pad Modal (v2.1) -->
+  <div id="sigPadModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div id="sigPadTitle" class="modal-title">Sign in Person</div>
+        <button type="button" class="btn btn-sm" onclick="closeModal('sigPadModal')">Close</button>
+      </div>
+      <div class="modal-body" style="padding:12px;">
+        <div class="muted small" style="margin-bottom:8px;">Sign below with your finger or stylus:</div>
+        <div style="background:#ffffff; border:2px solid #94a3b8; border-radius:10px; overflow:hidden;">
+          <canvas id="sigPadCanvas" width="600" height="220" style="width:100%; height:190px; display:block; touch-action:none;"></canvas>
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="button" class="btn btn-sm" onclick="clearSigPad()">Clear</button>
+          <button type="button" class="btn btn-sm btn-success" onclick="saveSigPad()">Save Signature</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -4069,8 +4091,24 @@
           </div>
         </div>
         <div class="field">
+          <label>Technician Signature Mode</label>
+          <div class="choice-group" style="margin-top:4px;">
+            <button type="button" class="choice-pill ${(d.tech_sig_mode || 'cac') === 'cac' ? 'sel-yes' : ''}" onclick="setLtiSigMode('tech','cac')">Sign w/ CAC</button>
+            <button type="button" class="choice-pill ${d.tech_sig_mode === 'draw' ? 'sel-yes' : ''}" onclick="openSigPad('lti_tech', 'Technician Signature')">Sign in Person ${d.tech_sig_png ? '✓' : ''}</button>
+            <button type="button" class="choice-pill ${d.tech_sig_mode === 'blank' ? 'sel-na' : ''}" onclick="setLtiSigMode('tech','blank')">Blank</button>
+          </div>
+        </div>
+        <div class="field">
           <label>Inspector Sign / Date</label>
           <input type="text" id="ltiInspDate" class="input" value="${escapeAttr(d.inspector_sign_date)}" />
+        </div>
+        <div class="field">
+          <label>QC Inspector Signature Mode</label>
+          <div class="choice-group" style="margin-top:4px;">
+            <button type="button" class="choice-pill ${(d.insp_sig_mode || 'cac') === 'cac' ? 'sel-yes' : ''}" onclick="setLtiSigMode('insp','cac')">Sign w/ CAC</button>
+            <button type="button" class="choice-pill ${d.insp_sig_mode === 'draw' ? 'sel-yes' : ''}" onclick="openSigPad('lti_insp', 'QC Inspector Signature')">Sign in Person ${d.insp_sig_png ? '✓' : ''}</button>
+            <button type="button" class="choice-pill ${d.insp_sig_mode === 'blank' ? 'sel-na' : ''}" onclick="setLtiSigMode('insp','blank')">Blank</button>
+          </div>
         </div>
       `;
     }
@@ -4169,8 +4207,8 @@
         id: "ecr_" + Date.now(),
         created_at: formatNow(),
         updated_at: formatNow(),
-        responsible_unit: p.responsible_unit || "12th LAAB TACE",
-        authority: p.authority || "12th LAAB S6",
+        responsible_unit: p.responsible_unit || "",
+        authority: p.authority || "",
         date: todayDateStr(),
         last_name: p.last_name || "",
         first_name: p.first_name || "",
@@ -4232,8 +4270,13 @@
           <div class="field"><label>Est. Return Date</label><input type="date" id="ecrReturn" class="input" value="${escapeAttr(d.est_return_date)}" /></div>
         </div>
         <div class="field">
-          <label>Custodian Signature / Initials</label>
-          <input type="text" id="ecrSig" class="input" value="${escapeAttr(d.signature)}" placeholder="Typed signature or leave blank to sign on print" />
+          <label>Custodian Signature (Enlarged Box — CAC or Sign in Person)</label>
+          <div class="choice-group" style="margin-top:4px; margin-bottom:6px;">
+            <button type="button" class="choice-pill ${(d.sig_mode || 'cac') === 'cac' ? 'sel-yes' : ''}" onclick="setEcrSigMode('cac')">Sign w/ CAC</button>
+            <button type="button" class="choice-pill ${d.sig_mode === 'draw' ? 'sel-yes' : ''}" onclick="openSigPad('ecr', 'Custodian Signature (ECR)')">Sign in Person ${d.sig_png ? '✓' : ''}</button>
+            <button type="button" class="choice-pill ${d.sig_mode === 'blank' ? 'sel-na' : ''}" onclick="setEcrSigMode('blank')">Blank</button>
+          </div>
+          <input type="text" id="ecrSig" class="input" value="${escapeAttr(d.signature)}" placeholder="Optional printed acknowledgment / initials" />
         </div>
 
         <div class="form-section-title">
@@ -4502,7 +4545,8 @@
           <span style="color:${missing ? "#f87171" : "var(--text-muted)"};">${missing} Missing / Unsat</span>
         </div>
 
-        <div class="btn-row" style="margin-bottom:8px;">
+        <div class="btn-row" style="margin-bottom:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-primary" onclick="bulkMarkSl3SsriComplete()">Fill All Complete (Stop at Using Unit)</button>
           <button type="button" class="btn btn-sm btn-success" onclick="bulkMarkSl3Visible('C')">Mark View Complete (C)</button>
           <button type="button" class="btn btn-sm" onclick="bulkMarkSl3Visible('')">Clear View</button>
         </div>
@@ -4524,10 +4568,24 @@
         <div class="muted small" style="margin-bottom:6px;">Legend: <strong>C</strong>=Complete • <strong>S</strong>=Serviceable • <strong>U</strong>=Unserviceable • <strong>M</strong>=Missing • <strong>I</strong>=Incomplete</div>
         <div id="sl3EntriesContainer">${renderSl3EntriesHtml(visible)}</div>
 
-        <div class="form-section-title">Sign-Off</div>
+        <div class="form-section-title">Official PDF Signature Page &amp; Column</div>
+        <div class="field">
+          <label>Signature Page Mode</label>
+          <div class="choice-group" style="margin-top:4px;">
+            <button type="button" class="choice-pill ${(d.sig_mode || 'blank') === 'blank' ? 'sel-na' : ''}" onclick="setSl3SigMode('blank')">Leave Blank</button>
+            <button type="button" class="choice-pill ${d.sig_mode === 'cac' ? 'sel-yes' : ''}" onclick="setSl3SigMode('cac')">Sign w/ CAC</button>
+            <button type="button" class="choice-pill ${d.sig_mode === 'draw' ? 'sel-yes' : ''}" onclick="openSigPad('sl3_inv', 'SL-3 Inventoried By')">Draw Inv ${d.inv_sig_png ? '✓' : ''}</button>
+            <button type="button" class="choice-pill ${d.sup_sig_png ? 'sel-yes' : ''}" onclick="openSigPad('sl3_sup', 'SL-3 Supervised By')">Draw Sup ${d.sup_sig_png ? '✓' : ''}</button>
+          </div>
+        </div>
         <div class="grid-2">
           <div class="field"><label>Inventoried By</label><input type="text" id="sl3InvBy" class="input" value="${escapeAttr(d.inventoried_by)}" onchange="activeSl3Draft.inventoried_by=this.value.trim()" /></div>
-          <div class="field"><label>Supervised By</label><input type="text" id="sl3SupBy" class="input" value="${escapeAttr(d.supervised_by)}" onchange="activeSl3Draft.supervised_by=this.value.trim()" /></div>
+          <div class="field">
+            <label>Periodic Inventory Col</label>
+            <select class="select" onchange="activeSl3Draft.inv_col=parseInt(this.value,10)||0">
+              ${Array.from({length: 12}, (_, i) => `<option value="${i}" ${(d.inv_col || 0) === i ? 'selected' : ''}>Column ${i + 1}</option>`).join("")}
+            </select>
+          </div>
         </div>
       `;
     }
@@ -4800,297 +4858,705 @@
       else await generateSl3Pdf(chosen, mode === "email");
     }
 
-    async function generateLtiPdf(ltiList, emailHint = false) {
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+    // =========================================================================
+    // v2.1 TOUCH SIGNATURE PAD + OFFICIAL PDF ENGINE (pdf-lib + CAC /FT /Sig)
+    // =========================================================================
+    const SL3_11477B_COORDS = {"sn_coords":{"7":[651.3,62.3,746.2,72.3],"8":[648.8,62.3,743.7,72.3],"9":[648.8,62.3,743.7,72.3],"10":[648.8,62.3,743.7,72.3],"11":[648.8,62.3,743.7,72.3],"12":[648.8,62.3,743.7,72.3],"13":[648.8,62.3,743.7,72.3],"14":[648.8,62.3,743.7,72.3],"15":[648.8,62.3,743.7,72.3],"16":[648.8,62.3,743.7,72.3],"17":[648.8,62.3,743.7,72.3],"18":[648.8,62.3,743.7,72.3],"19":[648.8,62.3,743.7,72.3],"20":[648.8,62.3,743.7,72.3],"21":[648.8,62.3,743.7,72.3],"22":[648.8,62.3,743.7,72.3],"23":[648.8,62.3,743.7,72.3],"24":[648.8,62.3,743.7,72.3],"25":[648.8,62.3,743.7,72.3],"26":[648.8,62.3,743.7,72.3],"27":[648.8,62.3,743.7,72.3],"28":[648.8,62.3,743.7,72.3],"29":[648.8,62.3,743.7,72.3],"30":[648.8,62.3,743.7,72.3],"31":[648.8,62.3,743.7,72.3],"32":[648.7,62.3,743.6,72.3]},"item_coords":{"1":[7,158.9,181.8,436.8,450.2,598.2,750.8],"2":[7,181.8,204.6,436.8,450.2,598.2,750.8],"3":[7,204.6,227.4,436.8,450.2,598.2,750.8],"4":[7,227.4,250.3,436.8,450.2,598.2,750.8],"5":[7,250.3,273.1,436.8,450.2,598.2,750.8],"6":[7,273.1,296.1,436.8,450.2,598.2,750.8],"7":[7,296.1,318.9,436.8,450.2,598.2,750.8],"8":[7,318.9,341.7,436.8,450.2,598.2,750.8],"9":[7,360.4,383.3,436.8,450.2,598.2,750.8],"10":[7,383.3,406.1,436.8,450.2,598.2,750.8],"11":[7,406.1,428.9,436.8,450.2,598.2,750.8],"12":[7,428.9,451.9,436.8,450.2,598.2,750.8],"13":[7,451.9,474.7,436.8,450.2,598.2,750.8],"14":[7,474.7,497.6,436.8,450.2,598.2,750.8],"15":[7,497.6,520.4,436.8,450.2,598.2,750.8],"16":[7,520.4,543.2,436.8,450.2,598.2,750.8],"17":[9,180.8,203.7,436.8,450.2,597.8,750.5],"18":[9,203.7,226.6,436.8,450.2,597.8,750.5],"19":[9,226.6,249.4,436.8,450.2,597.8,750.5],"20":[9,249.4,272.2,436.8,450.2,597.8,750.5],"21":[9,272.2,295.1,436.8,450.2,597.8,750.5],"22":[9,295.1,317.9,436.8,450.2,597.8,750.5],"23":[9,317.9,340.8,436.8,450.2,597.8,750.5],"24":[9,340.8,363.6,436.8,450.2,597.8,750.5],"25":[9,376.1,394.9,436.8,450.2,597.8,750.5],"26":[9,394.9,413.6,436.8,450.2,597.8,750.5],"27":[9,413.6,432.3,436.8,450.2,597.8,750.5],"28":[9,432.3,450.9,436.8,450.2,597.8,750.5],"29":[9,450.9,473.8,436.8,450.2,597.8,750.5],"30":[9,473.8,492.5,436.8,450.2,597.8,750.5],"31":[9,492.5,515.4,436.8,450.2,597.8,750.5],"32":[9,515.4,538.2,436.8,450.2,597.8,750.5],"33":[11,184.0,202.7,436.8,450.2,598.2,750.8],"34":[11,202.7,221.4,436.8,450.2,598.2,750.8],"35":[11,221.4,240.0,436.8,450.2,598.2,750.8],"36":[11,258.7,281.7,436.8,450.2,598.2,750.8],"37":[11,281.7,304.5,436.8,450.2,598.2,750.8],"38":[11,304.5,323.2,436.8,450.2,598.2,750.8],"39":[11,323.2,341.9,436.8,450.2,598.2,750.8],"40":[11,341.9,360.6,436.8,450.2,598.2,750.8],"41":[11,379.2,402.2,436.8,450.2,598.2,750.8],"42":[11,402.2,420.9,436.8,450.2,598.2,750.8],"43":[11,420.9,439.5,436.8,450.2,598.2,750.8],"44":[11,439.5,458.2,436.8,450.2,598.2,750.8],"45":[11,458.2,476.9,436.8,450.2,598.2,750.8],"46":[11,476.9,495.7,436.8,450.2,598.2,750.8],"47":[11,495.7,514.4,436.8,450.2,598.2,750.8],"48":[11,514.4,533.2,436.8,450.2,598.2,750.8],"49":[13,184.0,202.7,436.8,450.2,598.2,750.8],"50":[13,202.7,221.4,436.8,450.2,598.2,750.8],"51":[13,221.4,240.0,436.8,450.2,598.2,750.8],"52":[13,240.0,258.7,436.8,450.2,598.2,750.8],"53":[13,258.7,277.5,436.8,450.2,598.2,750.8],"54":[13,277.5,296.2,436.8,450.2,598.2,750.8],"55":[13,296.2,319.0,436.8,450.2,598.2,750.8],"56":[13,319.0,337.7,436.8,450.2,598.2,750.8],"57":[13,337.7,356.4,436.8,450.2,598.2,750.8],"58":[13,356.4,375.1,436.8,450.2,598.2,750.8],"59":[13,375.1,393.9,436.8,450.2,598.2,750.8],"60":[13,393.9,412.6,436.8,450.2,598.2,750.8],"61":[13,412.6,431.2,436.8,450.2,598.2,750.8],"62":[13,431.2,449.9,436.8,450.2,598.2,750.8],"63":[13,449.9,468.7,436.8,450.2,598.2,750.8],"64":[13,468.7,487.4,436.8,450.2,598.2,750.8],"65":[15,184.0,202.7,436.8,450.2,598.2,750.8],"66":[15,202.7,221.4,436.8,450.2,598.2,750.8],"67":[15,221.4,240.0,436.8,450.2,598.2,750.8],"68":[15,240.0,258.7,436.8,450.2,598.2,750.8],"69":[15,258.7,277.5,436.8,450.2,598.2,750.8],"70":[15,277.5,300.4,436.8,450.2,598.2,750.8],"71":[15,300.4,323.2,436.8,450.2,598.2,750.8],"72":[15,323.2,346.0,436.8,450.2,598.2,750.8],"73":[15,346.0,368.9,436.8,450.2,598.2,750.8],"74":[15,384.1,406.9,436.8,450.2,598.2,750.8],"75":[15,406.9,425.6,436.8,450.2,598.2,750.8],"76":[15,425.6,448.4,436.8,450.2,598.2,750.8],"77":[15,448.4,467.1,436.8,450.2,598.2,750.8],"78":[15,467.1,489.9,436.8,450.2,598.2,750.8],"79":[15,489.9,512.8,436.8,450.2,598.2,750.8],"80":[15,512.8,535.7,436.8,450.2,598.2,750.8],"81":[17,173.8,196.6,436.8,450.2,598.2,750.8],"82":[17,196.6,219.5,436.8,450.2,598.2,750.8],"83":[17,219.5,242.3,436.8,450.2,598.2,750.8],"84":[17,242.3,265.2,436.8,450.2,598.2,750.8],"85":[17,265.2,288.0,436.8,450.2,598.2,750.8],"86":[17,288.0,310.8,436.8,450.2,598.2,750.8],"87":[17,310.8,333.7,436.8,450.2,598.2,750.8],"88":[17,333.7,356.5,436.8,450.2,598.2,750.8],"89":[17,356.5,379.5,436.8,450.2,598.2,750.8],"90":[17,379.5,402.3,436.8,450.2,598.2,750.8],"91":[17,402.3,425.1,436.8,450.2,598.2,750.8],"92":[17,425.1,448.0,436.8,450.2,598.2,750.8],"93":[17,448.0,470.8,436.8,450.2,598.2,750.8],"94":[17,470.8,493.7,436.8,450.2,598.2,750.8],"95":[17,493.7,516.6,436.8,450.2,598.2,750.8],"96":[17,516.6,539.4,436.8,450.2,598.2,750.8],"97":[19,184.0,206.8,436.8,450.2,598.2,750.8],"98":[19,206.8,229.7,436.8,450.2,598.2,750.8],"99":[19,229.7,252.5,436.8,450.2,598.2,750.8],"100":[19,252.5,275.4,436.8,450.2,598.2,750.8],"101":[19,275.4,298.2,436.8,450.2,598.2,750.8],"102":[19,298.2,321.0,436.8,450.2,598.2,750.8],"103":[19,321.0,343.9,436.8,450.2,598.2,750.8],"104":[19,343.9,366.7,436.8,450.2,598.2,750.8],"105":[19,366.7,389.7,436.8,450.2,598.2,750.8],"106":[19,389.7,412.5,436.8,450.2,598.2,750.8],"107":[19,412.5,435.3,436.8,450.2,598.2,750.8],"108":[19,435.3,458.2,436.8,450.2,598.2,750.8],"109":[19,458.2,481.0,436.8,450.2,598.2,750.8],"110":[19,481.0,504.0,436.8,450.2,598.2,750.8],"111":[19,504.0,526.8,436.8,450.2,598.2,750.8],"112":[21,184.0,202.7,436.8,450.2,598.2,750.8],"113":[21,202.7,221.4,436.8,450.2,598.2,750.8],"114":[21,221.4,240.0,436.8,450.2,598.2,750.8],"115":[21,240.0,258.7,436.8,450.2,598.2,750.8],"116":[21,258.7,277.5,436.8,450.2,598.2,750.8],"117":[21,277.5,296.2,436.8,450.2,598.2,750.8],"118":[21,296.2,319.0,436.8,450.2,598.2,750.8],"119":[21,337.7,360.6,436.8,450.2,598.2,750.8],"120":[21,360.6,379.2,436.8,450.2,598.2,750.8],"121":[21,379.2,398.0,436.8,450.2,598.2,750.8],"122":[21,398.0,416.7,436.8,450.2,598.2,750.8],"123":[21,416.7,435.4,436.8,450.2,598.2,750.8],"124":[21,435.4,454.1,436.8,450.2,598.2,750.8],"125":[21,454.1,472.9,436.8,450.2,598.2,750.8],"126":[21,472.9,491.5,436.8,450.2,598.2,750.8],"127":[21,491.5,510.2,436.8,450.2,598.2,750.8],"128":[23,184.0,202.7,436.8,450.2,598.2,750.8],"129":[23,202.7,221.4,436.8,450.2,598.2,750.8],"130":[23,221.4,240.0,436.8,450.2,598.2,750.8],"131":[23,240.0,258.7,436.8,450.2,598.2,750.8],"132":[23,258.7,277.5,436.8,450.2,598.2,750.8],"133":[23,277.5,300.4,436.8,450.2,598.2,750.8],"134":[23,300.4,323.2,436.8,450.2,598.2,750.8],"135":[23,323.2,341.9,436.8,450.2,598.2,750.8],"136":[23,341.9,360.6,436.8,450.2,598.2,750.8],"137":[23,360.6,379.2,436.8,450.2,598.2,750.8],"138":[23,379.2,398.0,436.8,450.2,598.2,750.8],"139":[23,416.7,435.4,436.8,450.2,598.2,750.8],"140":[23,435.4,458.2,436.8,450.2,598.2,750.8],"141":[23,458.2,476.9,436.8,450.2,598.2,750.8],"142":[23,476.9,495.7,436.8,450.2,598.2,750.8],"143":[23,495.7,514.4,436.8,450.2,598.2,750.8],"144":[25,167.9,190.8,436.8,450.2,598.2,750.8],"145":[25,190.8,209.4,436.8,450.2,598.2,750.8],"146":[25,209.4,228.1,436.8,450.2,598.2,750.8],"147":[25,228.1,251.0,436.8,450.2,598.2,750.8],"148":[25,251.0,273.9,436.8,450.2,598.2,750.8],"149":[25,273.9,296.7,436.8,450.2,598.2,750.8],"150":[25,296.7,319.6,436.8,450.2,598.2,750.8],"151":[25,319.6,342.4,436.8,450.2,598.2,750.8],"152":[25,342.4,365.3,436.8,450.2,598.2,750.8],"153":[25,365.3,388.1,436.8,450.2,598.2,750.8],"154":[25,388.1,410.9,436.8,450.2,598.2,750.8],"155":[25,410.9,433.9,436.8,450.2,598.2,750.8],"156":[25,433.9,452.6,436.8,450.2,598.2,750.8],"157":[25,452.6,475.4,436.8,450.2,598.2,750.8],"158":[25,475.4,498.3,436.8,450.2,598.2,750.8],"159":[25,498.3,521.2,436.8,450.2,598.2,750.8],"160":[27,184.0,202.7,436.8,450.2,598.2,750.8],"161":[27,202.7,221.4,436.8,450.2,598.2,750.8],"162":[27,221.4,240.0,436.8,450.2,598.2,750.8],"163":[27,240.0,258.7,436.8,450.2,598.2,750.8],"164":[27,258.7,277.5,436.8,450.2,598.2,750.8],"165":[27,277.5,296.2,436.8,450.2,598.2,750.8],"166":[27,296.2,314.9,436.8,450.2,598.2,750.8],"167":[27,314.9,333.6,436.8,450.2,598.2,750.8],"168":[27,333.6,356.4,436.8,450.2,598.2,750.8],"169":[27,356.4,379.2,436.8,450.2,598.2,750.8],"170":[27,379.2,402.2,436.8,450.2,598.2,750.8],"171":[27,402.2,425.0,436.8,450.2,598.2,750.8],"172":[27,425.0,447.9,436.8,450.2,598.2,750.8],"173":[27,447.9,470.7,436.8,450.2,598.2,750.8],"174":[27,470.7,489.4,436.8,450.2,598.2,750.8],"175":[27,489.4,508.2,436.8,450.2,598.2,750.8],"176":[29,167.9,186.6,436.8,450.2,598.2,750.8],"177":[29,186.6,209.4,436.8,450.2,598.2,750.8],"178":[29,209.4,228.1,436.8,450.2,598.2,750.8],"179":[29,228.1,251.0,436.8,450.2,598.2,750.8],"180":[29,251.0,273.9,436.8,450.2,598.2,750.8],"181":[29,273.9,296.7,436.8,450.2,598.2,750.8],"182":[29,296.7,319.6,436.8,450.2,598.2,750.8],"183":[29,319.6,342.4,436.8,450.2,598.2,750.8],"184":[29,342.4,365.3,436.8,450.2,598.2,750.8],"185":[29,365.3,388.1,436.8,450.2,598.2,750.8],"186":[29,388.1,410.9,436.8,450.2,598.2,750.8],"187":[29,410.9,433.9,436.8,450.2,598.2,750.8],"188":[29,433.9,456.7,436.8,450.2,598.2,750.8],"189":[29,456.7,479.6,436.8,450.2,598.2,750.8],"190":[29,479.6,502.4,436.8,450.2,598.2,750.8],"191":[29,502.4,525.2,436.8,450.2,598.2,750.8],"193":[31,184.0,202.7,436.8,450.2,598.2,750.8]}};
+    let sigPadTarget = null;
+    let sigPadDrawing = false;
+    let sigPadHasInk = false;
 
-      ltiList.forEach((d, pageIdx) => {
-        if (pageIdx > 0) pdf.addPage();
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(13);
-        pdf.setTextColor(15, 23, 42);
-        pdf.text("LIMITED TECHNICAL INSPECTION / QUALITY CONTROL", 306, 32, { align: "center" });
-        pdf.setFontSize(9.5);
-        pdf.text(d.unit_header || "S6 12TH LITTORAL ANTI-AIR BATTALION 623-4192", 306, 46, { align: "center" });
+    function initSigPadCanvas() {
+      const cv = document.getElementById("sigPadCanvas");
+      if (!cv || cv._bound) return;
+      cv._bound = true;
+      const ctx = cv.getContext("2d");
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#0f172a";
 
-        pdf.autoTable({
-          startY: 54,
-          margin: { left: 28, right: 28 },
-          theme: "grid",
-          styles: { fontSize: 8, cellPadding: 3.5, textColor: [15, 23, 42], overflow: "linebreak" },
-          body: [
-            [{ content: "OWNER POC: " + (d.owner_poc || ""), colSpan: 2 }, { content: "SECTION: " + (d.section || ""), colSpan: 2 }],
-            [{ content: "RANK/NAME: " + (d.rank_name || ""), colSpan: 2 }, { content: "DSN: " + (d.dsn || ""), colSpan: 2 }],
-            ["TAMCN#: " + (d.tamcn || ""), "NOMEN: " + (d.nomenclature || ""), "SERIAL#: " + (d.serial_number || ""), "NSN: " + (d.nsn || "")],
-            ["SR#: " + (d.sr_number || ""), { content: "PURPOSE: " + (d.purpose || "LTI"), colSpan: 3, styles: { fontStyle: "bold" } }],
-          ],
-        });
+      const getPos = (ev) => {
+        const r = cv.getBoundingClientRect();
+        const pt = ev.touches ? ev.touches[0] : ev;
+        return {
+          x: (pt.clientX - r.left) * (cv.width / r.width),
+          y: (pt.clientY - r.top) * (cv.height / r.height),
+        };
+      };
+      const start = (ev) => {
+        ev.preventDefault();
+        sigPadDrawing = true;
+        sigPadHasInk = true;
+        const p = getPos(ev);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = (ev) => {
+        if (!sigPadDrawing) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => { sigPadDrawing = false; };
 
-        pdf.autoTable({
-          startY: pdf.lastAutoTable.finalY + 6,
-          margin: { left: 28, right: 28 },
-          theme: "grid",
-          head: [["RECORDS / EQUIPMENT INSPECTION", "YES", "NO", "N/A", "REMARKS"]],
-          body: (d.equip_checks || []).map(c => [
-            c.label,
-            c.val === "YES" ? "X" : "",
-            c.val === "NO" ? "X" : "",
-            c.val === "N/A" ? "X" : "",
-            c.remarks || "",
-          ]),
-          styles: { fontSize: 7.5, cellPadding: 3, textColor: [15, 23, 42], overflow: "linebreak" },
-          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
-          columnStyles: {
-            0: { cellWidth: 210, fontStyle: "bold" },
-            1: { cellWidth: 34, halign: "center", fontStyle: "bold" },
-            2: { cellWidth: 34, halign: "center", fontStyle: "bold" },
-            3: { cellWidth: 34, halign: "center", fontStyle: "bold" },
-            4: { cellWidth: 244 },
-          },
-        });
+      cv.addEventListener("pointerdown", start);
+      cv.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", end);
+      cv.addEventListener("touchstart", start, { passive: false });
+      cv.addEventListener("touchmove", move, { passive: false });
+      cv.addEventListener("touchend", end);
+    }
 
-        const filledChildren = (d.child_items || []).filter(ch => ch.asr || ch.nomen || ch.sn || ch.remarks);
-        const childText = filledChildren.length
-          ? filledChildren.map((ch, i) => `#${i+1} ASR:${ch.asr||"—"} | ${ch.nomen||"—"} | SN:${ch.sn||"—"} ${ch.remarks ? "(" + ch.remarks + ")" : ""}`).join("\n")
-          : "None";
+    function openSigPad(target, title) {
+      sigPadTarget = target;
+      document.getElementById("sigPadTitle").textContent = title || "Sign in Person";
+      initSigPadCanvas();
+      clearSigPad();
+      openModal("sigPadModal");
+    }
 
-        pdf.autoTable({
-          startY: pdf.lastAutoTable.finalY + 6,
-          margin: { left: 28, right: 28 },
-          theme: "grid",
-          styles: { fontSize: 7.5, cellPadding: 4, textColor: [15, 23, 42], overflow: "linebreak" },
-          head: [["REMARKS", "CHILD / END ITEMS"]],
-          headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: "bold" },
-          body: [[d.remarks || "—", childText]],
-          columnStyles: { 0: { cellWidth: 278 }, 1: { cellWidth: 278 } },
-        });
+    function clearSigPad() {
+      const cv = document.getElementById("sigPadCanvas");
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      sigPadHasInk = false;
+    }
 
-        pdf.autoTable({
-          startY: pdf.lastAutoTable.finalY + 5,
-          margin: { left: 28, right: 28 },
-          theme: "grid",
-          styles: { fontSize: 8, cellPadding: 4, textColor: [15, 23, 42] },
-          body: [["TECHNICIAN PRINT: " + (d.tech_print || ""), "TECHNICIAN SIGN/DATE: " + (d.tech_sign_date || "")]],
-        });
+    function saveSigPad() {
+      if (!sigPadHasInk) { showToast("Please draw a signature first"); return; }
+      const cv = document.getElementById("sigPadCanvas");
+      const png = cv.toDataURL("image/png");
+      if (sigPadTarget === "lti_tech" && activeLtiDraft) {
+        syncLtiInputsToDraft();
+        activeLtiDraft.tech_sig_png = png;
+        activeLtiDraft.tech_sig_mode = "draw";
+        renderLtiFormBody();
+      } else if (sigPadTarget === "lti_insp" && activeLtiDraft) {
+        syncLtiInputsToDraft();
+        activeLtiDraft.insp_sig_png = png;
+        activeLtiDraft.insp_sig_mode = "draw";
+        renderLtiFormBody();
+      } else if (sigPadTarget === "ecr" && activeEcrDraft) {
+        syncEcrInputsToDraft();
+        activeEcrDraft.sig_png = png;
+        activeEcrDraft.sig_mode = "draw";
+        renderEcrFormBody();
+      } else if (sigPadTarget === "sl3_inv" && activeSl3Draft) {
+        activeSl3Draft.inv_sig_png = png;
+        activeSl3Draft.sig_mode = "draw";
+        renderSl3FormBody();
+      } else if (sigPadTarget === "sl3_sup" && activeSl3Draft) {
+        activeSl3Draft.sup_sig_png = png;
+        activeSl3Draft.sig_mode = "draw";
+        renderSl3FormBody();
+      }
+      closeModal("sigPadModal");
+      showToast("Signature saved");
+    }
 
-        pdf.autoTable({
-          startY: pdf.lastAutoTable.finalY + 8,
-          margin: { left: 28, right: 28 },
-          theme: "grid",
-          head: [["QUALITY CONTROL INSPECTION", "YES", "NO", "N/A", "REMARKS"]],
-          body: (d.qc_checks || []).map(c => [
-            c.label,
-            c.val === "YES" ? "X" : "",
-            c.val === "NO" ? "X" : "",
-            c.val === "N/A" ? "X" : "",
-            c.remarks || "",
-          ]),
-          styles: { fontSize: 7.5, cellPadding: 3, textColor: [15, 23, 42], overflow: "linebreak" },
-          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
-          columnStyles: {
-            0: { cellWidth: 210, fontStyle: "bold" },
-            1: { cellWidth: 34, halign: "center", fontStyle: "bold" },
-            2: { cellWidth: 34, halign: "center", fontStyle: "bold" },
-            3: { cellWidth: 34, halign: "center", fontStyle: "bold" },
-            4: { cellWidth: 244 },
-          },
-        });
+    function setLtiSigMode(who, mode) {
+      syncLtiInputsToDraft();
+      if (who === "tech") activeLtiDraft.tech_sig_mode = mode;
+      else activeLtiDraft.insp_sig_mode = mode;
+      renderLtiFormBody();
+    }
 
-        pdf.autoTable({
-          startY: pdf.lastAutoTable.finalY + 5,
-          margin: { left: 28, right: 28 },
-          theme: "grid",
-          styles: { fontSize: 8, cellPadding: 4, textColor: [15, 23, 42] },
-          body: [[
-            "INSPECTOR PRINT: " + (d.inspector_print || ""),
-            "CONDITION CODE: " + (d.condition_code || ""),
-            "INSPECTOR SIGN/DATE: " + (d.inspector_sign_date || ""),
-          ]],
-        });
+    function setEcrSigMode(mode) {
+      syncEcrInputsToDraft();
+      activeEcrDraft.sig_mode = mode;
+      renderEcrFormBody();
+    }
+
+    function setSl3SigMode(mode) {
+      activeSl3Draft.sig_mode = mode;
+      renderSl3FormBody();
+    }
+
+    function bulkMarkSl3SsriComplete() {
+      const d = activeSl3Draft;
+      if (!d) return;
+      let cnt = 0;
+      d.entries.forEach(e => {
+        const secName = (d.sections[e.secIdx] || "").toUpperCase();
+        if (secName.includes("USING UNIT")) return;
+        e.status = "C";
+        cnt++;
       });
+      renderSl3FormBody();
+      showToast(`Marked ${cnt} SSRI items Complete (stopped at Using Unit Items)`);
+    }
 
+    function uint8ToBase64(bytes) {
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    async function fetchAssetBytes(url) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        return new Uint8Array(await res.arrayBuffer());
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function dataUrlToUint8(dataUrl) {
+      if (!dataUrl || !dataUrl.includes(",")) return null;
+      const raw = atob(dataUrl.split(",")[1]);
+      const arr = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+      return arr;
+    }
+
+    function injectCacSigFieldsPdfLib(pdfDoc, sigSpecs) {
+      if (!sigSpecs || !sigSpecs.length || !window.PDFLib) return;
+      const { PDFName, PDFDict, PDFArray, PDFNumber, PDFString } = window.PDFLib;
+      const ctx = pdfDoc.context;
+      const catalog = pdfDoc.catalog;
+
+      let acroForm = catalog.lookupMaybe(PDFName.of("AcroForm"), PDFDict);
+      if (!acroForm) {
+        acroForm = ctx.obj({ Fields: [], SigFlags: 3 });
+        catalog.set(PDFName.of("AcroForm"), ctx.register(acroForm));
+      } else {
+        acroForm.set(PDFName.of("SigFlags"), PDFNumber.of(3));
+      }
+      let fields = acroForm.lookupMaybe(PDFName.of("Fields"), PDFArray);
+      if (!fields) {
+        fields = ctx.obj([]);
+        acroForm.set(PDFName.of("Fields"), fields);
+      }
+
+      const pages = pdfDoc.getPages();
+      for (const sp of sigSpecs) {
+        const page = pages[sp.pageIdx];
+        if (!page) continue;
+        const widget = ctx.obj({
+          Type: PDFName.of("Annot"),
+          Subtype: PDFName.of("Widget"),
+          FT: PDFName.of("Sig"),
+          T: PDFString.of(sp.name),
+          TU: PDFString.of(sp.tooltip || "Click to Sign with CAC"),
+          Rect: sp.rect.map(v => PDFNumber.of(v)),
+          F: PDFNumber.of(4),
+          P: page.ref,
+          MK: { BC: [0.11, 0.21, 0.36], BG: [0.95, 0.97, 1.0] },
+          BS: { W: 1, S: PDFName.of("D") },
+        });
+        const wRef = ctx.register(widget);
+        fields.push(wRef);
+        let annots = page.node.lookupMaybe(PDFName.of("Annots"), PDFArray);
+        if (!annots) {
+          annots = ctx.obj([]);
+          page.node.set(PDFName.of("Annots"), annots);
+        }
+        annots.push(wRef);
+      }
+    }
+
+    async function drawSigPngInPdfLib(pdfDoc, page, dataUrl, x, y, w, h) {
+      const bytes = dataUrlToUint8(dataUrl);
+      if (!bytes) return false;
+      try {
+        const img = await pdfDoc.embedPng(bytes);
+        const scale = Math.min((w - 6) / img.width, (h - 6) / img.height);
+        const dw = img.width * scale, dh = img.height * scale;
+        page.drawImage(img, { x: x + (w - dw) / 2, y: y + (h - dh) / 2, width: dw, height: dh });
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    async function generateLtiPdf(ltiList, emailHint = false) {
+      if (!window.PDFLib) {
+        showToast("PDF engine missing — please rebuild APK with updated package.json");
+        return;
+      }
+      const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+      const pdfDoc = await PDFDocument.create();
+      const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+      const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+      const leftLogoBytes = await fetchAssetBytes("./lti_logo_left.png");
+      const rightLogoBytes = await fetchAssetBytes("./lti_logo_right.png");
+      const leftLogo = leftLogoBytes ? await pdfDoc.embedPng(leftLogoBytes) : null;
+      const rightLogo = rightLogoBytes ? await pdfDoc.embedPng(rightLogoBytes) : null;
+
+      const W = 612, H = 792, M = 28, TW = W - 2 * M;
+      const black = rgb(0, 0, 0), grayFill = rgb(0.89, 0.91, 0.94), navy = rgb(0.11, 0.21, 0.36);
+      const cacSpecs = [];
+
+      for (let pIdx = 0; pIdx < ltiList.length; pIdx++) {
+        const d = ltiList[pIdx];
+        const page = pdfDoc.addPage([W, H]);
+        const line = (x1, y1, x2, y2, th = 0.8) => page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: th, color: black });
+        const txt = (s, x, y, sz = 8, f = font, col = black) => page.drawText(String(s || ""), { x, y, size: sz, font: f, color: col });
+        const cTxt = (s, cx, y, sz = 8, f = bold, col = black) => {
+          const str = String(s || "");
+          const tw = f.widthOfTextAtSize(str, sz);
+          page.drawText(str, { x: cx - tw / 2, y, size: sz, font: f, color: col });
+        };
+
+        const topY = H - 24, botY = 26;
+        page.drawRectangle({ x: M, y: botY, width: TW, height: topY - botY, borderColor: black, borderWidth: 1.2 });
+
+        // Header block (Rows 2-5)
+        const hdrH = 88, hdrBot = topY - hdrH, logoW = 72, midX = M + logoW, midW = TW - 2 * logoW;
+        line(M, hdrBot, M + TW, hdrBot);
+        line(midX, hdrBot, midX, topY);
+        line(M + TW - logoW, hdrBot, M + TW - logoW, topY);
+        if (leftLogo) page.drawImage(leftLogo, { x: M + 4, y: hdrBot + 10, width: logoW - 8, height: logoW - 8 });
+        if (rightLogo) page.drawImage(rightLogo, { x: M + TW - logoW + 4, y: hdrBot + 10, width: logoW - 8, height: logoW - 8 });
+
+        const r2Bot = topY - 22, r3Bot = r2Bot - 18, r4Bot = r3Bot - 24;
+        line(midX, r2Bot, midX + midW, r2Bot);
+        line(midX, r3Bot, midX + midW, r3Bot);
+        line(midX, r4Bot, midX + midW, r4Bot);
+        line(midX + midW * 0.55, hdrBot, midX + midW * 0.55, r3Bot);
+
+        cTxt("LIMITED TECHNICAL INSPECTION/QUALITY CONTROL", midX + midW / 2, r2Bot + 6, 10.5, bold);
+        cTxt(d.unit_header || "S6 12TH LITTORAL ANTI-AIR BATTALION 623-4192", midX + midW / 2, r3Bot + 5, 9, bold);
+        txt("OWNER POC:", midX + 4, r3Bot - 9, 7.2, bold);
+        txt("SECTION:", midX + midW * 0.55 + 4, r3Bot - 9, 7.2, bold);
+        txt(d.owner_poc || "", midX + 6, r4Bot + 4, 8.5);
+        txt(d.section || "", midX + midW * 0.55 + 6, r4Bot + 4, 8.5);
+        txt("RANK/NAME:", midX + 4, r4Bot - 9, 7.2, bold);
+        txt("DSN:", midX + midW * 0.55 + 4, r4Bot - 9, 7.2, bold);
+        txt(d.rank_name || "", midX + 6, hdrBot + 4, 8.5);
+        txt(d.dsn || "", midX + midW * 0.55 + 6, hdrBot + 4, 8.5);
+
+        // Row 6: TAMCN | NOMEN | SERIAL | NSN
+        const r6Bot = hdrBot - 26;
+        line(M, r6Bot, M + TW, r6Bot);
+        const c6 = [M, M + 85, M + 285, M + 425, M + TW];
+        for (let i = 1; i < 4; i++) line(c6[i], r6Bot, c6[i], hdrBot);
+        [["TAMCN#:", d.tamcn], ["NOMEN:", d.nomenclature], ["SERIAL#:", d.serial_number], ["NSN:", d.nsn]].forEach(([lbl, val], i) => {
+          txt(lbl, c6[i] + 4, hdrBot - 9, 7.2, bold);
+          txt(String(val || "").slice(0, 34), c6[i] + 5, r6Bot + 5, 8.3, (i === 0 || i === 2) ? bold : font);
+        });
+
+        // Row 7: SR# | PURPOSE
+        const r7Bot = r6Bot - 22;
+        line(M, r7Bot, M + TW, r7Bot);
+        line(M + 115, r7Bot, M + 115, r6Bot);
+        txt("SR#:", M + 4, r6Bot - 9, 7.2, bold);
+        txt(d.sr_number || "", M + 26, r7Bot + 6, 8.5);
+        txt("PURPOSE (CIRCLE ONE):", M + 120, r7Bot + 7, 7.2, bold);
+        const pSel = (d.purpose || "LTI").toUpperCase();
+        [["LTI", M + 235], ["INDUCTION", M + 282], ["FINAL INSPECTION (QC)", M + 365], ["WIR", M + 498]].forEach(([pTxt, px]) => {
+          const isSel = pSel === pTxt;
+          const twP = bold.widthOfTextAtSize(pTxt, 8);
+          if (isSel) page.drawRectangle({ x: px - 4, y: r7Bot + 3, width: twP + 8, height: 14, borderColor: navy, borderWidth: 1.2 });
+          txt(pTxt, px, r7Bot + 7, 8, isSel ? bold : font);
+        });
+
+        // Rows 8-17: Records/Equipment Inspection
+        let curY = r7Bot;
+        const ix = [M, M + 225, M + 258, M + 291, M + 324, M + TW];
+        page.drawRectangle({ x: M, y: curY - 18, width: TW, height: 18, color: grayFill, borderColor: black, borderWidth: 0.8 });
+        for (let i = 1; i < 5; i++) line(ix[i], curY - 18, ix[i], curY);
+        txt("RECORDS/EQUIPMENT INSPECTION", ix[0] + 5, curY - 12.5, 8, bold);
+        cTxt("YES", (ix[1] + ix[2]) / 2, curY - 12.5, 8, bold);
+        cTxt("NO", (ix[2] + ix[3]) / 2, curY - 12.5, 8, bold);
+        cTxt("N/A", (ix[3] + ix[4]) / 2, curY - 12.5, 8, bold);
+        txt("REMARKS", ix[4] + 5, curY - 12.5, 8, bold);
+        curY -= 18;
+
+        (d.checks || []).forEach(ch => {
+          const rb = curY - 17;
+          line(M, rb, M + TW, rb);
+          for (let i = 1; i < 5; i++) line(ix[i], rb, ix[i], curY);
+          txt(ch.label || "", ix[0] + 5, rb + 5, 7.5);
+          if (ch.val === "YES") cTxt("X", (ix[1] + ix[2]) / 2, rb + 5, 9, bold);
+          else if (ch.val === "NO") cTxt("X", (ix[2] + ix[3]) / 2, rb + 5, 9, bold);
+          else if (ch.val === "N/A") cTxt("X", (ix[3] + ix[4]) / 2, rb + 5, 9, bold);
+          txt(String(ch.remarks || "").slice(0, 44), ix[4] + 5, rb + 5, 7.5);
+          curY = rb;
+        });
+
+        // Rows 18-34: Left Remarks | Right 4 Stacked Child/End Items
+        const midBlkH = 220, midBlkBot = curY - midBlkH, splitX = M + 324;
+        line(M, midBlkBot, M + TW, midBlkBot);
+        line(splitX, midBlkBot, splitX, curY);
+        txt("REMARKS:", M + 5, curY - 12, 8, bold);
+        const remLines = String(d.remarks || "").split(/\r?\n/);
+        let ry = curY - 24;
+        for (const rl of remLines) {
+          for (let k = 0; k < rl.length; k += 58) {
+            if (ry < midBlkBot + 6) break;
+            txt(rl.slice(k, k + 58), M + 6, ry, 8);
+            ry -= 10.5;
+          }
+        }
+
+        page.drawRectangle({ x: splitX, y: curY - 16, width: M + TW - splitX, height: 16, color: grayFill, borderColor: black, borderWidth: 0.8 });
+        cTxt("CHILD/END ITEMS", (splitX + M + TW) / 2, curY - 11.5, 8, bold);
+        const subH = (midBlkH - 16) / 16;
+        let chY = curY - 16;
+        const children = d.child_items || [];
+        for (let ci = 0; ci < 4; ci++) {
+          const ch = children[ci] || {};
+          [["ASR:", "asr"], ["NOMEN:", "nomen"], ["SN:", "sn"], ["REMARKS:", "remarks"]].forEach(([flbl, fkey]) => {
+            const nb = chY - subH;
+            line(splitX, nb, M + TW, nb, fkey === "remarks" ? 0.9 : 0.5);
+            txt(flbl, splitX + 4, nb + 3, 6.8, bold);
+            txt(String(ch[fkey] || "").slice(0, 32), splitX + 45, nb + 3, 7.2);
+            chY = nb;
+          });
+        }
+        curY = midBlkBot;
+
+        // Rows 35-37: Technician Print | Technician Sign/Date
+        const techH = 52, techBot = curY - techH;
+        line(M, techBot, M + TW, techBot);
+        line(splitX, techBot, splitX, curY);
+        txt("TECHNICIAN PRINT:", M + 5, curY - 10, 7.3, bold);
+        txt(d.tech_print || "", M + 8, techBot + 16, 9.5);
+        txt("TECHNICIAN SIGN/DATE:", splitX + 5, curY - 10, 7.3, bold);
+        const tMode = d.tech_sig_mode || "cac";
+        if (tMode === "draw" && d.tech_sig_png) {
+          await drawSigPngInPdfLib(pdfDoc, page, d.tech_sig_png, splitX + 4, techBot + 12, (M + TW - splitX) - 8, techH - 22);
+          txt(d.tech_sign_date || "", splitX + 6, techBot + 3, 7.5);
+        } else if (tMode === "cac") {
+          cacSpecs.push({ pageIdx: pIdx, name: `LTI_Tech_Sig_${pIdx + 1}`, rect: [splitX + 4, techBot + 3, M + TW - 4, curY - 13], tooltip: "Technician CAC Digital Signature" });
+        } else {
+          txt(d.tech_sign_date || "", splitX + 6, techBot + 8, 8);
+        }
+        curY = techBot;
+
+        // Rows 38-41: QC Inspection
+        page.drawRectangle({ x: M, y: curY - 18, width: TW, height: 18, color: grayFill, borderColor: black, borderWidth: 0.8 });
+        for (let i = 1; i < 5; i++) line(ix[i], curY - 18, ix[i], curY);
+        txt("QUALITY CONTROL INSPECTION", ix[0] + 5, curY - 12.5, 8, bold);
+        cTxt("YES", (ix[1] + ix[2]) / 2, curY - 12.5, 8, bold);
+        cTxt("NO", (ix[2] + ix[3]) / 2, curY - 12.5, 8, bold);
+        cTxt("N/A", (ix[3] + ix[4]) / 2, curY - 12.5, 8, bold);
+        txt("REMARKS", ix[4] + 5, curY - 12.5, 8, bold);
+        curY -= 18;
+
+        (d.qc_checks || []).forEach(ch => {
+          const rb = curY - 17;
+          line(M, rb, M + TW, rb);
+          for (let i = 1; i < 5; i++) line(ix[i], rb, ix[i], curY);
+          txt(ch.label || "", ix[0] + 5, rb + 5, 7.5);
+          if (ch.val === "YES") cTxt("X", (ix[1] + ix[2]) / 2, rb + 5, 9, bold);
+          else if (ch.val === "NO") cTxt("X", (ix[2] + ix[3]) / 2, rb + 5, 9, bold);
+          else if (ch.val === "N/A") cTxt("X", (ix[3] + ix[4]) / 2, rb + 5, 9, bold);
+          txt(String(ch.remarks || "").slice(0, 44), ix[4] + 5, rb + 5, 7.5);
+          curY = rb;
+        });
+
+        // Rows 42-44: Inspector Print | Condition Code | Inspector Sign/Date
+        const insBot = botY, insH = curY - insBot, ccX = M + 195;
+        line(ccX, insBot, ccX, curY);
+        line(splitX, insBot, splitX, curY);
+        txt("INSPECTOR PRINT:", M + 5, curY - 10, 7.3, bold);
+        txt(d.inspector_print || "", M + 8, insBot + 16, 9.5);
+        txt("CONDITION CODE:", ccX + 5, curY - 10, 7.3, bold);
+        txt(d.condition_code || "", ccX + 8, insBot + 16, 9.5, bold);
+        txt("INSPECTOR SIGN/DATE:", splitX + 5, curY - 10, 7.3, bold);
+        const iMode = d.insp_sig_mode || "cac";
+        if (iMode === "draw" && d.insp_sig_png) {
+          await drawSigPngInPdfLib(pdfDoc, page, d.insp_sig_png, splitX + 4, insBot + 12, (M + TW - splitX) - 8, Math.max(insH - 22, 24));
+          txt(d.inspector_sign_date || "", splitX + 6, insBot + 3, 7.5);
+        } else if (iMode === "cac") {
+          cacSpecs.push({ pageIdx: pIdx, name: `LTI_Inspector_Sig_${pIdx + 1}`, rect: [splitX + 4, insBot + 3, M + TW - 4, curY - 13], tooltip: "QC Inspector CAC Digital Signature" });
+        } else {
+          txt(d.inspector_sign_date || "", splitX + 6, insBot + 8, 8);
+        }
+      }
+
+      injectCacSigFieldsPdfLib(pdfDoc, cacSpecs);
+      const pdfBytes = await pdfDoc.save();
       const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
       const fname = ltiList.length === 1
         ? `LTI_${(ltiList[0].tamcn || "GEAR")}_${(ltiList[0].serial_number || "SN")}_${stamp}.pdf`
         : `LTI_Batch_${ltiList.length}_Forms_${stamp}.pdf`;
-      const b64 = pdf.output("datauristring").split(",")[1];
-      await saveOrShareFile(fname, b64, "application/pdf");
+      await saveOrShareFile(fname, uint8ToBase64(pdfBytes), "application/pdf");
       if (emailHint) showToast("Choose your Email app in the Share menu to send");
     }
 
     async function generateEcrPdf(ecrList, emailHint = false) {
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+      if (!window.PDFLib) {
+        showToast("PDF engine missing — please rebuild APK with updated package.json");
+        return;
+      }
+      const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+      const pdfDoc = await PDFDocument.create();
+      const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+      const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+      const W = 612, H = 792, M = 36, TW = W - 2 * M;
+      const navy = rgb(0.11, 0.21, 0.36), slate = rgb(0.20, 0.25, 0.33), border = rgb(0.45, 0.52, 0.60);
+      const dark = rgb(0.06, 0.09, 0.16), white = rgb(1, 1, 1), redBg = rgb(0.99, 0.89, 0.89), redTxt = rgb(0.60, 0.11, 0.11);
+      const cacSpecs = [];
 
-      ecrList.forEach((d, pageIdx) => {
-        if (pageIdx > 0) pdf.addPage();
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(13.5);
-        pdf.setTextColor(15, 23, 42);
-        pdf.text("EQUIPMENT CUSTODY RECORD (4440)", 306, 34, { align: "center" });
-        pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(9);
-        pdf.text("NAVMC 10359 (Rev. 1-69)", 306, 48, { align: "center" });
+      for (let pIdx = 0; pIdx < ecrList.length; pIdx++) {
+        const d = ecrList[pIdx];
+        const page = pdfDoc.addPage([W, H]);
+        let y = H - 30;
+        const txt = (s, x, yy, sz = 8.5, f = font, col = dark) => page.drawText(String(s || ""), { x, y: yy, size: sz, font: f, color: col });
+        const cTxt = (s, cx, yy, sz = 10, f = bold, col = white) => {
+          const str = String(s || "");
+          page.drawText(str, { x: cx - f.widthOfTextAtSize(str, sz) / 2, y: yy, size: sz, font: f, color: col });
+        };
+        const drawRow = (cells, rh = 30) => {
+          let cx = M;
+          cells.forEach(([lbl, val, frac]) => {
+            const cw = TW * frac;
+            page.drawRectangle({ x: cx, y: y - rh, width: cw, height: rh, borderColor: border, borderWidth: 0.7 });
+            txt(lbl, cx + 5, y - 10, 6.8, bold, slate);
+            txt(String(val || "").slice(0, 40), cx + 5, y - rh + 7, 8.8, font, dark);
+            cx += cw;
+          });
+          y -= rh;
+        };
 
-        pdf.autoTable({
-          startY: 58,
-          margin: { left: 32, right: 32 },
-          theme: "grid",
-          styles: { fontSize: 8.5, cellPadding: 4.5, textColor: [15, 23, 42] },
-          body: [
-            [{ content: "RESPONSIBLE UNIT: " + (d.responsible_unit || ""), styles: { fontStyle: "bold" } }, { content: "AUTHORITY: " + (d.authority || ""), styles: { fontStyle: "bold" } }],
-            ["DATE: " + (d.date || ""), "ISSUE AUTH: " + (d.issue_auth || "")],
-          ],
-        });
+        page.drawRectangle({ x: M, y: y - 38, width: TW, height: 38, color: navy });
+        cTxt("EQUIPMENT CUSTODY RECORD (4440)", M + TW / 2, y - 17, 13, bold, white);
+        cTxt("NAVMC 10359 (Rev. 1-69)  •  USMC SERIALIZED CUSTODY RECEIPT", M + TW / 2, y - 31, 8.5, bold, white);
+        y -= 44;
 
-        pdf.autoTable({
-          startY: pdf.lastAutoTable.finalY + 8,
-          margin: { left: 32, right: 32 },
-          theme: "grid",
-          head: [[{ content: "CUSTODIAN INFORMATION", colSpan: 4 }]],
-          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
-          styles: { fontSize: 8.5, cellPadding: 4, textColor: [15, 23, 42] },
-          body: [
-            ["RANK:", d.rank || "—", "SECTION:", d.section || "—"],
-            ["LAST NAME:", d.last_name || "—", "FIRST NAME:", d.first_name || "—"],
-            ["EDIPI LAST 4:", d.edipi_last4 || "—", "CONTACT NUMBER:", d.contact_number || "—"],
-            ["PICK UP DATE:", d.pickup_date || "—", "EST. RETURN DATE:", d.est_return_date || "—"],
-            ["SIGNATURE:", { content: d.signature || "________________________________", colSpan: 3 }],
-          ],
-          columnStyles: {
-            0: { fontStyle: "bold", fillColor: [241, 245, 249], cellWidth: 96 },
-            1: { cellWidth: 178 },
-            2: { fontStyle: "bold", fillColor: [241, 245, 249], cellWidth: 108 },
-            3: { cellWidth: 166 },
-          },
-        });
+        drawRow([["RESPONSIBLE UNIT", d.responsible_unit, 0.42], ["AUTHORITY", d.authority, 0.36], ["DATE", d.date, 0.22]], 32);
+        y -= 6;
+        page.drawRectangle({ x: M, y: y - 16, width: TW, height: 16, color: slate });
+        txt("RECEIVER / CUSTODIAN INFORMATION", M + 6, y - 11.5, 8.5, bold, white);
+        y -= 16;
+        drawRow([["RANK", d.rank, 0.18], ["LAST NAME", d.last_name, 0.30], ["FIRST NAME", d.first_name, 0.28], ["EDIPI (LAST 4)", d.edipi_last4, 0.24]], 30);
+        drawRow([["SECTION", d.section, 0.24], ["CONTACT NUMBER", d.contact_number, 0.28], ["PICK UP DATE", d.pickup_date, 0.24], ["EST. RETURN DATE", d.est_return_date, 0.24]], 30);
+        y -= 6;
 
-        const noticeY = pdf.lastAutoTable.finalY + 14;
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(8.5);
-        pdf.setTextColor(180, 83, 9);
-        pdf.text("1ST ECHELON LTI'S WILL BE COMPLETED FOR ALL END ITEMS", 306, noticeY, { align: "center" });
+        const firstItem = (d.items && d.items[0]) || {};
+        drawRow([["PRIMARY ITEM", firstItem.nomenclature || "", 0.50], ["TAMCN", firstItem.tamcn || "", 0.16], ["QTY", String((d.items || []).length || 1), 0.12], ["ISSUE AUTH", d.issue_auth, 0.22]], 32);
+        y -= 6;
 
-        pdf.autoTable({
-          startY: noticeY + 8,
-          margin: { left: 32, right: 32 },
-          theme: "grid",
-          head: [["#", "TAMCN", "ITEM / NOMENCLATURE", "SET / SERIAL #", "QTY", "REMARKS"]],
-          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
-          styles: { fontSize: 8, cellPadding: 4, textColor: [15, 23, 42], overflow: "linebreak" },
-          body: (d.items || []).map((it, i) => [
-            String(i + 1),
-            it.tamcn || "—",
-            it.nomenclature || "—",
-            it.serial_number || "—",
-            it.qty || "1",
-            it.remarks || "",
-          ]),
-          columnStyles: {
-            0: { cellWidth: 24, halign: "center" },
-            1: { cellWidth: 64 },
-            2: { cellWidth: 165 },
-            3: { cellWidth: 105, fontStyle: "bold" },
-            4: { cellWidth: 34, halign: "center" },
-            5: { cellWidth: 156 },
-          },
-        });
+        page.drawRectangle({ x: M, y: y - 20, width: TW, height: 20, color: redBg, borderColor: redTxt, borderWidth: 0.9 });
+        cTxt("NOTICE: 1ST ECHELON LTI'S WILL BE COMPLETED FOR ALL END ITEMS", M + TW / 2, y - 13, 8.5, bold, redTxt);
+        y -= 26;
 
-        pdf.autoTable({
-          startY: pdf.lastAutoTable.finalY + 8,
-          margin: { left: 32, right: 32 },
-          theme: "grid",
-          head: [["COMMENTS"]],
-          headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: "bold" },
-          styles: { fontSize: 8.5, cellPadding: 6, textColor: [15, 23, 42] },
-          body: [[d.comments || "—"]],
-        });
-      });
+        page.drawRectangle({ x: M, y: y - 18, width: TW, height: 18, color: navy });
+        const sx = [M, M + 28, M + 250, M + 400, M + TW];
+        txt("#", sx[0] + 10, y - 12, 8, bold, white);
+        txt("NOMENCLATURE", sx[1] + 5, y - 12, 8, bold, white);
+        txt("SET / SERIAL NUMBER", sx[2] + 5, y - 12, 8, bold, white);
+        txt("TAMCN / REMARKS", sx[3] + 5, y - 12, 8, bold, white);
+        y -= 18;
 
+        const items = d.items || [];
+        const cnt = Math.max(6, Math.min(12, items.length));
+        for (let i = 0; i < cnt; i++) {
+          const it = items[i] || {};
+          page.drawRectangle({ x: M, y: y - 19, width: TW, height: 19, borderColor: border, borderWidth: 0.6 });
+          for (let k = 1; k < 4; k++) page.drawLine({ start: { x: sx[k], y: y - 19 }, end: { x: sx[k], y }, thickness: 0.6, color: border });
+          txt(String(i + 1), sx[0] + 10, y - 13, 8);
+          txt(String(it.nomenclature || "").slice(0, 36), sx[1] + 5, y - 13, 8);
+          txt(String(it.serial_number || "").slice(0, 24), sx[2] + 5, y - 13, 8.2, bold);
+          txt([it.tamcn, it.remarks].filter(Boolean).join(" ").slice(0, 24), sx[3] + 5, y - 13, 7.6);
+          y -= 19;
+        }
+        y -= 8;
+
+        page.drawRectangle({ x: M, y: y - 15, width: TW, height: 15, color: slate });
+        txt("COMMENTS / SPECIAL INSTRUCTIONS", M + 6, y - 11, 8, bold, white);
+        y -= 15;
+        page.drawRectangle({ x: M, y: y - 42, width: TW, height: 42, borderColor: border, borderWidth: 0.7 });
+        txt(String(d.comments || "").slice(0, 95), M + 6, y - 14, 8.5);
+        y -= 52;
+
+        // ENLARGED CUSTODIAN SIGNATURE BOX (80pt tall)
+        const sigH = Math.max(74, Math.min(92, y - 32));
+        page.drawRectangle({ x: M, y: y - 16, width: TW, height: 16, color: navy });
+        txt("CUSTODIAN SIGNATURE & ACKNOWLEDGMENT", M + 6, y - 11.5, 8.5, bold, white);
+        y -= 16;
+        page.drawRectangle({ x: M, y: y - sigH, width: TW, height: sigH, borderColor: navy, borderWidth: 1.1 });
+
+        const sMode = d.sig_mode || "cac";
+        if (sMode === "draw" && d.sig_png) {
+          await drawSigPngInPdfLib(pdfDoc, page, d.sig_png, M + 10, y - sigH + 14, TW - 20, sigH - 20);
+          txt(`Signed in person: ${d.signature || ""}   Date: ${d.date || ""}`, M + 8, y - sigH + 4, 7.8, font, slate);
+        } else if (sMode === "cac") {
+          cacSpecs.push({ pageIdx: pIdx, name: `ECR_Custodian_Sig_${pIdx + 1}`, rect: [M + 8, y - sigH + 8, M + TW - 8, y - 8], tooltip: "Custodian CAC Digital Signature" });
+        } else {
+          if (d.signature) txt(d.signature, M + 12, y - sigH / 2, 11, bold, dark);
+          txt("Signature: ______________________________________________________    Date: ___________________", M + 8, y - sigH + 5, 7.5, font, slate);
+        }
+      }
+
+      injectCacSigFieldsPdfLib(pdfDoc, cacSpecs);
+      const pdfBytes = await pdfDoc.save();
       const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
       const fname = ecrList.length === 1
-        ? `ECR_${(ecrList[0].last_name || "Custodian")}_${stamp}.pdf`
+        ? `ECR_${(ecrList[0].last_name || "CUSTODY")}_${stamp}.pdf`
         : `ECR_Batch_${ecrList.length}_Forms_${stamp}.pdf`;
-      const b64 = pdf.output("datauristring").split(",")[1];
-      await saveOrShareFile(fname, b64, "application/pdf");
+      await saveOrShareFile(fname, uint8ToBase64(pdfBytes), "application/pdf");
       if (emailHint) showToast("Choose your Email app in the Share menu to send");
     }
 
-    async function generateSl3Pdf(sl3List, emailHint = false) {
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
+    async function buildOfficialSl3PdfDoc(d) {
+      const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+      const baseBytes = await fetchAssetBytes("./SL-3-11477B.pdf");
+      if (!baseBytes) return null;
 
-      sl3List.forEach((d, idxDoc) => {
-        if (idxDoc > 0) pdf.addPage();
-        const total = d.entries.length;
-        const cCount = d.entries.filter(e => e.status === "C" || e.status === "S").length;
-        const issueCount = d.entries.filter(e => e.status === "M" || e.status === "U" || e.status === "I").length;
+      const pdfDoc = await PDFDocument.load(baseBytes);
+      const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+      const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+      const pages = pdfDoc.getPages();
+      const numPages = pages.length;
 
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(12);
-        pdf.setTextColor(15, 23, 42);
-        pdf.text(`MARINE CORPS STOCKLIST — ${d.pubNo} (${d.tamcn})`, 396, 28, { align: "center" });
-        pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(8.5);
-        pdf.text(`END ITEM: ${d.nomenclature}   |   SERIAL NUMBER: ${d.serial_number || "___________"}   |   DATE: ${d.date || "—"}   |   OK: ${cCount}/${total}  Issues: ${issueCount}`, 396, 42, { align: "center" });
+      const snVal = (d.serial_number || "").trim();
+      const dateVal = (d.date || "").trim();
+      const invCol = Math.max(0, Math.min(11, parseInt(d.inv_col || 0, 10) || 0));
+      const sigMode = d.sig_mode || "blank";
 
-        const rows = [];
-        let lastSec = -1;
-        for (const e of d.entries) {
-          if (e.secIdx !== lastSec) {
-            lastSec = e.secIdx;
-            rows.push([{ content: d.sections[e.secIdx] || "COMPONENTS", colSpan: 7, styles: { fillColor: [226, 232, 240], fontStyle: "bold", halign: "center" } }]);
-          }
-          rows.push([
-            String(e.no),
-            e.nsn || "",
-            e.desc,
-            e.um || "EA",
-            e.qty || "1",
-            e.status || "",
-            e.remarks || "",
-          ]);
-        }
-
-        pdf.autoTable({
-          startY: 50,
-          margin: { left: 28, right: 28 },
-          theme: "grid",
-          head: [["ITEM NO.", "NSN", "ITEM IDENTIFICATION", "U/M", "QTY", "INVENTORY (C/I/S/U/M)", "USING UNIT REMARKS"]],
-          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 7.5 },
-          styles: { fontSize: 7.2, cellPadding: 2.8, textColor: [15, 23, 42], overflow: "linebreak" },
-          columnStyles: {
-            0: { cellWidth: 38, halign: "center" },
-            1: { cellWidth: 92 },
-            2: { cellWidth: 325 },
-            3: { cellWidth: 30, halign: "center" },
-            4: { cellWidth: 30, halign: "center" },
-            5: { cellWidth: 68, halign: "center", fontStyle: "bold" },
-            6: { cellWidth: 153 },
-          },
-          body: rows,
-          didParseCell: (data) => {
-            if (data.section === "body" && data.column.index === 5) {
-              const v = data.cell.raw;
-              if (v === "C" || v === "S") data.cell.styles.fillColor = [211, 249, 216];
-              else if (v === "M" || v === "U" || v === "I") data.cell.styles.fillColor = [255, 227, 227];
-            }
-          },
-        });
-
-        const endY = pdf.lastAutoTable.finalY + 14;
-        const sigY = endY > 545 ? (pdf.addPage(), 48) : endY;
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(8.5);
-        pdf.text("Inventory Legend: C = Complete   I = Incomplete   S = Serviceable   U = Unserviceable   M = Missing", 28, sigY);
-        pdf.setFont("helvetica", "normal");
-        pdf.text(`INVENTORIED BY: ${d.inventoried_by || "____________________________"}       SUPERVISED BY: ${d.supervised_by || "____________________________"}       DATE: ${d.date || "____________"}`, 28, sigY + 22);
+      const statusMap = {};
+      const remarkMap = {};
+      (d.entries || []).forEach(e => {
+        statusMap[String(e.no)] = (e.status || "").toUpperCase();
+        if (e.remarks) remarkMap[String(e.no)] = String(e.remarks).trim();
       });
 
+      const dark = rgb(0.06, 0.09, 0.16), red = rgb(0.65, 0.10, 0.10), navy = rgb(0.11, 0.21, 0.36);
+
+      // 1. Serial Numbers on pages 8..33
+      for (const [pStr, box] of Object.entries(SL3_11477B_COORDS.sn_coords || {})) {
+        const pIdx = parseInt(pStr, 10);
+        const page = pages[pIdx];
+        if (!page || !snVal) continue;
+        const ph = page.getHeight();
+        page.drawText(snVal, { x: box[0] + 6, y: ph - box[3] + 2.5, size: 9.5, font: bold, color: dark });
+      }
+
+      // 2. Date header + Item Marks + Remarks
+      const datedPages = new Set();
+      for (const [itemNo, coords] of Object.entries(SL3_11477B_COORDS.item_coords || {})) {
+        const [pIdx, yTop, yBot, c1x0, c1x1, remX0, remX1] = coords;
+        const page = pages[pIdx];
+        if (!page) continue;
+        const ph = page.getHeight();
+
+        if (dateVal && !datedPages.has(pIdx)) {
+          datedPages.add(pIdx);
+          const shortDt = dateVal.length === 10 ? dateVal.slice(2) : dateVal.slice(0, 8);
+          const colW = c1x1 - c1x0;
+          const cx = c1x0 + invCol * colW + colW / 2;
+          const tw = bold.widthOfTextAtSize(shortDt, 5.0);
+          page.drawText(shortDt, { x: cx - tw / 2, y: ph - 133, size: 5.0, font: bold, color: navy });
+        }
+
+        const st = statusMap[itemNo] || "";
+        const rem = remarkMap[itemNo] || "";
+        const colW = c1x1 - c1x0;
+        const cyPdf = ph - ((yTop + yBot) / 2) - 3.2;
+
+        if (st) {
+          const tw = bold.widthOfTextAtSize(st, 9);
+          const cx = c1x0 + invCol * colW + colW / 2;
+          page.drawText(st, {
+            x: cx - tw / 2, y: cyPdf, size: 9, font: bold,
+            color: (st === "M" || st === "U" || st === "I") ? red : dark,
+          });
+        }
+        if (rem) {
+          let t = rem;
+          const maxW = (remX1 - remX0) - 6;
+          while (t.length > 3 && font.widthOfTextAtSize(t, 6.8) > maxW) t = t.slice(0, -1);
+          page.drawText(t, { x: remX0 + 3, y: cyPdf, size: 6.8, font, color: dark });
+        }
+      }
+
+      // 3. Official Signature Page (Page 33, index 32)
+      const sigPageIdx = numPages - 1;
+      const sigPage = pages[sigPageIdx];
+      if (sigPage) {
+        const ph = sigPage.getHeight();
+        const sigYBot = ph - 149.0;
+        const sigYTop = ph - 113.0;
+        if (sigMode === "cac") {
+          injectCacSigFieldsPdfLib(pdfDoc, [
+            { pageIdx: sigPageIdx, name: "SL3_Inventoried_By_CAC", rect: [36.0, sigYBot, 257.6, sigYTop], tooltip: "Inventoried By — Click to Sign with CAC" },
+            { pageIdx: sigPageIdx, name: "SL3_Supervised_By_CAC", rect: [285.3, sigYBot, 525.3, sigYTop], tooltip: "Supervised By — Click to Sign with CAC" },
+          ]);
+          if (dateVal) {
+            const tw = bold.widthOfTextAtSize(dateVal, 10);
+            sigPage.drawText(dateVal, { x: 654.5 - tw / 2, y: sigYBot + 6, size: 10, font: bold, color: dark });
+          }
+        } else if (sigMode === "draw") {
+          if (d.inv_sig_png) await drawSigPngInPdfLib(pdfDoc, sigPage, d.inv_sig_png, 38.0, sigYBot + 2, 217.0, 34.0);
+          if (d.sup_sig_png) await drawSigPngInPdfLib(pdfDoc, sigPage, d.sup_sig_png, 287.0, sigYBot + 2, 236.0, 34.0);
+          if (dateVal) {
+            const tw = bold.widthOfTextAtSize(dateVal, 10);
+            sigPage.drawText(dateVal, { x: 654.5 - tw / 2, y: sigYBot + 6, size: 10, font: bold, color: dark });
+          }
+        }
+      }
+      return pdfDoc;
+    }
+
+    async function generateSl3Pdf(sl3List, emailHint = false) {
       const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
       const fname = sl3List.length === 1
         ? `SL3_${(sl3List[0].tamcn || "GEAR")}_${(sl3List[0].serial_number || "SN")}_${stamp}.pdf`
         : `SL3_Batch_${sl3List.length}_Forms_${stamp}.pdf`;
+
+      const canOverlay = window.PDFLib && sl3List.every(d => (d.pubNo || "").toUpperCase().includes("11477B") || d.template_id === "sl3_11477b_default");
+      if (canOverlay) {
+        showToast("Generating official SL-3-11477B PDF...");
+        if (sl3List.length === 1) {
+          const doc = await buildOfficialSl3PdfDoc(sl3List[0]);
+          if (doc) {
+            const bytes = await doc.save();
+            await saveOrShareFile(fname, uint8ToBase64(bytes), "application/pdf");
+            if (emailHint) showToast("Choose your Email app in the Share menu to send");
+            return;
+          }
+        } else {
+          const merged = await window.PDFLib.PDFDocument.create();
+          for (const d of sl3List) {
+            const doc = await buildOfficialSl3PdfDoc(d);
+            if (!doc) continue;
+            const copied = await merged.copyPages(doc, doc.getPageIndices());
+            copied.forEach(p => merged.addPage(p));
+          }
+          if (merged.getPageCount() > 0) {
+            const bytes = await merged.save();
+            await saveOrShareFile(fname, uint8ToBase64(bytes), "application/pdf");
+            if (emailHint) showToast("Choose your Email app in the Share menu to send");
+            return;
+          }
+        }
+      }
+
+      // Fallback table PDF for custom uploaded SL-3s
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
+      sl3List.forEach((d, pIdx) => {
+        if (pIdx > 0) pdf.addPage();
+        pdf.setFillColor(27, 54, 93);
+        pdf.rect(28, 22, 736, 32, "F");
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(11.5);
+        pdf.text(`USMC SL-3 INVENTORY — ${d.pubNo || "SL-3"} | SN: ${d.serial_number || ""}`, 38, 42);
+        pdf.setTextColor(20, 20, 20);
+        const rows = (d.entries || []).map(e => [String(e.no), e.nsn || "", e.desc || "", e.ui || "", e.qty || "", e.status || "", e.remarks || ""]);
+        pdf.autoTable({
+          startY: 62,
+          margin: { left: 28, right: 28 },
+          theme: "grid",
+          styles: { fontSize: 7.2, cellPadding: 2.5 },
+          headStyles: { fillColor: [30, 41, 59] },
+          head: [["#", "NSN", "DESCRIPTION", "U/M", "QTY", "STAT", "REMARKS"]],
+          body: rows,
+        });
+      });
       const b64 = pdf.output("datauristring").split(",")[1];
       await saveOrShareFile(fname, b64, "application/pdf");
       if (emailHint) showToast("Choose your Email app in the Share menu to send");

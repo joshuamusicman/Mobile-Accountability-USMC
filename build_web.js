@@ -14,6 +14,9 @@ const staticFiles = [
   "icon-192.png",
   "apple-touch-icon.png",
   "favicon.png",
+  "SL-3-11477B.pdf",
+  "lti_logo_left.png",
+  "lti_logo_right.png",
 ];
 
 for (const file of staticFiles) {
@@ -28,6 +31,7 @@ const vendorCopies = [
   ["node_modules/pdfjs-dist/build/pdf.worker.min.js", "pdf.worker.min.js"],
   ["node_modules/jspdf/dist/jspdf.umd.min.js", "jspdf.umd.min.js"],
   ["node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.min.js", "jspdf.plugin.autotable.min.js"],
+  ["node_modules/pdf-lib/dist/pdf-lib.min.js", "pdf-lib.min.js"],
 ];
 
 for (const [relSrc, destName] of vendorCopies) {
@@ -38,4 +42,4 @@ for (const [relSrc, destName] of vendorCopies) {
   fs.copyFileSync(src, path.join(vendorDir, destName));
 }
 
-console.log("Built www/ bundle with offline PDF.js and jsPDF libraries.");
+console.log("Built www/ bundle with offline PDF.js, jsPDF, pdf-lib, and official USMC templates.");
