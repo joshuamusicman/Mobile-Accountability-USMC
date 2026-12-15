@@ -4579,13 +4579,14 @@
           </div>
         </div>
         <div class="grid-2">
-          <div class="field"><label>Inventoried By</label><input type="text" id="sl3InvBy" class="input" value="${escapeAttr(d.inventoried_by)}" onchange="activeSl3Draft.inventoried_by=this.value.trim()" /></div>
-          <div class="field">
-            <label>Periodic Inventory Col</label>
-            <select class="select" onchange="activeSl3Draft.inv_col=parseInt(this.value,10)||0">
-              ${Array.from({length: 12}, (_, i) => `<option value="${i}" ${(d.inv_col || 0) === i ? 'selected' : ''}>Column ${i + 1}</option>`).join("")}
-            </select>
-          </div>
+          <div class="field"><label>Inventoried By</label><input type="text" id="sl3InvBy" class="input" value="${escapeAttr(d.inventoried_by || '')}" onchange="activeSl3Draft.inventoried_by=this.value.trim()" /></div>
+          <div class="field"><label>Supervised By</label><input type="text" id="sl3SupBy" class="input" value="${escapeAttr(d.supervised_by || '')}" onchange="activeSl3Draft.supervised_by=this.value.trim()" /></div>
+        </div>
+        <div class="field">
+          <label>Periodic Inventory Column on Official PDF (1–12)</label>
+          <select id="sl3InvCol" class="select" onchange="activeSl3Draft.inv_col=parseInt(this.value,10)||0">
+            ${Array.from({length: 12}, (_, i) => `<option value="${i}" ${(d.inv_col || 0) === i ? 'selected' : ''}>Column ${i + 1}</option>`).join("")}
+          </select>
         </div>
       `;
     }
@@ -4646,10 +4647,16 @@
     }
 
     async function saveActiveSl3(exportPdfAfter = false) {
-      activeSl3Draft.serial_number = document.getElementById("sl3SnInput").value.trim().toUpperCase();
-      activeSl3Draft.date = document.getElementById("sl3DateInput").value;
-      activeSl3Draft.inventoried_by = document.getElementById("sl3InvBy").value.trim();
-      activeSl3Draft.supervised_by = document.getElementById("sl3SupBy").value.trim();
+      const snEl = document.getElementById("sl3SnInput");
+      const dtEl = document.getElementById("sl3DateInput");
+      const invEl = document.getElementById("sl3InvBy");
+      const supEl = document.getElementById("sl3SupBy");
+      const colEl = document.getElementById("sl3InvCol");
+      if (snEl) activeSl3Draft.serial_number = snEl.value.trim().toUpperCase();
+      if (dtEl) activeSl3Draft.date = dtEl.value;
+      if (invEl) activeSl3Draft.inventoried_by = invEl.value.trim();
+      if (supEl) activeSl3Draft.supervised_by = supEl.value.trim();
+      if (colEl) activeSl3Draft.inv_col = parseInt(colEl.value, 10) || 0;
       activeSl3Draft.updated_at = formatNow();
       const idx = state.sl3s.findIndex(x => x.id === activeSl3Draft.id);
       if (idx >= 0) state.sl3s[idx] = activeSl3Draft;
@@ -5171,7 +5178,7 @@
         txt("REMARKS", ix[4] + 5, curY - 12.5, 8, bold);
         curY -= 18;
 
-        (d.checks || []).forEach(ch => {
+        (d.equip_checks || d.checks || []).forEach(ch => {
           const rb = curY - 17;
           line(M, rb, M + TW, rb);
           for (let i = 1; i < 5; i++) line(ix[i], rb, ix[i], curY);
@@ -5405,7 +5412,7 @@
       const baseBytes = await fetchAssetBytes("./SL-3-11477B.pdf");
       if (!baseBytes) return null;
 
-      const pdfDoc = await PDFDocument.load(baseBytes);
+      const pdfDoc = await PDFDocument.load(baseBytes, { ignoreEncryption: true });
       const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
       const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
       const pages = pdfDoc.getPages();
@@ -5508,29 +5515,34 @@
 
       const canOverlay = window.PDFLib && sl3List.every(d => (d.pubNo || "").toUpperCase().includes("11477B") || d.template_id === "sl3_11477b_default");
       if (canOverlay) {
-        showToast("Generating official SL-3-11477B PDF...");
-        if (sl3List.length === 1) {
-          const doc = await buildOfficialSl3PdfDoc(sl3List[0]);
-          if (doc) {
-            const bytes = await doc.save();
-            await saveOrShareFile(fname, uint8ToBase64(bytes), "application/pdf");
-            if (emailHint) showToast("Choose your Email app in the Share menu to send");
-            return;
+        try {
+          showToast("Generating official SL-3-11477B PDF...");
+          if (sl3List.length === 1) {
+            const doc = await buildOfficialSl3PdfDoc(sl3List[0]);
+            if (doc) {
+              const bytes = await doc.save();
+              await saveOrShareFile(fname, uint8ToBase64(bytes), "application/pdf");
+              if (emailHint) showToast("Choose your Email app in the Share menu to send");
+              return;
+            }
+          } else {
+            const merged = await window.PDFLib.PDFDocument.create();
+            for (const d of sl3List) {
+              const doc = await buildOfficialSl3PdfDoc(d);
+              if (!doc) continue;
+              const copied = await merged.copyPages(doc, doc.getPageIndices());
+              copied.forEach(p => merged.addPage(p));
+            }
+            if (merged.getPageCount() > 0) {
+              const bytes = await merged.save();
+              await saveOrShareFile(fname, uint8ToBase64(bytes), "application/pdf");
+              if (emailHint) showToast("Choose your Email app in the Share menu to send");
+              return;
+            }
           }
-        } else {
-          const merged = await window.PDFLib.PDFDocument.create();
-          for (const d of sl3List) {
-            const doc = await buildOfficialSl3PdfDoc(d);
-            if (!doc) continue;
-            const copied = await merged.copyPages(doc, doc.getPageIndices());
-            copied.forEach(p => merged.addPage(p));
-          }
-          if (merged.getPageCount() > 0) {
-            const bytes = await merged.save();
-            await saveOrShareFile(fname, uint8ToBase64(bytes), "application/pdf");
-            if (emailHint) showToast("Choose your Email app in the Share menu to send");
-            return;
-          }
+        } catch (err) {
+          console.error("Official SL-3 PDF overlay error:", err);
+          showToast("Overlay fallback: " + (err.message || err));
         }
       }
 
