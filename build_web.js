@@ -32,6 +32,7 @@ const vendorCopies = [
   ["node_modules/jspdf/dist/jspdf.umd.min.js", "jspdf.umd.min.js"],
   ["node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.min.js", "jspdf.plugin.autotable.min.js"],
   ["node_modules/pdf-lib/dist/pdf-lib.min.js", "pdf-lib.min.js"],
+  ["node_modules/@zxing/library/umd/index.min.js", "zxing.min.js"],
 ];
 
 for (const [relSrc, destName] of vendorCopies) {

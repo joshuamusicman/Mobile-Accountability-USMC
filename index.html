@@ -12,6 +12,7 @@
   <script src="./vendor/jspdf.umd.min.js"></script>
   <script src="./vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="./vendor/pdf-lib.min.js"></script>
+  <script src="./vendor/zxing.min.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -908,6 +909,23 @@
               <div class="scan-bar">
                 <input type="text" id="hidScanInput" class="input" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="BT HID Ready (tap Type for keyboard)..." />
                 <button class="btn btn-sm" id="btnToggleSoftKb" title="Toggle on-screen keyboard to type a serial">Type</button>
+                <button class="btn btn-sm btn-primary" id="btnToggleCamera" onclick="toggleCameraScanner()" title="Switch to Phone Camera Barcode Scanner">Camera</button>
+              </div>
+
+              <!-- Live Phone Camera Barcode Scanner (v2.2) -->
+              <div id="cameraScannerBox" style="display:none; margin-bottom:8px; border:2px solid var(--accent); border-radius:12px; overflow:hidden; background:#000; position:relative;">
+                <video id="camVideo" autoplay playsinline muted style="width:100%; height:210px; object-fit:cover; display:block;"></video>
+                <div id="camReticle" style="position:absolute; inset:0; pointer-events:none; display:flex; align-items:center; justify-content:center;">
+                  <div style="width:74%; height:110px; border:2.5px solid #22c55e; border-radius:10px; box-shadow:0 0 0 9999px rgba(0,0,0,0.35);"></div>
+                </div>
+                <div style="position:absolute; bottom:6px; left:6px; right:6px; display:flex; gap:6px; justify-content:space-between; align-items:center;">
+                  <span id="camStatusBadge" style="background:rgba(15,23,42,0.85); color:#63e6be; font-size:11px; font-weight:700; padding:4px 8px; border-radius:6px;">Camera Active</span>
+                  <div style="display:flex; gap:5px;">
+                    <button type="button" class="btn btn-sm" id="btnCamTorch" onclick="toggleCameraTorch()" style="min-height:30px; padding:2px 8px; font-size:11px;">Flash</button>
+                    <button type="button" class="btn btn-sm" id="btnCamPause" onclick="toggleCameraPause()" style="min-height:30px; padding:2px 8px; font-size:11px;">Pause</button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="stopCameraScanner()" style="min-height:30px; padding:2px 8px; font-size:11px;">BT Mode</button>
+                  </div>
+                </div>
               </div>
 
               <!-- Action Buttons -->
@@ -5573,6 +5591,181 @@
       await saveOrShareFile(fname, b64, "application/pdf");
       if (emailHint) showToast("Choose your Email app in the Share menu to send");
     }
+
+
+    // =========================================================================
+    // v2.2 PHONE CAMERA BARCODE SCANNER (Native BarcodeDetector + Offline ZXing)
+    // =========================================================================
+    let camStream = null;
+    let camActive = false;
+    let camPaused = false;
+    let camTorchOn = false;
+    let camRafId = null;
+    let camZxingReader = null;
+    let camLastCode = "";
+    let camLastTime = 0;
+
+    function toggleCameraScanner() {
+      if (camActive) stopCameraScanner();
+      else startCameraScanner();
+    }
+
+    async function startCameraScanner() {
+      const box = document.getElementById("cameraScannerBox");
+      const video = document.getElementById("camVideo");
+      const btn = document.getElementById("btnToggleCamera");
+      const badge = document.getElementById("camStatusBadge");
+      if (!box || !video) return;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Camera not available in this browser");
+        return;
+      }
+
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+          audio: false,
+        });
+      } catch (err) {
+        showToast("Camera permission denied or unavailable: " + (err.message || err));
+        return;
+      }
+
+      video.srcObject = camStream;
+      await video.play().catch(() => {});
+      camActive = true;
+      camPaused = false;
+      camTorchOn = false;
+      box.style.display = "block";
+      if (btn) {
+        btn.textContent = "Stop Cam";
+        btn.classList.remove("btn-primary");
+        btn.classList.add("btn-danger");
+      }
+      document.getElementById("btnCamPause").textContent = "Pause";
+      setScanBanner("info", "Camera Mode Active — aim at QR, DoD UII, or Serial Barcode");
+
+      // Prefer hardware-accelerated native BarcodeDetector on Android WebView
+      if ("BarcodeDetector" in window) {
+        try {
+          const supported = await window.BarcodeDetector.getSupportedFormats();
+          const wanted = ["qr_code", "data_matrix", "code_128", "code_39", "code_93", "ean_13", "ean_8", "upc_a", "upc_e", "codabar", "itf", "pdf417", "aztec"]
+            .filter(f => supported.includes(f));
+          const detector = new window.BarcodeDetector({ formats: wanted.length ? wanted : supported });
+          if (badge) badge.textContent = "Camera Active (Native HD)";
+
+          const tick = async () => {
+            if (!camActive) return;
+            if (!camPaused && video.readyState >= 2) {
+              try {
+                const hits = await detector.detect(video);
+                if (hits && hits.length > 0 && hits[0].rawValue) {
+                  onCameraDecoded(hits[0].rawValue);
+                }
+              } catch (_e) {}
+            }
+            camRafId = setTimeout(tick, 140);
+          };
+          tick();
+          return;
+        } catch (_e) {}
+      }
+
+      // Automatic offline fallback: ZXing BrowserMultiFormatReader
+      if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+        try {
+          if (badge) badge.textContent = "Camera Active (ZXing)";
+          camZxingReader = new window.ZXing.BrowserMultiFormatReader();
+          camZxingReader.decodeFromVideoElementContinuously(video, (result, _err) => {
+            if (!camActive || camPaused) return;
+            if (result && result.getText && result.getText()) {
+              onCameraDecoded(result.getText());
+            }
+          });
+          return;
+        } catch (err) {
+          showToast("ZXing fallback error: " + (err.message || err));
+        }
+      }
+
+      if (badge) badge.textContent = "No decoder available";
+    }
+
+    function onCameraDecoded(rawValue) {
+      const code = String(rawValue || "").trim();
+      if (!code) return;
+      const now = Date.now();
+      if (code === camLastCode && (now - camLastTime) < 1600) return;
+      camLastCode = code;
+      camLastTime = now;
+
+      // Flash reticle briefly for instant visual feedback
+      const ret = document.getElementById("camReticle");
+      if (ret && ret.firstElementChild) {
+        ret.firstElementChild.style.borderColor = "#facc15";
+        setTimeout(() => { if (ret.firstElementChild) ret.firstElementChild.style.borderColor = "#22c55e"; }, 220);
+      }
+      routeIncomingScan(code);
+    }
+
+    function toggleCameraPause() {
+      camPaused = !camPaused;
+      const pBtn = document.getElementById("btnCamPause");
+      const badge = document.getElementById("camStatusBadge");
+      if (pBtn) pBtn.textContent = camPaused ? "Resume" : "Pause";
+      if (badge) badge.textContent = camPaused ? "Camera Paused" : "Camera Active";
+    }
+
+    async function toggleCameraTorch() {
+      if (!camStream) return;
+      const track = camStream.getVideoTracks()[0];
+      if (!track) return;
+      try {
+        camTorchOn = !camTorchOn;
+        await track.applyConstraints({ advanced: [{ torch: camTorchOn }] });
+        const tBtn = document.getElementById("btnCamTorch");
+        if (tBtn) tBtn.textContent = camTorchOn ? "Flash ON" : "Flash";
+      } catch (_e) {
+        camTorchOn = false;
+        showToast("Flashlight not supported on this camera");
+      }
+    }
+
+    function stopCameraScanner() {
+      camActive = false;
+      camPaused = false;
+      camTorchOn = false;
+      if (camRafId) { clearTimeout(camRafId); camRafId = null; }
+      if (camZxingReader) {
+        try { camZxingReader.reset(); } catch (_e) {}
+        camZxingReader = null;
+      }
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      const video = document.getElementById("camVideo");
+      if (video) video.srcObject = null;
+      const box = document.getElementById("cameraScannerBox");
+      if (box) box.style.display = "none";
+      const btn = document.getElementById("btnToggleCamera");
+      if (btn) {
+        btn.textContent = "Camera";
+        btn.classList.remove("btn-danger");
+        btn.classList.add("btn-primary");
+      }
+      const tBtn = document.getElementById("btnCamTorch");
+      if (tBtn) tBtn.textContent = "Flash";
+    }
+
+    // Stop camera cleanly when leaving active roster or switching tabs
+    document.getElementById("btnBackToRosters").addEventListener("click", () => stopCameraScanner());
+    document.querySelectorAll(".nav-btn").forEach(nb => nb.addEventListener("click", () => stopCameraScanner()));
 
     // Boot
     loadAppState();
