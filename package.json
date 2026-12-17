@@ -1,6 +1,6 @@
 {
   "name": "usmc-cmr-accountability-mobile",
-  "version": "2.2.0",
+  "version": "2.6.3",
   "description": "USMC CMR Serialized Accountability Manager \u2014 Android Mobile Edition with Bluetooth HID Scanner Support",
   "private": true,
   "scripts": {
