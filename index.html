@@ -886,13 +886,21 @@
   </style>
 </head>
 <body>
+  <!-- v2.6.6 Error Protection Banner (hidden unless a runtime/script error ever occurs) -->
+  <div id="fatalErrorBanner" style="display:none; position:fixed; top:0; left:0; right:0; z-index:9999; background:#7f1d1d; color:#fef2f2; border-bottom:2px solid #f87171; padding:10px 12px; font-family:monospace; font-size:12px; box-shadow:0 6px 20px rgba(0,0,0,0.5);">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+      <strong>⚠ Script / Runtime Error Detected</strong>
+      <button type="button" onclick="document.getElementById('fatalErrorBanner').style.display='none'" style="background:#991b1b; color:#fff; border:1px solid #fca5a5; border-radius:6px; padding:2px 8px; font-weight:700; cursor:pointer;">Dismiss</button>
+    </div>
+    <div id="fatalErrorText" style="white-space:pre-wrap; word-break:break-word; max-height:110px; overflow:auto;"></div>
+  </div>
   <div id="app">
     <!-- Top Header -->
     <header class="app-header">
       <div class="brand">
         <img src="./icon-192.png" alt="USMC CMR" />
         <div style="min-width:0;">
-          <div class="brand-title">USMC CMR Accountability <span style="font-size:11px; color:var(--accent); font-weight:800;">v2.6.5</span></div>
+          <div class="brand-title">USMC CMR Accountability <span style="font-size:11px; color:var(--accent); font-weight:800;">v2.6.6</span></div>
           <div class="brand-sub" id="headerCmrSub">No CMR loaded — Import PDF</div>
         </div>
       </div>
@@ -1724,7 +1732,29 @@
     </div>
   </div>
 
-  <script>
+  <script id="mod-boot-guard">
+    // =========================================================================
+    // 0. GLOBAL ERROR PROTECTION BANNER (v2.6.6)
+    // =========================================================================
+    function showFatalErrorBanner(msg) {
+      try {
+        const box = document.getElementById("fatalErrorBanner");
+        const txt = document.getElementById("fatalErrorText");
+        if (box && txt) {
+          txt.textContent = (txt.textContent ? txt.textContent + "\n" : "") + String(msg || "Unknown error");
+          box.style.display = "block";
+        }
+      } catch (_e) {}
+    }
+    window.addEventListener("error", (ev) => {
+      const loc = ev.filename ? ` (${ev.filename.split("/").pop()}:${ev.lineno}:${ev.colno})` : (ev.lineno ? ` (line ${ev.lineno})` : "");
+      showFatalErrorBanner(`${ev.message || "Script error"}${loc}`);
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      const r = ev.reason;
+      showFatalErrorBanner("Unhandled Promise: " + (r && r.message ? r.message : String(r || "Unknown")));
+    });
+
     // =========================================================================
     // 1. OFFLINE PDF.JS WORKER CONFIG
     // =========================================================================
@@ -1775,7 +1805,9 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.js";
     }
 
-    // =========================================================================
+</script>
+
+<script id="mod-core-app">    // =========================================================================
     // 2. PURE-JS ISO/IEC 18004 QR CODE GENERATOR (Byte Mode, ECC M, V1..V6)
     //    Zero external libraries — renders crisp vector QR codes in PDF & Canvas
     // =========================================================================
@@ -2573,7 +2605,7 @@
         showToast("Storage took too long — opened in safe mode");
       }
 
-      ensureDefaultSl3Template();
+      if (typeof ensureDefaultSl3Template === "function") ensureDefaultSl3Template();
       applyTheme();
       syncSettingsUI();
       // Fast startup: render ONLY the header + active Scan tab (other tabs render lazily on tap!)
@@ -2608,7 +2640,7 @@
     }
 
     function focusScanInput() {
-      const el = document.getElementById("rosterScanInput");
+      const el = document.getElementById("hidScanInput");
       if (el && state.softKbEnabled) {
         try { el.focus(); } catch (_e) {}
       }
@@ -2705,7 +2737,7 @@
       if (viewName === "inventory") { state.invRenderLimit = 150; renderInventory(); }
       if (viewName === "accountability") renderAccountability();
       if (viewName === "import") renderImportMeta();
-      if (viewName === "forms") renderFormsHub();
+      if (viewName === "forms" && typeof renderFormsHub === "function") renderFormsHub();
     }
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -3078,7 +3110,7 @@
       renderAccountability();
       renderInventory();
       renderImportMeta();
-      renderFormsHub();
+      if (typeof renderFormsHub === "function") renderFormsHub();
     }
 
     function renderHeader() {
@@ -4190,7 +4222,7 @@
         if (data.nsnPhotos && typeof data.nsnPhotos === "object") state.nsnPhotos = data.nsnPhotos;
         if (data.ltiProfiles && data.ltiProfiles.profiles) state.ltiProfiles = data.ltiProfiles;
         if (data.ecrProfiles && data.ecrProfiles.profiles) state.ecrProfiles = data.ecrProfiles;
-        ensureDefaultSl3Template();
+        if (typeof ensureDefaultSl3Template === "function") ensureDefaultSl3Template();
         await persistState();
         applyTheme();
         syncSettingsUI();
@@ -4305,7 +4337,7 @@
         state.nsnPhotos = {};
         state.ltiProfiles = { profiles: {}, lastUsed: "" };
         state.ecrProfiles = { profiles: {}, lastUsed: "" };
-        ensureDefaultSl3Template();
+        if (typeof ensureDefaultSl3Template === "function") ensureDefaultSl3Template();
         state.activeRosterId = null;
         await persistState();
         renderAll();
@@ -4314,7 +4346,20 @@
     });
 
 
-    // =========================================================================
+
+    let _appBooted = false;
+    function bootAppOnce() {
+      if (_appBooted) return;
+      _appBooted = true;
+      loadAppState().catch((err) => {
+        showFatalErrorBanner("Startup error: " + (err && err.message ? err.message : String(err)));
+      });
+    }
+    // Safety fallback: guarantees Core Nav, Scan, & Settings boot even if a later module fails!
+    document.addEventListener("DOMContentLoaded", () => { setTimeout(bootAppOnce, 0); });
+</script>
+
+<script id="mod-forms-hub">    // =========================================================================
     // 15. EMBEDDED SL-3-11477B (TAMCN A79022E — 192 ITEMS) + FORMS ENGINE
     // =========================================================================
     const DEFAULT_SL3_11477B = {"id":"sl3_11477b_default","pubNo":"SL-3-11477B","pubDate":"30 June 2025","tamcn":"A79022E","nomenclature":"TOOL KIT, ELECTRONIC SYSTEMS (TK-2800)","nsn":"5180-01-583-7579","sections":["SUPPLY SYSTEM RESPONSIBILITY ITEMS","DRAWER #1 CONTENTS","DRAWER #2 CONTENTS","DRAWER #3 CONTENTS","DRAWER #4 CONTENTS","DRAWER #5 CONTENTS","DRAWER #6 CONTENTS","DRAWER #7 CONTENTS","BOTTOM DRAWER STORAGE","USING UNIT RESPONSIBILITY ITEMS"],"items":[[1,"","CASE,Storage: Green with Trays and Wheels; PN KMC18001NGR CAGE 55719; c/o","EA","1",0],[2,"","1 \u2013 DRAWER #1, Blow-Molded Preformed: PN 2800DRW1 CAGE 55719","EA","1",0],[3,"","1 \u2013 DRAWER #2, Blow-Molded Preformed: PN 2800DRW2 CAGE 55719","EA","1",0],[4,"","1 \u2013 DRAWER #3, Blow-Molded Preformed: PN 2800DRW3 CAGE 55719","EA","1",0],[5,"","1 \u2013 DRAWER #4, Blow-Molded Preformed: PN 2800DRW4 CAGE 55719","EA","1",0],[6,"","1 \u2013 DRAWER #5, Blow-Molded Preformed: PN 2800DRW5 CAGE 55719","EA","1",0],[7,"","1 \u2013 DRAWER #6, Blow-Molded Preformed: PN 2800DRW6 CAGE 55719","EA","1",0],[8,"","1 \u2013 DRAWER #7, Blow-Molded Preformed: PN 2800DRW7 CAGE 55719","EA","1",0],[9,"5120-01-399-9227","PLIERS (Curved Round Needle Nose): 6-1/4 in. long; PN J225G CAGE 1CV05","EA","1",1],[10,"5120-01-652-6110","PLIERS (Linemans): 8 in. Long; PN PRA 5028 CAGE 00NS2","EA","1",1],[11,"5120-01-367-4641","PLIERS (Needle Nose w/o Cutter): 6 in. long; PN 95ACF CAGE 55719","EA","1",1],[12,"5110-00-542-4852","NIPPERS,End Cutting: 4-1/2 in. long; PN 45667 CAGE 53800","EA","1",1],[13,"5120-01-435-7065","PLIERS (Curved Round Needle Nose): 4-1/2 in. long; PN 41066 CAGE 3JKA4","EA","1",1],[14,"5120-00-087-4106","PLIERS (Straight Round Needle Nose): 5 in. long; PN NN54G CAGE 65LN0","EA","1",1],[15,"5120-01-399-9220","PLIERS (Straight Round Needle Nose) : 7-1/8 in. Long; PN J222G CAGE 1CV05","EA","1",1],[16,"5110-00-935-0892","PLIERS,Diagonal Cutting: 4 in. long; PN 184P CAGE 55719","EA","1",1],[17,"5120-01-474-5107","SCREWDRIVER SET, Jeweler\u2019s,Swivel: 7 piece set; PN SGDE70ESD CAGE 55719; c/o:","SE","1",1],[18,"5120-01-547-0096","1 \u2013 SCREWDRIVER,Cross Tip: Phillips Head 00; PN SGDEP200ESD CAGE 55719","EA","1",1],[19,"5120-01-566-0513","1 \u2013 SCREWDRIVER,Cross Tip: Phillips Head 0; PN SGDEP20ESD CAGE 55719","EA","1",1],[20,"5120-01-566-9715","1 \u2013 SCREWDRIVER,Cross Tip: Phillips Head 1; PN SGDEP21ESD CAGE 55719","EA","1",1],[21,"5120-01-566-0516","1 \u2013 SCREWDRIVER,Flat Tip: 1.5mm.; PN SGDE215ESD CAGE 55719","EA","1",1],[22,"5120-01-723-6668","1 \u2013 SCREWDRIVER,Jewelwe\u2019s,Swivel Knob: 2.0mm Slotted; PN SGDE220ESD CAGE 55719","EA","1",1],[23,"5120-01-566-0515","1 \u2013 SCREWDRIVER,Flat Tip: 2.5mm.; PN SGDE215ESD CAGE 55719","EA","1",1],[24,"5120-01-665-5269","1 \u2013 SCREWDRIVER,Flat Tip: 3.0mm.; PN SGDE230ESD CAGE 55719","EA","1",1],[25,"3439-00-132-1331","DESOLDERING TOOL,Electric: PN DS017 CAGE 21325","EA","1",2],[26,"5120-00-012-4013","FORCEPS,Nonsurgical: Straight: PN 42HV CAGE 65LN0","EA","1",2],[27,"5120-01-369-9999","FORCEPS,Nonsurgical: Curved: PN 43HV CAGE 65LN0","EA","1",2],[28,"5110-01-456-0578","MULTI-TOOL,Folding,Pocket: PN 832531 CAGE 0CAD1","EA","1",2],[29,"5120-01-428-8427","PLIERS,Retaining Ring: Universal 0.070 Tip; PN SRPCR7000 CAGE 55719","EA","1",2],[30,"5110-01-473-9446","SCISSORS,Electricians\u2019: 5 in. long; PN 100C CAGE 0KN34","EA","1",2],[31,"3439-01-083-6294","SOLDERING Aid Set (Solder Tool Set): PN 112-9410 CAGE 62576","EA","1",2],[32,"3439-01-564-0828","SOLDERING IRON,Electric: 30w, 800 deg.(f); PN WP30 CAGE 65LN0","EA","1",2],[33,"3439-01-564-0817","TIP,Electric Soldering Iron: 0.093 in.; PN ST2 CAGE 65LN0","EA","1",2],[34,"3439-01-576-4159","TIP,Electric Soldering Iron: 0.125 in.; PN ST3 CAGE 65LN0","EA","1",2],[35,"3439-01-576-4074","TIP,Electric Soldering Iron: 0.187 in.; PN ST4 CAGE 65LN0","EA","1",2],[36,"5120-01-539-2108","CRIMPING TOOL,Terminal,Hand: For RJ45 and RJ11 plugs; PN30-696 CAGE 30119","EA","1",3],[37,"5120-01-564-7218","CRIMPING TOOL,Terminal,Hand: For RJ22 and RJ11 plugs; PN30-499 CAGE 30119","EA","1",3],[38,"5120-01-587-9563","PLIERS,Slip Joint: Self Adjusting; PN 10U037 CAGE 25795","EA","1",3],[39,"5120-01-446-7115","PLIERS: Self Locking, Curved; PN 9-45309 CAGE 53800","EA","1",3],[40,"5110-01-335-1517","STRIPPER,Wire,Hand: 10 to 20 awg.; PN PWC6 CAGE 55719","EA","1",3],[41,"5120-01-477-8905","KEY SET,Socket Head Screw: 13 piece ball end , SAE .050 thru 3/8 in.; PN BHS13A CAGE 55719; c/o","SE","1",4],[42,"","1 - KEY,Hex Head: .050 in.; PN BHS13A7 CAGE 55719","EA","1",4],[43,"","1 - KEY,Hex Head: 1/16 in.; PN BHS13A6 CAGE 55719","EA","1",4],[44,"","1 - KEY,Hex Head: 5/64 in.; PN BHS13A5 CAGE 55719","EA","1",4],[45,"","1 - KEY,Hex Head: 3/32 in.; PN BHS13A4 CAGE 55719","EA","1",4],[46,"","1 - KEY,Hex Head: 7/64 in.; PN BHS13A3CAGE 55719","EA","1",4],[47,"","1 - KEY,Hex Head: 1/8 in.; PN BHS13A2 CAGE 55719","EA","1",4],[48,"","1 - KEY,Hex Head: 9/64 in.; PN BHS13A1 CAGE 55719","EA","1",4],[49,"","1 - KEY,Hex Head: 5/32 in.; PN BHS13A9 CAGE 55719","EA","1",4],[50,"","1 - KEY,Hex Head: 3/16 in.; PN BHS13A10 CAGE 55719","EA","1",4],[51,"","1 - KEY,Hex Head: 7/32 in.; PN BHS13A8 CAGE 55719","EA","1",4],[52,"","1 - KEY,Hex Head: 1/4 in.; PN BHS13A11 CAGE 55719","EA","1",4],[53,"","1 - KEY,Hex Head: 5/16 in.; PN BHS13A12 CAGE 55719","EA","1",4],[54,"","1 - KEY,Hex Head: 3/8 in.; PN BHS13A13 CAGE 55719","EA","1",4],[55,"5120-01-542-3840","KEY SET,Socket Head Screw: 13 piece ball end , Metric 1.5 mm thru 10 mm.; PN 46755 CAGE 53800; c/o","SE","1",4],[56,"","1 - KEY,Hex Head: 1.5 mm.; PN SN10950 CAGE 55719","EA","1",4],[57,"","1 - KEY,Hex Head: 2 mm.; PN SN10952 CAGE 55719","EA","1",4],[58,"","1 - KEY,Hex Head: 2.5 mm.; PN SN10954 CAGE 55719","EA","1",4],[59,"","1 - KEY,Hex Head: 3 mm.; PN SN10956 CAGE 55719","EA","1",4],[60,"","1 - KEY,Hex Head: 4 mm.; PN SN10960 CAGE 55719","EA","1",4],[61,"","1 - KEY,Hex Head: 4.5 mm.; PN SN10962 CAGE 55719","EA","1",4],[62,"","1 - KEY,Hex Head: 5 mm.; PN SN10964 CAGE 55719","EA","1",4],[63,"","1 - KEY,Hex Head: 5.5 mm.; PN SN10966 CAGE 55719","EA","1",4],[64,"","1 - KEY,Hex Head: 6 mm.; PN SN10968 CAGE 55719","EA","1",4],[65,"","1 - KEY,Hex Head: 7 mm.; PN SN10970 CAGE 55719","EA","1",4],[66,"","1 - KEY,Hex Head: 8 mm.; PN SN10972 CAGE 55719","EA","1",4],[67,"","1 - KEY,Hex Head: 9 mm.; PN SN10974 CAGE 55719","EA","1",4],[68,"","1 - KEY,Hex Head: 10 mm.; PN SN10976 CAGE 55719","EA","1",4],[69,"5120-00-278-0341","WRENCH,Adjustable: 10 in. long; PN W-72 CAGE 01DJ4","EA","1",4],[70,"5120-00-288-6468","WRENCH,Spanner: Adjustable Hook 3/4 in. \u2013 2 in.; PN AHS300B CAGE 55719","EA","1",4],[71,"5120-01-335-0705","WRENCH,Spanner: Adjustable Hook 1 1/4 in. \u2013 3 in.; PN AHS301C CAGE 55719","EA","1",4],[72,"5120-01-335-0706","WRENCH,Spanner: Adjustable Hook 2 in. \u2013 4 3/4 in.; PN AHS304B CAGE 55719","EA","1",4],[73,"5120-01-335-0707","WRENCH,Spanner: Adjustable Hook 4 1/2 in. \u2013 6 1/2 in.; PN AHS307B CAGE 55719","EA","1",4],[74,"5120-00-240-8703","ADAPTER,Socket Wrench: 3/8 \u2013 1/2 in.; PN J5254 CAGE 1CV05","EA","1",5],[75,"5120-01-335-0700","ADAPTER,Socket Wrench: 3/8 - 1/4 in.; PN GTM1 CAGE 55719","EA","1",5],[76,"5120-00-227-8107","EXTENSION,Socket Wrench: 3/8 dr., 6 in. long; PN FXK6 CAGE 55719","EA","1",5],[77,"5120-01-474-5182","HANDLE,Socket Wrench: 3/8 dr.; PN F80 CAGE 55719","EA","1",5],[78,"5120-01-335-0873","SOCKET,Socket Wrench: 3/8 dr., 3/4 in., 6 point; PN FS241 CAGE 55719","EA","1",5],[79,"5120-01-335-0920","SOCKET,Socket Wrench: 3/8 dr., 5/8 in., 6 point; PN FS201 CAGE 55719","EA","1",5],[80,"5120-01-335-0919","SOCKET,Socket Wrench: 3/8 dr., 9/16 in., 6 point; PN FS181 CAGE 55719","EA","1",5],[81,"5120-01-335-0918","SOCKET,Socket Wrench: 3/8 dr., 1/2 in., 6 point; PN FS161 CAGE 55719","EA","1",5],[82,"5120-01-335-0917","SOCKET,Socket Wrench: 3/8 dr., 7/16 in., 6 point; PN FS141 CAGE 55719","EA","1",5],[83,"5120-00-293-0163","SOCKET,Socket Wrench: 3/8 dr., 3/8 in., 6 point; PN FS121 CAGE 55719","EA","1",5],[84,"5120-01-335-2625","SOCKET,Socket Wrench: 3/8 dr., 5/16 in., 6 point; PN FS101 CAGE 55719","EA","1",5],[85,"5120-01-335-1622","SOCKET,Socket Wrench: 3/8 dr., 1/4 in., 6 point; PN FS081 CAGE 55719","EA","1",5],[86,"5120-01-348-9118","SOCKET,Socket Wrench: 3/8 dr., 15 mm., 6 point; PN FSM151 CAGE 55719","EA","1",5],[87,"5120-01-430-7697","SOCKET,Socket Wrench: 3/8 dr., 14 mm., 6 point; PN 30-14MM CAGE 14846","EA","1",5],[88,"5120-01-115-9166","SOCKET,Socket Wrench: 3/8 dr., 13 mm., 6 point; PN 30-13MM CAGE 14846","EA","1",5],[89,"5120-01-348-9191","SOCKET,Socket Wrench: 3/8 dr., 12 mm., 6 point; PN 30-12MM CAGE 14846","EA","1",5],[90,"5120-01-115-1140","SOCKET,Socket Wrench: 3/8 dr., 11 mm., 6 point; PN 30-11MM CAGE 14846","EA","1",5],[91,"5120-01-115-5633","SOCKET,Socket Wrench: 3/8 dr., 10 mm., 6 point; PN B107.5 CAGE 05047","EA","1",5],[92,"5120-01-115-1138","SOCKET,Socket Wrench: 3/8 dr., 9 mm., 6 point; PN 30-09MM CAGE 14846","EA","1",5],[93,"5120-01-113-9556","SOCKET,Socket Wrench: 3/8 dr., 8 mm., 6 point; PN B107.5 CAGE 05047","EA","1",5],[94,"5120-01-348-9110","SOCKET,Socket Wrench: 3/8 dr., 7 mm., 6 point; PN FSM71 CAGE 55719","EA","1",5],[95,"5120-01-335-1044","UNIVERSAL JOINT,Socket Wrench Attachment: 3/8 in. Dr.; PN FU8A CAGE 55719","EA","1",5],[96,"5120-01-656-2898","WRENCH,Box And Open End,Combination: 1/4 in.; PN BOESR8 CAGE 55719","EA","1",5],[97,"5120-01-662-7202","WRENCH,Box And Open End,Combination: 5/16 in.; PN OEXR10 CAGE 55719","EA","1",5],[98,"5120-01-571-6379","WRENCH,Box And Open End,Combination: 3/8 in.; PN OEXR12 CAGE 55719","EA","1",5],[99,"5120-01-571-6377","WRENCH,Box And Open End,Combination: 7/16 in.; PN OXR14 CAGE 55719","EA","1",5],[100,"5120-01-610-1266","WRENCH,Box And Open End,Combination: 1/2 in.; PN OXR16 CAGE 55719","EA","1",5],[101,"5120-01-571-6381","WRENCH,Box And Open End,Combination: 9/16 in.; PN OXR18 CAGE 55719","EA","1",5],[102,"5120-01-610-1262","WRENCH,Box And Open End,Combination: 5/8 in.; PN OXR20 CAGE 55719","EA","1",5],[103,"5120-01-571-6378","WRENCH,Box And Open End,Combination: 3/4 in.; PN OXR24 CAGE 55719","EA","1",5],[104,"5120-01-565-1303","WRENCH,Box And Open End,Combination: 15 mm.; PN 9615N CAGE 636D0","EA","1",5],[105,"5120-01-616-9842","WRENCH,Box And Open End,Combination: 14 mm.; PN SOXRRM14A CAGE 55719","EA","1",5],[106,"5120-01-616-9758","WRENCH,Box And Open End,Combination: 13 mm.; PN SOXRRM13A CAGE 55719","EA","1",5],[107,"5120-01-649-5279","WRENCH,Box And Open End,Combination: 12 mm.; PN OEXRM12 CAGE 55719","EA","1",5],[108,"5120-01-616-9706","WRENCH,Box And Open End,Combination: 11 mm.; PN SOXRRM11A CAGE 55719","EA","1",5],[109,"5120-01-565-1313","WRENCH,Box And Open End,Combination: 10 mm.; PN 9610N CAGE 636D0","EA","1",5],[110,"5120-01-718-4491","WRENCH,Box And Open End,Combination: 9 mm.; PN SOXRRM9A CAGE 55719","EA","1",5],[111,"5120-01-718-4720","WRENCH,Box And Open End,Combination: 8 mm.; PN SOXRRM8A CAGE 55719","EA","1",5],[112,"5110-01-702-3815","FILE,Hand: Single Cut; PN SGF8MA CAGE 55719","EA","1",6],[113,"5110-01-632-2707","FILE,Hand: Double Cut; PN SGF8HR CAGE 55719","EA","1",6],[114,"5110-01-702-3818","FILE,Hand: Double Cut, Round; PN SGF8R CAGE 55719","EA","1",6],[115,"5120-01-380-8971","FINGER,Mechanical: Flexible; PN YA837A CAGE 55719","EA","1",6],[116,"5120-01-112-8350","HAMMER,Hand: 16 oz.; PN 10910 CAGE 79171","EA","1",6],[117,"5120-01-335-1462","PUNCH,Center,Solid: 6 in. long; PN PPC4A CAGE 55719","EA","1",6],[118,"5120-01-565-1311","RETRIEVING TOOL,Magnetic: Telescoping; PN LT-2 CAGE 11676","EA","1",6],[119,"5120-01-725-9512","BIT SET,Screwdriver: 8 Piece Hex Head, 2 \u2013 10 mm.; PN SDMC8MH CAGE 55719, c/o","EA","1",7],[120,"5120-01-430-5680","1 - BIT,Screwdriver: 2 mm.; PN 185-2MM CAGE 03705","EA","1",7],[121,"5120-01-430-5637","1 - BIT,Screwdriver: 2.5 mm.; PN 185-2.5MM CAGE 03705","EA","1",7],[122,"5120-01-430-5694","1 - BIT,Screwdriver: 3 mm.; PN 185-3MM CAGE 03705","EA","1",7],[123,"5120-01-430-5657","1 - BIT,Screwdriver: 4 mm.; PN 185-4MM CAGE 03705","EA","1",7],[124,"5120-01-430-5660","1 - BIT,Screwdriver: 5 mm.; PN 185-5MM CAGE 03705","EA","1",7],[125,"5120-01-428-8590","1 - BIT,Screwdriver: 6 mm.; PN SDMM2706 CAGE 55719","EA","1",7],[126,"5120-01-430-6104","1 - BIT,Screwdriver: 8 mm.; PN 185-8MM CAGE 03705","EA","1",7],[127,"5120-01-701-3034","1 - BIT,Screwdriver: 10 mm.; PN 11076 CAGE 31734","EA","1",7],[128,"","1 - CASE,Bit Set: PN SDMC8 CAGE 55719","EA","1",7],[129,"5130-01-348-9535","HOLDER,Screwdriver Bit: PN SDM12 CAGE 55719","EA","1",7],[130,"6230-01-509-0802","FLASHLIGHT: Mini Maglite; PN SP2P01H CAGE 06134","EA","1",7],[131,"6230-01-567-9017","FLASHLIGHT: LED with lanyard; PN 51045 CAGE 56654","EA","1",7],[132,"3439-01-379-7096","HOLDER,Soldering Iron: PN PH60 CAGE 65LN0","EA","1",7],[133,"5120-00-234-8912","SCREWDRIVER,Cross Tip: 6 in. Long, # 3 tip; PN 314 CAGE 36139","EA","1",7],[134,"5120-01-563-1451","SCREWDRIVER,Flat Tip: 10.8 in. Long, 5/16 tip; PN SHD6R CAGE 55719","EA","1",7],[135,"5120-01-621-9441","SCREWDRIVER,Ratchet: PN SGDMRC44B CAGE 55719, c/o","EA","1",7],[136,"5120-01-428-8536","1 - BIT,Screwdriver: Flat Tip; PN SDM213B CAGE 55719","EA","1",7],[137,"5120-01-397-2945","1 - BIT,Screwdriver: Cross Tip.; PN ATIPA2A1 CAGE 55719","EA","1",7],[138,"5210-01-428-5502","TAPE,Measuring: 26 ft.; PN 33-428 CAGE 1CV05","EA","1",7],[139,"5140-01-644-2770","BAG,Tool: Black, with handles; PN T-GMTKBG CAGE 55719","EA","1",8],[140,"5130-01-661-4696","SCREWDRIVER,Battery Powered: 7.2 vdc.; PN CTS561CL CAGE 55719, c/o","EA","1",8],[141,"","1 \u2013 CHARGER,Battery: PN CTC596 CAGE 55719","EA","1",8],[142,"6140-01-616-9750","2 \u2013 BATTERY,Storage : PN CTB5172 CAGE 55719","EA","2",8],[143,"","1 \u2013 CASE,Storage: PN CTSC1R CAGE 55719","EA","1",8],[144,"5120-01-702-4369","BIT SET,Screwdriver: 72 Piece set, Plastic Case; PN 24900 CAGE 55719, c/o","EA","1",8],[145,"5120-01-428-7953","2 - BIT,Screwdriver: Square Bit, # 2; PN BTS2 CAGE 55719","EA","2",8],[146,"5120-01-428-7971","2 - BIT,Screwdriver: Square Bit, # 3; PN BTS3 CAGE 55719","EA","2",8],[147,"5120-01-428-8558","2 - BIT,Screwdriver: Torx Bit, T30; PN SDMT30D CAGE 55719","EA","2",8],[148,"5120-01-529-7029","2 - BIT,Screwdriver: Torx Bit, T40; PN SDMT40D CAGE 55719","EA","2",8],[149,"5120-01-428-8678","3 - BIT,Screwdriver: Cross Tip # 1; PN SDM221IRB CAGE 55719","EA","3",8],[150,"5120-01-397-2945","4 - BIT,Screwdriver: Cross Tip, # 2; PN ATIPA2A1 CAGE 55719","EA","4",8],[151,"5120-01-428-8680","2 - BIT,Screwdriver: Cross Tip, # 3; PN SDM223IRB CAGE 55719","EA","2",8],[152,"5120-01-428-8498","2 - BIT,Screwdriver: 5/16 in. Hex Bit; PN SDM2720D CAGE 55719","EA","2",8],[153,"5120-01-428-8557","2 - BIT,Screwdriver: 1/4 in. Hex Bit; PN SDM2716D CAGE 55719","EA","2",8],[154,"5120-01-428-8549","2 - BIT,Screwdriver: 7/32 in. Hex Bit; PN SDM2714D CAGE 55719","EA","2",8],[155,"5120-01-428-8576","2 - BIT,Screwdriver: 3/16 in. Hex Bit; PN SDM2712D CAGE 55719","EA","2",8],[156,"5120-01-428-8515","1 - BIT,Screwdriver: Torx Bit, T7; PN SDMT7A CAGE 55719","EA","1",8],[157,"5120-01-368-2307","1 - BIT,Screwdriver: Torx Bit, T8; PN 440-TX-08X CAGE 03705","EA","1",8],[158,"5120-01-723-2594","1 - BIT,Screwdriver: Torx Bit, T10; PN SDMTR10 CAGE 55719","EA","1",8],[159,"5130-01-566-6685","1 - BIT,Screwdriver: Torx Bit, T15; PN SDMTR15 CAGE 55719","EA","1",8],[160,"5120-01-335-1494","1 - BIT,Screwdriver: Torx, T20; PN TTXR20E2 CAGE 55719","EA","1",8],[161,"5120-01-335-1495","1 - BIT,Screwdriver: Torx, T25; PN TTXR25E2 CAGE 55719","EA","1",8],[162,"5120-01-723-2850","1 - BIT,Screwdriver: Torx, T27; PN SDMTR27 CAGE 55719","EA","1",8],[163,"5120-01-723-2593","1- BIT,Screwdriver: Torx, T30; PN SDMTR30 CAGE 55719","EA","1",8],[164,"5130-00-459-2185","1 - BIT,Screwdriver: Flat Tip; PN SDM221IRB CAGE 55719","EA","1",8],[165,"5120-00-242-0615","2 - BIT,Screwdriver: Flat Tip; PN 892-6-X CAGE 03705","EA","2",8],[166,"5120-01-529-7027","2 - BIT,Screwdriver: Flat Tip; PN 445-3X CAGE 03705","EA","2",8],[167,"5130-01-698-3701","3 - BIT,Screwdriver: Flat Tip; PN 410Z68 CAGE 25795","EA","3",8],[168,"5120-01-428-8360","3 - BIT,Screwdriver: Cross Tip, # 2; PN SDM252IRB CAGE 55719","EA","3",8],[169,"5120-01-428-8311","2 - BIT,Screwdriver: Cross Tip, # 1; PN SDM253IRC CAGE 55719","EA","2",8],[170,"5120-01-428-8484","2 - BIT,Screwdriver: 5/32 in. Hex Bit; PN SDM2710D CAGE 55719","EA","2",8],[171,"5130-01-565-9980","1 - BIT,Screwdriver: Torx Bit, T25; PN SDMT325A CAGE 55719","EA","1",8],[172,"5130-01-565-9981","1 - BIT,Screwdriver: Torx Bit, T20; PN SDMT320A CAGE 55719","EA","1",8],[173,"5130-01-566-6685","1 - BIT,Screwdriver: Torx Bit, T15; PN SDMT315A CAGE 55719","EA","1",8],[174,"5130-01-322-6226","2 - BIT,Screwdriver: Flat Tip; PN E3104X CAGE 67179","EA","2",8],[175,"5130-01-474-0292","1 - BIT,Screwdriver: Flat Tip; PN 20-10S CAGE 053Q2","EA","1",8],[176,"5130-00-459-2185","1 - BIT,Screwdriver: Flat Tip; PN 320-6X CAGE 03705","EA","1",8],[177,"5120-01-563-3617","1 - HOLDER,Screwdriver Bit: Magnetic; PN 93714 CAGE 78525","EA","1",8],[178,"5130-01-397-3248","1 - BIT,Screwdriver: Cross Tip, # 1; PN P1H2 CAGE 55719","EA","1",8],[179,"5130-01-144-7873","2 - BIT,Screwdriver: Cross Tip, # 2; PN SDM322C CAGE 55719","EA","2",8],[180,"5130-00-021-2025","1 - BIT,Screwdriver: Cross Tip, # 3; PN SDM323A CAGE 55719","EA","1",8],[181,"5130-01-473-9388","2 - BIT,Screwdriver: Square Tip, # 2; PN DW2212 CAGE 7CGP8","EA","2",8],[182,"5130-01-353-4393","1 - BIT,Screwdriver: Pozidrive, # 2; PN SDM325B CAGE 55719","EA","1",8],[183,"5120-01-723-5372","1 - BIT,Screwdriver: Pozidrive, # 3; PN SDM353B CAGE 55719","EA","1",8],[184,"5130-01-566-8663","1 - NUT SETTER ATTACHMENT,Power Tool: 5/32 in.; PN 5/32HXNS-E CAGE 65853","EA","1",8],[185,"","1 - NUT SETTER ATTACHMENT,Power Tool: 3/16 in.; PN 24940 CAGE 55719","EA","1",8],[186,"5130-01-229-6824","1 - NUT SETTER ATTACHMENT,Power Tool: 1/4 in.; PN Z10MSH-1/4 CAGE 67179","EA","1",8],[187,"5130-01-534-7340","1 - NUT SETTER ATTACHMENT,Power Tool: 9/32 in.; PN 79263/BCAGE 11195","EA","1",8],[188,"5130-01-350-3485","1 - NUT SETTER ATTACHMENT,Power Tool: 5/16 in.; PN J61622 CAGE 65868","EA","1",8],[189,"5120-01-529-3637","1 - NUT SETTER ATTACHMENT,Power Tool: 11/32 in.; PN 79265/B CAGE 34YJ9","EA","1",8],[190,"5130-01-026-9592","1 - NUT SETTER ATTACHMENT,Power Tool: 3/8 in.; PN Z10MSH-3/8 CAGE 67179","EA","1",8],[191,"5130-01-474-5256","1 - NUT SETTER ATTACHMENT,Power Tool: 7/16 in.; PN Z10MSH-7/16 CAGE 67179","EA","1",8],[193,"5340-00-158-3805","PADLOCK: 2 Keys; PN A5200GLN CAGE 22107","EA","AR",9]]};
@@ -5678,7 +5723,9 @@
       await persistState(); closeModal("sl3UploadModal"); renderSl3TemplatesList(); showToast(`Saved ${pubNo} (${parsedNewSl3.items.length} items)`);
     });
 
-    // =========================================================================
+</script>
+
+<script id="mod-pdf-cac-camera">    // =========================================================================
     // 20. OFFICIAL PDF GENERATORS (SINGLE + BATCH) & EMAIL / SHARE
     // =========================================================================
     async function exportSingleFormPdf(type, id) {
@@ -5938,7 +5985,7 @@
         const [x1, y1, x2, y2] = sp.rect;
         const bw = Math.max(20, x2 - x1), bh = Math.max(14, y2 - y1);
         const fsz = Math.max(7, Math.min(10, bh * 0.30));
-        const lbl = String(sp.label || "Click to Sign with CAC").replace(/\/g, "\\").replace(/\(/g, "\(").replace(/\)/g, "\)");
+        const lbl = String(sp.label || "Click to Sign with CAC").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
         const tx = Math.max(6, (bw - lbl.length * fsz * 0.50) / 2);
         const ty = Math.max(3.5, (bh - fsz) / 2 + 1);
         const streamStr = `q
@@ -7299,7 +7346,7 @@ Q
       if (!keepBox) focusScanInput();
     }
 
-    loadAppState();
+    bootAppOnce();
   </script>
 </body>
 </html>

@@ -1,10 +1,35 @@
 const fs = require("fs");
 const path = require("path");
+const vm = require("vm");
 
 const root = __dirname;
 const outDir = path.join(root, "www");
 const vendorDir = path.join(outDir, "vendor");
 
+// 1. V8 Syntax Check EVERY inline <script> block in index.html BEFORE packaging!
+const htmlPath = path.join(root, "index.html");
+const htmlText = fs.readFileSync(htmlPath, "utf8");
+const scriptRe = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+let match, blockIdx = 0;
+while ((match = scriptRe.exec(htmlText)) !== null) {
+  blockIdx++;
+  const code = match[1];
+  const idMatch = match[0].match(/\bid="([^"]+)"/i);
+  const label = idMatch ? idMatch[1] : `inline-script-${blockIdx}`;
+  try {
+    new vm.Script(code, { filename: `index.html#${label}` });
+    console.log(`[JS OK] ${label} (${code.length.toLocaleString()} bytes)`);
+  } catch (err) {
+    console.error(`[FATAL JS SYNTAX ERROR] in ${label}: ${err.message}`);
+    console.error(err.stack);
+    process.exit(1);
+  }
+}
+if (blockIdx === 0) {
+  throw new Error("No inline <script> blocks found in index.html!");
+}
+
+// 2. Build offline www/ bundle
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(vendorDir, { recursive: true });
 
@@ -43,4 +68,4 @@ for (const [relSrc, destName] of vendorCopies) {
   fs.copyFileSync(src, path.join(vendorDir, destName));
 }
 
-console.log("Built www/ bundle with offline PDF.js, jsPDF, pdf-lib, and official USMC templates.");
+console.log(`Built www/ bundle cleanly (${blockIdx} verified JS modules + offline PDF.js, jsPDF, pdf-lib, ZXing, & USMC templates).`);
