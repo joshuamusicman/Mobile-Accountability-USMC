@@ -28,6 +28,24 @@ jobs:
       - name: Install npm dependencies
         run: npm install
 
+      - name: Verify inline JS modules with node --check
+        run: |
+          node -e '
+            const fs = require("fs");
+            const { execFileSync } = require("child_process");
+            const html = fs.readFileSync("index.html", "utf8");
+            const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+            let m, idx = 0;
+            while ((m = re.exec(html)) !== null) {
+              idx++;
+              const tmp = `/tmp/check_mod_${idx}.js`;
+              fs.writeFileSync(tmp, m[1], "utf8");
+              execFileSync(process.execPath, ["--check", tmp], { stdio: "inherit" });
+              console.log(`node --check PASSED: script #${idx}`);
+            }
+            if (!idx) throw new Error("No inline scripts found");
+          '
+
       - name: Build offline web bundle (www/)
         run: npm run build
 
@@ -41,7 +59,7 @@ jobs:
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ] && ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
-            sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n    <application|' "$MANIFEST"
+            sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />\n    <uses-permission android:name="android.permission.FLASHLIGHT" />\n    <application|' "$MANIFEST"
             echo "Added CAMERA permission to AndroidManifest.xml"
           fi
 
