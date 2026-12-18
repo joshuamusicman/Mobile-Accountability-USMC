@@ -8,11 +8,7 @@
   <title>USMC CMR Accountability</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <script src="./vendor/pdf.min.js"></script>
-  <script src="./vendor/jspdf.umd.min.js"></script>
-  <script src="./vendor/jspdf.plugin.autotable.min.js"></script>
-  <script src="./vendor/pdf-lib.min.js"></script>
-  <script src="./vendor/zxing.min.js"></script>
+  <!-- v2.6.5: Heavy vendor libraries (pdf.js, jsPDF, pdf-lib, ZXing) are lazy-loaded on demand so Android cold boot is instant! -->
   <style>
     :root {
       /* True Tactical Low-Light Dark (Matte Charcoal/Graphite — zero blue cast) */
@@ -896,7 +892,7 @@
       <div class="brand">
         <img src="./icon-192.png" alt="USMC CMR" />
         <div style="min-width:0;">
-          <div class="brand-title">USMC CMR Accountability <span style="font-size:11px; color:var(--accent); font-weight:800;">v2.6.3</span></div>
+          <div class="brand-title">USMC CMR Accountability <span style="font-size:11px; color:var(--accent); font-weight:800;">v2.6.5</span></div>
           <div class="brand-sub" id="headerCmrSub">No CMR loaded — Import PDF</div>
         </div>
       </div>
@@ -1233,6 +1229,36 @@
               <div class="field" style="margin-bottom:0;"><label for="optUiScale">UI Text Scale</label><select id="optUiScale" class="select"><option value="compact">Compact</option><option value="standard" selected>Standard</option><option value="large">Large</option></select></div>
             </div>
             <div class="switch-row"><div><div style="font-weight:600;">Auto-Turn On Flashlight on Camera Scan</div><div class="muted small">Automatically turn on LED torch whenever camera scanner opens</div></div><input type="checkbox" id="optAutoCameraTorch" class="toggle" /></div>
+            <div class="grid-2" style="margin:8px 0;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="optDefaultCamZoom">Default Camera Zoom (QR Lock)</label>
+                <select id="optDefaultCamZoom" class="select">
+                  <option value="1">1.0× (Full Frame)</option>
+                  <option value="1.5">1.5× (Medium Labels)</option>
+                  <option value="2">2.0× (Small QR / UII)</option>
+                  <option value="2.5">2.5× (Tiny Stickers)</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="optCamFocusMode">Default Focus Mode</label>
+                <select id="optCamFocusMode" class="select">
+                  <option value="continuous">Continuous Autofocus</option>
+                  <option value="macro">Macro (Close Labels)</option>
+                  <option value="mid">Mid Distance</option>
+                  <option value="far">Far / Shelf Distance</option>
+                </select>
+              </div>
+            </div>
+            <div class="switch-row"><div><div style="font-weight:600;">Center Target Lock-On &amp; High-Contrast Decode</div><div class="muted small">Crops center reticle and boosts contrast so camera locks onto small/glossy QR codes faster</div></div><input type="checkbox" id="optCamEnhanceLock" class="toggle" checked /></div>
+            <div class="switch-row"><div><div style="font-weight:600;">Auto-Fix Inverted Caps Lock (BT HID Scanner)</div><div class="muted small">Automatically fixes inverted case if Caps Lock is left on during hardware scans</div></div><input type="checkbox" id="optCapsFix" class="toggle" checked /></div>
+            <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+              <div style="font-weight:800; font-size:13px; margin-bottom:6px;">Live Scanner Test &amp; Auto-Diagnose</div>
+              <div class="scan-bar" style="margin-bottom:6px;">
+                <input type="text" id="settingsScanTestInput" class="input" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tap here &amp; pull scanner trigger to test..." />
+                <button type="button" class="btn btn-sm btn-primary" onclick="runSettingsScanTest('Manual')">Test</button>
+              </div>
+              <div id="settingsScanDiagOut" class="muted small" style="font-family:monospace; white-space:pre-wrap; background:var(--bg); padding:8px; border-radius:8px; border:1px solid var(--border);">Waiting for test scan... (Checks burst speed, Enter/Tab terminator, UII parsing &amp; CMR lookup)</div>
+            </div>
             <div class="switch-row"><div><div style="font-weight:600;">Audio Scan Beeps</div><div class="muted small">Distinct tones for Accounted, Duplicate, and Off-Roster</div></div><input type="checkbox" id="optSound" class="toggle" checked /></div>
             <div class="switch-row"><div><div style="font-weight:600;">Haptic Vibration</div><div class="muted small">Vibrate on scan confirmation or mismatch</div></div><input type="checkbox" id="optVibrate" class="toggle" checked /></div>
             <div class="field" style="margin-top:12px;">
@@ -1630,6 +1656,40 @@
     </div>
   </div>
 
+
+  <div id="sl3ChoiceModal" class="modal-backdrop">
+    <div class="modal-sheet form-sheet" style="max-width:520px;">
+      <div class="form-sheet-head">
+        <div>
+          <div class="modal-title" id="sl3ChoiceTitle">Existing CY SL-3 Found</div>
+          <div class="muted small" id="sl3ChoiceSub"></div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeModal('sl3ChoiceModal')">Cancel</button>
+      </div>
+      <div class="form-sheet-body">
+        <div id="sl3ChoiceAddCard" class="check-row" style="margin-bottom:8px;">
+          <div style="font-weight:800; font-size:13.5px; margin-bottom:4px;" id="sl3ChoiceAddLbl">1. Add New Quarterly Inventory to Existing CY</div>
+          <div class="muted small" style="margin-bottom:8px;">Adds a new column &amp; signature row onto the existing CY PDF (recommended).</div>
+          <button type="button" class="btn btn-sm btn-success btn-block" id="btnSl3ChoiceAdd">+ Add Inventory to Existing CY</button>
+        </div>
+        <div class="check-row" style="margin-bottom:8px;">
+          <div style="font-weight:800; font-size:13.5px; margin-bottom:4px;" id="sl3ChoiceOpenLbl">2. Open Existing CY SL-3</div>
+          <div class="muted small" style="margin-bottom:8px;">View, edit, or export the existing record without adding a new column.</div>
+          <button type="button" class="btn btn-sm btn-primary btn-block" id="btnSl3ChoiceOpen">Open Existing Record</button>
+        </div>
+        <div class="check-row">
+          <div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">3. Start Brand New SL-3 (New CY / Fresh Record)</div>
+          <div class="muted small" style="margin-bottom:8px;">Start a brand-new standalone SL-3 PDF (e.g. finished CY 2026 and starting CY 2027).</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label for="sl3ChoiceNewCy" class="small" style="font-weight:700; white-space:nowrap;">Calendar Year:</label>
+            <input type="number" id="sl3ChoiceNewCy" class="input" style="width:92px; min-height:36px;" value="2027" />
+            <button type="button" class="btn btn-sm btn-block" id="btnSl3ChoiceNew" style="flex:1; background:var(--accent); color:#fff; border-color:var(--accent);">Start Brand New SL-3</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="signPromptModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1668,6 +1728,49 @@
     // =========================================================================
     // 1. OFFLINE PDF.JS WORKER CONFIG
     // =========================================================================
+    // =========================================================================
+    // 1. LAZY VENDOR LOADER (v2.6.5 — Eliminates Android Startup Freeze!)
+    // =========================================================================
+    const _vendorLoaded = {};
+    function _loadScriptOnce(src) {
+      if (_vendorLoaded[src]) return _vendorLoaded[src];
+      _vendorLoaded[src] = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => reject(new Error("Failed to load " + src));
+        document.head.appendChild(s);
+      });
+      return _vendorLoaded[src];
+    }
+
+    async function ensurePdfJs() {
+      if (!window.pdfjsLib) await _loadScriptOnce("./vendor/pdf.min.js");
+      if (window.pdfjsLib && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.js";
+      }
+      return window.pdfjsLib;
+    }
+
+    async function ensureJsPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        await _loadScriptOnce("./vendor/jspdf.umd.min.js");
+        await _loadScriptOnce("./vendor/jspdf.plugin.autotable.min.js");
+      }
+      return window.jspdf;
+    }
+
+    async function ensurePdfLib() {
+      if (!window.PDFLib) await _loadScriptOnce("./vendor/pdf-lib.min.js");
+      return window.PDFLib;
+    }
+
+    async function ensureZXing() {
+      if (!window.ZXing) await _loadScriptOnce("./vendor/zxing.min.js");
+      return window.ZXing;
+    }
+
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.js";
     }
@@ -2030,6 +2133,7 @@
     }
 
     async function extractPdfLines(arrayBuffer, onProgress) {
+      await ensurePdfJs();
       if (!window.pdfjsLib) throw new Error("PDF engine not loaded.");
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       const totalPages = pdf.numPages;
@@ -2255,33 +2359,90 @@
 
     function openDb() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains("state")) {
-            db.createObjectStore("state", { keyPath: "key" });
-          }
-        };
-        req.onsuccess = () => { idb = req.result; resolve(idb); };
-        req.onerror = () => reject(req.error);
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) { settled = true; reject(new Error("IndexedDB open timed out")); }
+        }, 3500);
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("state")) {
+              db.createObjectStore("state", { keyPath: "key" });
+            }
+          };
+          req.onblocked = () => {
+            console.warn("IndexedDB open blocked by another tab/session");
+          };
+          req.onsuccess = () => {
+            if (!settled) {
+              settled = true; clearTimeout(timer);
+              idb = req.result;
+              idb.onversionchange = () => { try { idb.close(); } catch (_e) {} };
+              resolve(idb);
+            }
+          };
+          req.onerror = () => {
+            if (!settled) { settled = true; clearTimeout(timer); reject(req.error); }
+          };
+        } catch (err) {
+          if (!settled) { settled = true; clearTimeout(timer); reject(err); }
+        }
       });
     }
 
     function dbGet(key) {
-      return new Promise((resolve, reject) => {
-        const tx = idb.transaction("state", "readonly");
-        const req = tx.objectStore("state").get(key);
-        req.onsuccess = () => resolve(req.result ? req.result.value : null);
-        req.onerror = () => reject(req.error);
+      if (!idb) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        try {
+          const tx = idb.transaction("state", "readonly");
+          const req = tx.objectStore("state").get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.value : null);
+          req.onerror = () => resolve(null);
+        } catch (_e) { resolve(null); }
+      });
+    }
+
+    function dbGetMany(keys) {
+      if (!idb) return Promise.resolve({});
+      return new Promise((resolve) => {
+        const out = {};
+        try {
+          const tx = idb.transaction("state", "readonly");
+          const store = tx.objectStore("state");
+          for (const k of keys) {
+            const req = store.get(k);
+            req.onsuccess = () => { out[k] = req.result ? req.result.value : null; };
+          }
+          tx.oncomplete = () => resolve(out);
+          tx.onerror = () => resolve(out);
+          tx.onabort = () => resolve(out);
+        } catch (_e) { resolve(out); }
       });
     }
 
     function dbSet(key, value) {
+      if (!idb) return Promise.resolve();
       return new Promise((resolve, reject) => {
-        const tx = idb.transaction("state", "readwrite");
-        tx.objectStore("state").put({ key, value });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
+        try {
+          const tx = idb.transaction("state", "readwrite");
+          tx.objectStore("state").put({ key, value });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        } catch (err) { reject(err); }
+      });
+    }
+
+    function dbSetMany(pairs) {
+      if (!idb || !pairs.length) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = idb.transaction("state", "readwrite");
+          const store = tx.objectStore("state");
+          for (const [k, v] of pairs) store.put({ key: k, value: v });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        } catch (err) { reject(err); }
       });
     }
 
@@ -2314,6 +2475,9 @@
         uiScale: "standard",
         autoCameraTorch: false,
         cameraZoom: 1,
+        camFocusMode: "continuous",
+        camEnhanceLock: true,
+        capsFix: true,
         sound: true,
         vibrate: true,
         conductedBy: "",
@@ -2360,60 +2524,94 @@
       }
     }
 
-    async function loadAppState() {
-      await openDb();
-      const [savedMeta, savedItems, savedRosters, savedSettings, savedLtis, savedEcrs, savedSl3s, savedLtiProf, savedEcrProf, savedSl3Tpls, savedNsnPhotos, savedLtiProfs, savedEcrProfs] = await Promise.all([
-        dbGet("cmrMeta"), dbGet("items"), dbGet("rosters"), dbGet("settings"),
-        dbGet("ltis"), dbGet("ecrs"), dbGet("sl3s"), dbGet("ltiProfile"),
-        dbGet("ecrProfile"), dbGet("sl3Templates"), dbGet("nsnPhotos"),
-        dbGet("ltiProfiles"), dbGet("ecrProfiles"),
-      ]);
-      if (savedMeta) state.cmrMeta = savedMeta;
-      if (Array.isArray(savedItems)) state.items = savedItems;
-      if (Array.isArray(savedRosters)) state.rosters = savedRosters;
-      if (savedSettings) { Object.assign(state.settings, savedSettings); if (!savedSettings.theme) state.settings.theme = savedSettings.darkTheme === false ? "light" : "dark"; }
-      if (Array.isArray(savedLtis)) state.ltis = savedLtis;
-      if (Array.isArray(savedEcrs)) state.ecrs = savedEcrs;
-      if (Array.isArray(savedSl3s)) state.sl3s = savedSl3s;
-      if (savedLtiProf) state.ltiProfile = savedLtiProf;
-      if (savedEcrProf) state.ecrProfile = savedEcrProf;
-      if (savedLtiProfs && savedLtiProfs.profiles) {
-        state.ltiProfiles = savedLtiProfs;
-      } else if (savedLtiProf && Object.keys(savedLtiProf).length) {
-        state.ltiProfiles = { profiles: { "Default Profile": savedLtiProf }, lastUsed: "Default Profile" };
-      }
-      if (savedEcrProfs && savedEcrProfs.profiles) {
-        state.ecrProfiles = savedEcrProfs;
-      } else if (savedEcrProf && Object.keys(savedEcrProf).length) {
-        state.ecrProfiles = { profiles: { "Default Profile": savedEcrProf }, lastUsed: "Default Profile" };
-      }
-      if (Array.isArray(savedSl3Tpls)) state.sl3Templates = savedSl3Tpls;
-      if (savedNsnPhotos && typeof savedNsnPhotos === "object") state.nsnPhotos = savedNsnPhotos;
-      ensureDefaultSl3Template();
+    let _nsnPhotosLoaded = false;
+    async function ensureNsnPhotosLoaded() {
+      if (_nsnPhotosLoaded) return;
+      _nsnPhotosLoaded = true;
+      try {
+        const saved = await dbGet("nsnPhotos");
+        if (saved && typeof saved === "object") state.nsnPhotos = saved;
+      } catch (_e) {}
+    }
 
+    async function loadAppState() {
+      // Paint theme immediately before waiting on storage so launch feels instantaneous
+      applyTheme();
+      try {
+        await openDb();
+        // Single readonly transaction for all lightweight boot keys (nsnPhotos loaded lazily when viewing an SL-3 photo!)
+        const data = await dbGetMany([
+          "cmrMeta", "items", "rosters", "settings",
+          "ltis", "ecrs", "sl3s", "ltiProfile", "ecrProfile",
+          "sl3Templates", "ltiProfiles", "ecrProfiles",
+        ]);
+        if (data.cmrMeta) state.cmrMeta = data.cmrMeta;
+        if (Array.isArray(data.items)) state.items = data.items;
+        if (Array.isArray(data.rosters)) state.rosters = data.rosters;
+        if (data.settings) {
+          Object.assign(state.settings, data.settings);
+          if (!data.settings.theme) state.settings.theme = data.settings.darkTheme === false ? "light" : "dark";
+        }
+        if (Array.isArray(data.ltis)) state.ltis = data.ltis;
+        if (Array.isArray(data.ecrs)) state.ecrs = data.ecrs;
+        if (Array.isArray(data.sl3s)) state.sl3s = data.sl3s;
+        if (data.ltiProfile) state.ltiProfile = data.ltiProfile;
+        if (data.ecrProfile) state.ecrProfile = data.ecrProfile;
+        if (data.ltiProfiles && data.ltiProfiles.profiles) {
+          state.ltiProfiles = data.ltiProfiles;
+        } else if (data.ltiProfile && Object.keys(data.ltiProfile).length) {
+          state.ltiProfiles = { profiles: { "Default Profile": data.ltiProfile }, lastUsed: "Default Profile" };
+        }
+        if (data.ecrProfiles && data.ecrProfiles.profiles) {
+          state.ecrProfiles = data.ecrProfiles;
+        } else if (data.ecrProfile && Object.keys(data.ecrProfile).length) {
+          state.ecrProfiles = { profiles: { "Default Profile": data.ecrProfile }, lastUsed: "Default Profile" };
+        }
+        if (Array.isArray(data.sl3Templates)) state.sl3Templates = data.sl3Templates;
+      } catch (err) {
+        console.error("Boot storage recovery:", err);
+        showToast("Storage took too long — opened in safe mode");
+      }
+
+      ensureDefaultSl3Template();
       applyTheme();
       syncSettingsUI();
-      renderAll();
+      // Fast startup: render ONLY the header + active Scan tab (other tabs render lazily on tap!)
+      renderHeader();
+      renderAccountability();
     }
 
     let persistQueue = Promise.resolve();
-    function persistState() {
+    function persistState(onlyKeys = null) {
       persistQueue = persistQueue.then(async () => {
-        await dbSet("cmrMeta", state.cmrMeta);
-        await dbSet("items", state.items);
-        await dbSet("rosters", state.rosters);
-        await dbSet("settings", state.settings);
-        await dbSet("ltis", state.ltis);
-        await dbSet("ecrs", state.ecrs);
-        await dbSet("sl3s", state.sl3s);
-        await dbSet("ltiProfile", state.ltiProfile);
-        await dbSet("ecrProfile", state.ecrProfile);
-        await dbSet("sl3Templates", state.sl3Templates);
-        await dbSet("nsnPhotos", state.nsnPhotos);
-        await dbSet("ltiProfiles", state.ltiProfiles);
-        await dbSet("ecrProfiles", state.ecrProfiles);
+        const allPairs = [
+          ["cmrMeta", state.cmrMeta],
+          ["items", state.items],
+          ["rosters", state.rosters],
+          ["settings", state.settings],
+          ["ltis", state.ltis],
+          ["ecrs", state.ecrs],
+          ["sl3s", state.sl3s],
+          ["ltiProfile", state.ltiProfile],
+          ["ecrProfile", state.ecrProfile],
+          ["sl3Templates", state.sl3Templates],
+          ["ltiProfiles", state.ltiProfiles],
+          ["ecrProfiles", state.ecrProfiles],
+        ];
+        if (_nsnPhotosLoaded) allPairs.push(["nsnPhotos", state.nsnPhotos]);
+        const pairs = Array.isArray(onlyKeys)
+          ? allPairs.filter(([k]) => onlyKeys.includes(k))
+          : allPairs;
+        await dbSetMany(pairs);
       }).catch(err => console.error("Persist error:", err));
       return persistQueue;
+    }
+
+    function focusScanInput() {
+      const el = document.getElementById("rosterScanInput");
+      if (el && state.softKbEnabled) {
+        try { el.focus(); } catch (_e) {}
+      }
     }
 
     // =========================================================================
@@ -2530,6 +2728,14 @@
       if (sSel) sSel.value = state.settings.uiScale || "standard";
       const atEl = document.getElementById("optAutoCameraTorch");
       if (atEl) atEl.checked = !!state.settings.autoCameraTorch;
+      const czEl = document.getElementById("optDefaultCamZoom");
+      if (czEl) czEl.value = String(state.settings.cameraZoom || 1);
+      const cfEl = document.getElementById("optCamFocusMode");
+      if (cfEl) cfEl.value = state.settings.camFocusMode || "continuous";
+      const ceEl = document.getElementById("optCamEnhanceLock");
+      if (ceEl) ceEl.checked = state.settings.camEnhanceLock !== false;
+      const capEl = document.getElementById("optCapsFix");
+      if (capEl) capEl.checked = state.settings.capsFix !== false;
       document.getElementById("optSound").checked = !!state.settings.sound;
       document.getElementById("optVibrate").checked = !!state.settings.vibrate;
       document.getElementById("optConductedBy").value = state.settings.conductedBy || "";
@@ -2733,6 +2939,11 @@
     }
 
     async function handleRosterScan(rawPayload) {
+      if (state.settings.capsFix !== false && typeof rawPayload === "string" && rawPayload.length >= 4) {
+        let lo = 0, up = 0;
+        for (const ch of rawPayload) { if (ch >= "a" && ch <= "z") lo++; else if (ch >= "A" && ch <= "Z") up++; }
+        if (lo > up * 2) rawPayload = rawPayload.replace(/[a-zA-Z]/g, c => c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase());
+      }
       const roster = getActiveRoster();
       if (!roster) return;
 
@@ -3372,6 +3583,7 @@
     }
 
     async function generateQrLabelsPdf() {
+      await ensureJsPdf();
       const items = getQrTargetItems();
       if (!items.length) {
         showToast("No items match that selection.");
@@ -3545,6 +3757,7 @@
     }
     async function exportActiveRosterPdf() { openRosterPdfSignModal(null); }
     async function buildAndSaveRosterPdf(roster, sigOpts = {}) {
+      await ensureJsPdf(); try { await ensurePdfLib(); } catch (_e) {}
       if (!window.jspdf || !window.jspdf.jsPDF) {
         showToast("PDF generator not available.");
         return;
@@ -3932,6 +4145,7 @@
 
     // Backup / Restore JSON
     document.getElementById("btnExportBackup").addEventListener("click", async () => {
+      await ensureNsnPhotosLoaded();
       const payload = JSON.stringify({
         exported_at: formatNow(),
         cmrMeta: state.cmrMeta,
@@ -4004,13 +4218,64 @@
       syncAutoTorchPill();
       await persistState();
     });
+    document.getElementById("optDefaultCamZoom").addEventListener("change", async (e) => {
+      state.settings.cameraZoom = parseFloat(e.target.value) || 1;
+      await persistState();
+    });
+    document.getElementById("optCamFocusMode").addEventListener("change", async (e) => {
+      state.settings.camFocusMode = e.target.value || "continuous";
+      await persistState();
+    });
+    document.getElementById("optCamEnhanceLock").addEventListener("change", async (e) => {
+      state.settings.camEnhanceLock = e.target.checked;
+      await persistState();
+    });
+    document.getElementById("optCapsFix").addEventListener("change", async (e) => {
+      state.settings.capsFix = e.target.checked;
+      await persistState();
+    });
+
+    let _setTestFirstTs = 0, _setTestIdle = null;
+    function runSettingsScanTest(termLabel = "Enter") {
+      if (_setTestIdle) { clearTimeout(_setTestIdle); _setTestIdle = null; }
+      const inp = document.getElementById("settingsScanTestInput");
+      const out = document.getElementById("settingsScanDiagOut");
+      const raw = inp ? inp.value : "";
+      if (inp) inp.value = "";
+      const elapsed = _setTestFirstTs ? (Date.now() - _setTestFirstTs) : 0;
+      _setTestFirstTs = 0;
+      if (!raw.trim() || !out) return;
+      const msPerChar = elapsed > 0 ? (elapsed / Math.max(1, raw.length)).toFixed(1) : "0.0";
+      const parsed = parseDodUid(raw);
+      const found = state.items.find(it => normalizeSerial(it.serial_number) === normalizeSerial(parsed.serial || raw));
+      const diag = termLabel.startsWith("NONE")
+        ? "Tip: Scanner did not send Enter/Tab. Enable Enter suffix on scanner or use Camera mode."
+        : "OK — Ready for rapid-fire scanning!";
+      out.textContent =
+        `Terminator : ${termLabel} (${msPerChar} ms/char)\n` +
+        `Raw Output : ${JSON.stringify(raw)}\n` +
+        `Parsed SN  : ${parsed.serial || "—"} (${parsed.method || "1D/QR"})\n` +
+        `CMR Lookup : ${found ? `MATCHED -> ${found.serial_number} (${found.tamcn} ${found.nomenclature})` : "Not in CMR"}\n` +
+        `Diagnosis  : ${diag}`;
+    }
+    const _setTestInp = document.getElementById("settingsScanTestInput");
+    if (_setTestInp) {
+      _setTestInp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); runSettingsScanTest(e.key); }
+      });
+      _setTestInp.addEventListener("input", () => {
+        if (!_setTestFirstTs) _setTestFirstTs = Date.now();
+        if (_setTestIdle) clearTimeout(_setTestIdle);
+        _setTestIdle = setTimeout(() => runSettingsScanTest("NONE (No Enter/Tab)"), 480);
+      });
+    }
     document.getElementById("optSound").addEventListener("change", async (e) => {
       state.settings.sound = e.target.checked;
-      await persistState();
+      await persistState(["settings"]);
     });
     document.getElementById("optVibrate").addEventListener("change", async (e) => {
       state.settings.vibrate = e.target.checked;
-      await persistState();
+      await persistState(["settings"]);
     });
     ["optConductedBy", "optStripPrefix", "optStripSuffix"].forEach(id => {
       document.getElementById(id).addEventListener("change", async () => {
@@ -4840,9 +5105,35 @@
         const rYr = Number(r.calendar_year || (r.date ? r.date.slice(0, 4) : 0));
         return normalizeSerial(r.serial_number) === snNorm && (r.templateId === tpl.id || (r.pubNo || "").toUpperCase() === (tpl.pubNo || "").toUpperCase()) && rYr === curYear;
       }) : null;
+      const openFreshSl3ForYear = (targetYr) => {
+        const today = todayDateStr(), dtStr = (Number(targetYr) !== curYear) ? `${targetYr}-01-01` : today;
+        const slots = Number(tpl.periodic_slots || 12), sl = computeSl3PeriodicSlot(dtStr, slots);
+        openSl3Editor({
+          id: "sl3_" + Date.now(), templateId: tpl.id, pubNo: tpl.pubNo, pubDate: tpl.pubDate || "",
+          periodic_slots: slots, calendar_year: Number(targetYr), tamcn: g.tamcn || (tpl.tamcns && tpl.tamcns[0]) || "",
+          nomenclature: g.nomenclature || tpl.nomenclature || "", serial_number: g.serial_number || "",
+          date: dtStr, inventoried_by: state.settings.conductedBy || "", supervised_by: "",
+          manual_locked: false, lock_cac_info: null, sections: [...tpl.sections],
+          entries: tpl.items.map(([no, nsn, desc, um, qty, secIdx]) => ({ no, nsn, desc, um, qty, secIdx, status: "", on_hand: qty, remarks: "" })),
+          sessions: [{ id: "s_1_" + Date.now(), date: dtStr, month_abbr: sl.month_abbr, day_str: sl.day_str, quarter: sl.quarter, col_idx: sl.col_idx, conducted_by: state.settings.conductedBy || "", statuses: {}, remarks: {}, inv_sig_mode: "blank", sup_sig_mode: "blank", inv_sig_png: "", sup_sig_png: "", inv_cac_info: null, sup_cac_info: null }],
+          created_at: formatNow(), updated_at: formatNow(),
+        }, false);
+      };
       if (existingCy) {
-        if (existingCy.manual_locked) { showToast(`CY ${curYear} SL-3 for SN ${snNorm} is locked`); openSl3Editor(existingCy, false); return; }
-        showConfirm(`Add onto Existing CY ${curYear} SL-3?`, `SN ${snNorm} already has a CY ${curYear} ${tpl.pubNo} record. Tap Confirm to ADD a new quarterly/monthly inventory onto it (keeps the whole year on one PDF).`, () => openSl3Editor(existingCy, true));
+        document.getElementById("sl3ChoiceTitle").textContent = `Existing CY ${curYear} ${tpl.pubNo} (SN ${snNorm})`;
+        document.getElementById("sl3ChoiceSub").textContent = existingCy.manual_locked ? "Existing CY record is locked — open to unlock or start a brand new SL-3." : "Choose how to continue:";
+        document.getElementById("sl3ChoiceAddCard").style.display = existingCy.manual_locked ? "none" : "block";
+        document.getElementById("sl3ChoiceAddLbl").textContent = `1. Add New Quarterly Inventory to CY ${curYear}`;
+        document.getElementById("sl3ChoiceOpenLbl").textContent = `2. Open Existing CY ${curYear} SL-3${existingCy.manual_locked ? " (Locked)" : ""}`;
+        document.getElementById("sl3ChoiceNewCy").value = String(curYear + 1);
+        document.getElementById("btnSl3ChoiceAdd").onclick = () => { closeModal("sl3ChoiceModal"); openSl3Editor(existingCy, true); };
+        document.getElementById("btnSl3ChoiceOpen").onclick = () => { closeModal("sl3ChoiceModal"); openSl3Editor(existingCy, false); };
+        document.getElementById("btnSl3ChoiceNew").onclick = () => {
+          const ny = parseInt(document.getElementById("sl3ChoiceNewCy").value, 10) || (curYear + 1);
+          closeModal("sl3ChoiceModal");
+          openFreshSl3ForYear(ny);
+        };
+        openModal("sl3ChoiceModal");
         return;
       }
       const today = todayDateStr(), slots = Number(tpl.periodic_slots || 12), sl = computeSl3PeriodicSlot(today, slots);
@@ -4882,6 +5173,8 @@
     function onSl3SessionDateChange(val) {
       const s = getActiveSl3Session(), sl = computeSl3PeriodicSlot(val, activeSl3Draft.periodic_slots);
       s.date = val; s.month_abbr = sl.month_abbr; s.day_str = sl.day_str; s.quarter = sl.quarter; s.col_idx = sl.col_idx;
+      activeSl3Draft.sessions.sort((a, b) => String(a.date || "9999-99-99").localeCompare(String(b.date || "9999-99-99")) || (a.col_idx - b.col_idx));
+      sl3ActiveSessionIdx = Math.max(0, activeSl3Draft.sessions.indexOf(s));
       renderSl3FormBody();
     }
     function onSl3SlotCountChange(val) {
@@ -5021,6 +5314,7 @@
     }
 
     async function openSl3PhotoModal(noStr) {
+      await ensureNsnPhotosLoaded();
       const d = activeSl3Draft; if (!d) return;
       const entry = d.entries.find(e => String(e.no) === String(noStr)); if (!entry) return;
       sl3PhotoTargetEntry = entry;
@@ -5051,6 +5345,7 @@
       }
 
       const bbox = hasPdfOrig ? SL3_11477B_PHOTO_BBOX[String(entry.no)] : null;
+      if (bbox) { try { await ensurePdfJs(); } catch (_e) {} }
       if (bbox && window.pdfjsLib) {
         try {
           if (!sl3PdfDocCache) { const bytes = await fetchAssetBytes("./SL-3-11477B.pdf"); if (bytes) sl3PdfDocCache = await pdfjsLib.getDocument({ data: bytes }).promise; }
@@ -5125,10 +5420,11 @@
     }
     function deleteSl3Template(tplId) { showConfirm("Delete SL-3 Template?", "Remove this uploaded SL-3 template?", async () => { state.sl3Templates = state.sl3Templates.filter(t => t.id !== tplId); await persistState(); renderSl3TemplatesList(); }); }
     async function extractSl3PdfCoordsJs(arrayBuffer) {
+      await ensurePdfJs();
       const sn_coords = {}, item_coords = {}, page_grid = {};
       let sig_page = null;
       let periodic_slots = 12;
-      if (!window.pdfjsLib || !arrayBuffer) return { sn_coords, item_coords, page_grid, periodic_slots, sig_page };
+      if (!window.pdfjsLib || !arrayBuffer) return { coord_version: 2, sn_coords, item_coords, page_grid, periodic_slots, sig_page };
       try {
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
         for (let pIdx = 0; pIdx < pdf.numPages; pIdx++) {
@@ -5148,43 +5444,107 @@
             words.push({ text: txt, x0, x1: x0 + w, top, bottom: top + h });
           }
 
-          // 1. Detect SERIAL NUMBER line
+          // Extract horizontal lines/rects from operatorList (for accurate header divider & signature lines!)
+          const hSegs = [];
+          try {
+            const ops = await page.getOperatorList();
+            const OPS = pdfjsLib.OPS;
+            let curX = 0, curY = 0;
+            for (let i = 0; i < ops.fnArray.length; i++) {
+              const fn = ops.fnArray[i], args = ops.argsArray[i];
+              if (fn === OPS.rectangle && args && args.length >= 4) {
+                const [rx, ry, rw, rh] = args;
+                const ax0 = Math.min(rx, rx + rw), ax1 = Math.max(rx, rx + rw);
+                const ayTop = ph - Math.max(ry, ry + rh), ayBot = ph - Math.min(ry, ry + rh);
+                if ((ax1 - ax0) >= 24 && (ayBot - ayTop) <= 4.5) hSegs.push([ax0, ax1, (ayTop + ayBot) / 2]);
+              } else if (fn === OPS.moveTo && args && args.length >= 2) {
+                curX = args[0]; curY = args[1];
+              } else if (fn === OPS.lineTo && args && args.length >= 2) {
+                const nx = args[0], ny = args[1];
+                if (Math.abs(ny - curY) <= 2.5 && Math.abs(nx - curX) >= 24) {
+                  hSegs.push([Math.min(curX, nx), Math.max(curX, nx), ph - ((curY + ny) / 2)]);
+                }
+                curX = nx; curY = ny;
+              }
+            }
+          } catch (_e) {}
+
+          // 1. Exact SERIAL NUMBER underline span
           for (let wi = 0; wi < words.length; wi++) {
             const u = words[wi].text.toUpperCase();
-            if (u.includes("SERIAL NUMBER")) {
-              const sx0 = words[wi].x1 + 3;
-              sn_coords[String(pIdx)] = [Math.round(sx0 * 10) / 10, Math.round(words[wi].top * 10) / 10, Math.round(Math.min(pw - 24, sx0 + 130) * 10) / 10, Math.round(words[wi].bottom * 10) / 10];
-              break;
-            }
-            if (u.startsWith("NUMBER") && wi > 0 && words[wi - 1].text.toUpperCase().includes("SERIAL") && Math.abs(words[wi - 1].top - words[wi].top) < 8) {
-              const sx0 = words[wi].x1 + 3;
-              sn_coords[String(pIdx)] = [Math.round(sx0 * 10) / 10, Math.round(words[wi].top * 10) / 10, Math.round(Math.min(pw - 24, sx0 + 130) * 10) / 10, Math.round(words[wi].bottom * 10) / 10];
+            const isSnLbl = u.includes("SERIAL NUMBER") || (u.startsWith("NUMBER") && wi > 0 && words[wi - 1].text.toUpperCase().includes("SERIAL") && Math.abs(words[wi - 1].top - words[wi].top) < 8);
+            if (isSnLbl) {
+              const numX1 = words[wi].x1, numTop = words[wi].top, numBot = words[wi].bottom;
+              let sx0 = numX1 + 3, sx1 = Math.min(pw - 28, sx0 + 115);
+              const uWord = words.find(uw => /^_{4,}$/.test(uw.text) && uw.x0 >= numX1 - 2 && Math.abs(uw.bottom - numBot) <= 8);
+              if (uWord) { sx0 = uWord.x0; sx1 = uWord.x1; }
+              else {
+                const uLine = hSegs.find(s => s[0] >= numX1 - 4 && s[0] <= numX1 + 25 && (s[1] - s[0]) >= 40 && (s[1] - s[0]) <= 200 && s[2] >= numTop - 2 && s[2] <= numBot + 6);
+                if (uLine) { sx0 = uLine[0]; sx1 = uLine[1]; }
+              }
+              sn_coords[String(pIdx)] = [Math.round(sx0 * 10) / 10, Math.round(numTop * 10) / 10, Math.round(sx1 * 10) / 10, Math.round(numBot * 10) / 10];
               break;
             }
           }
 
-          // 2. Detect Signature Page (INVENTORIED + SUPERVISED/CERTIFYING)
+          // 2. Signature Page (handles 2-line subtitles + thick full-width header divider rule!)
           const invW = words.find(w => w.text.toUpperCase().includes("INVENTORIED"));
           const supW = words.find(w => w.text.toUpperCase().includes("SUPERVISED") || w.text.toUpperCase().includes("CERTIFYING"));
           if (invW && supW) {
             const dateW = words.find(w => w.text.toUpperCase().startsWith("DATE") && Math.abs(w.top - invW.top) < 16);
-            const hdrBot = Math.max(invW.bottom, supW.bottom) + 14;
-            const rowsY = [];
-            for (let i = 0; i < 12; i++) rowsY.push(Math.round((hdrBot + 36 + i * 29.3) * 10) / 10);
+            const hdrTopY = Math.min(invW.top, supW.top);
+            const subWs = words.filter(w => w.top >= hdrTopY - 4 && w.top <= hdrTopY + 72 && /(INVENTORIED|SUPERVISED|CERTIFYING|SIGNATURE|PERSON|CONDUCTING|SUPERVISING|INVENTORY|COMPLETED|DATE|\(|\))/i.test(w.text));
+            const subBotY = subWs.length ? Math.max(...subWs.map(w => w.bottom)) : (Math.max(invW.bottom, supW.bottom) + 18);
+            const fullRules = hSegs.filter(s => (s[1] - s[0]) >= pw * 0.60 && s[2] >= subBotY - 6 && s[2] <= subBotY + 22).map(s => s[2]);
+            const headerCutoffY = Math.max(subBotY + 2, ...(fullRules.length ? fullRules : [0]));
+
+            const splitSegs = hSegs.filter(s => (s[1] - s[0]) >= 75 && (s[1] - s[0]) <= pw * 0.45 && s[2] >= headerCutoffY + 10 && s[2] <= ph - 18).sort((a, b) => a[2] - b[2]);
+            const clusters = [];
+            for (const seg of splitSegs) {
+              const hit = clusters.find(cl => Math.abs(cl.y - seg[2]) <= 3.5);
+              if (hit) { hit.segs.push(seg); hit.y = hit.segs.reduce((acc, s) => acc + s[2], 0) / hit.segs.length; }
+              else clusters.push({ y: seg[2], segs: [seg] });
+            }
+            const dedupYs = [], leftSegs = [], midSegs = [], rightSegs = [];
+            for (const cl of clusters.filter(c => c.segs.length >= 2)) {
+              if (!dedupYs.length || (cl.y - dedupYs[dedupYs.length - 1]) >= 14) {
+                dedupYs.push(Math.round(cl.y * 10) / 10);
+                const ss = cl.segs.slice().sort((a, b) => a[0] - b[0]);
+                if (ss.length >= 3) { leftSegs.push(ss[0]); midSegs.push(ss[1]); rightSegs.push(ss[2]); }
+                else if (ss.length === 2) {
+                  if (ss[0][0] < pw * 0.25) leftSegs.push(ss[0]);
+                  if (ss[1][0] < pw * 0.60) midSegs.push(ss[1]); else rightSegs.push(ss[1]);
+                }
+              }
+            }
+            const invX0 = leftSegs.length ? Math.round(Math.min(...leftSegs.map(s => s[0])) * 10) / 10 : 36.0;
+            const invX1 = leftSegs.length ? Math.round(Math.max(...leftSegs.map(s => s[1])) * 10) / 10 : Math.round(pw * 0.33 * 10) / 10;
+            const supX0 = midSegs.length ? Math.round(Math.min(...midSegs.map(s => s[0])) * 10) / 10 : Math.round(pw * 0.36 * 10) / 10;
+            const supX1 = midSegs.length ? Math.round(Math.max(...midSegs.map(s => s[1])) * 10) / 10 : Math.round(pw * 0.66 * 10) / 10;
+            const dateCx = rightSegs.length
+              ? Math.round(((Math.min(...rightSegs.map(s => s[0])) + Math.max(...rightSegs.map(s => s[1]))) / 2) * 10) / 10
+              : (dateW ? Math.round(((dateW.x0 + dateW.x1) / 2) * 10) / 10 : Math.round(pw * 0.82 * 10) / 10);
+            if (!dedupYs.length) { for (let i = 0; i < 12; i++) dedupYs.push(Math.round((headerCutoffY + 30 + i * 29) * 10) / 10); }
+
             sig_page = {
               page_idx: pIdx,
-              inv_x0: 36.0, inv_x1: Math.round(pw * 0.325 * 10) / 10,
-              sup_x0: Math.round(pw * 0.36 * 10) / 10, sup_x1: Math.round(pw * 0.663 * 10) / 10,
-              date_cx: dateW ? Math.round(((dateW.x0 + dateW.x1) / 2) * 10) / 10 : Math.round(pw * 0.826 * 10) / 10,
-              rows_y_top: rowsY,
+              header_cutoff_y: Math.round(headerCutoffY * 10) / 10,
+              inv_x0: invX0, inv_x1: invX1, sup_x0: supX0, sup_x1: supX1, date_cx: dateCx,
+              rows_y_top: dedupYs.slice(0, 16),
             };
             continue;
           }
 
-          // 3. Detect Stocklist Page Periodic Inventory columns & item rows
+          // 3. Stocklist Page Periodic Inventory Columns + Tall/Short Header Date Box
           const piW = words.find(w => w.text.toUpperCase().includes("PERIODIC") && w.top < 220);
           const remW = words.find(w => w.text.toUpperCase().includes("REMARKS") && w.top < 220);
           if (!piW && !remW) continue;
+
+          let piLabelBot = piW ? piW.bottom : 110;
+          if (piW) {
+            const subPi = words.filter(w => w.top >= piW.top - 2 && w.top <= piW.bottom + 28 && w.x0 >= piW.x0 - 30 && w.x1 <= piW.x1 + 110 && /(PERIODIC|INVENTORY|PREFACE|PARAGRAPH|SEE|IN)/i.test(w.text));
+            if (subPi.length) piLabelBot = Math.max(...subPi.map(w => w.bottom));
+          }
 
           const qtyW = words.find(w => w.text.toUpperCase() === "QTY" && w.top < 200);
           const piX0 = qtyW ? Math.max(qtyW.x1 + 6, pw * 0.54) : (piW ? Math.max(pw * 0.52, piW.x0 - 30) : pw * 0.55);
@@ -5197,8 +5557,20 @@
           const colEdges = [];
           for (let ci = 0; ci <= nCols; ci++) colEdges.push(Math.round((piX0 + ci * cw) * 100) / 100);
 
-          const hdrBotY = piW ? piW.bottom + 10 : 122;
-          const numWords = words.filter(w => /^\d{1,3}$/.test(w.text) && parseInt(w.text, 10) >= 1 && parseInt(w.text, 10) <= 999 && w.x0 < 95 && w.top > hdrBotY + 10 && w.bottom < ph - 32);
+          // Find first body row (section heading or Item #1) strictly below piLabelBot
+          const bodyWords = words.filter(w => w.top > piLabelBot + 8 && w.bottom < ph - 32 && (
+            /(SUPPLY|RESPONSIBILITY|COLLATERAL|DRAWER|BACKPACK|ASSEMBLY)/i.test(w.text)
+            || (/^\d{1,3}$/.test(w.text) && parseInt(w.text, 10) >= 1 && w.x0 < 95)
+          ));
+          const firstBodyY = bodyWords.length ? Math.min(...bodyWords.map(w => w.top)) : (piLabelBot + 34);
+
+          // Header date box sits directly between piLabelBot and firstBodyY (handles BOTH 18pt & 54pt boxes!)
+          const topCands = hSegs.filter(s => s[1] >= piX0 + 5 && s[0] <= remX0 - 5 && s[2] >= piLabelBot - 2.5 && s[2] <= piLabelBot + 16).map(s => s[2]);
+          const hdrYTop = topCands.length ? Math.min(...topCands) : (piLabelBot + 2);
+          const botCands = hSegs.filter(s => s[1] >= piX0 + 5 && s[0] <= remX0 - 5 && s[2] >= hdrYTop + 10 && s[2] <= firstBodyY + 2).map(s => s[2]);
+          const hdrYBot = botCands.length ? Math.min(...botCands) : Math.max(hdrYTop + 16, firstBodyY - 2);
+
+          const numWords = words.filter(w => /^\d{1,3}$/.test(w.text) && parseInt(w.text, 10) >= 1 && parseInt(w.text, 10) <= 999 && w.x0 < 95 && w.top >= hdrYBot - 2 && w.bottom < ph - 32);
           if (numWords.length) {
             numWords.forEach(w => {
               const noStr = String(parseInt(w.text, 10));
@@ -5208,15 +5580,15 @@
             });
             page_grid[String(pIdx)] = {
               col_edges: colEdges,
-              hdr_y_top: Math.round((hdrBotY + 2) * 10) / 10,
-              hdr_y_bot: Math.round((hdrBotY + 20) * 10) / 10,
+              hdr_y_top: Math.round(hdrYTop * 10) / 10,
+              hdr_y_bot: Math.round(hdrYBot * 10) / 10,
               rem_x0: Math.round(remX0 * 10) / 10,
               rem_x1: Math.round(remX1 * 10) / 10,
             };
           }
         }
       } catch (err) { console.warn("extractSl3PdfCoordsJs:", err); }
-      return { sn_coords, item_coords, page_grid, periodic_slots, sig_page };
+      return { coord_version: 2, sn_coords, item_coords, page_grid, periodic_slots, sig_page };
     }
 
     async function parseSl3PdfBuffer(arrayBuffer, filename, onProg) {
@@ -5641,6 +6013,7 @@ Q
     }
 
     async function generateLtiPdf(ltiList, emailHint = false) {
+      await ensurePdfLib();
       if (!window.PDFLib) {
         showToast("PDF engine missing — please rebuild APK with updated package.json");
         return;
@@ -5848,6 +6221,7 @@ Q
     }
 
     async function generateEcrPdf(ecrList, emailHint = false) {
+      await ensurePdfLib();
       if (!window.PDFLib) {
         showToast("PDF engine missing — please rebuild APK with updated package.json");
         return;
@@ -6035,7 +6409,7 @@ Q
             const arr = new Uint8Array(bin.length);
             for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
             baseBytes = arr;
-            coordData = (tpl && tpl.coord_data && Object.keys(tpl.coord_data.item_coords || {}).length)
+            coordData = (tpl && tpl.coord_data && Number(tpl.coord_data.coord_version || 0) >= 2 && Object.keys(tpl.coord_data.item_coords || {}).length)
               ? tpl.coord_data
               : await extractSl3PdfCoordsJs(arr.buffer);
           }
@@ -6052,7 +6426,7 @@ Q
       const numPages = pages.length;
 
       const slotCount = Number(coordData.periodic_slots || d.periodic_slots || 12);
-      const sessions = normalizeSl3Sessions(Object.assign({}, d, { periodic_slots: slotCount })).sort((a, b) => (a.col_idx - b.col_idx) || String(a.date).localeCompare(String(b.date)));
+      const sessions = normalizeSl3Sessions(Object.assign({}, d, { periodic_slots: slotCount })).sort((a, b) => String(a.date || "9999-99-99").localeCompare(String(b.date || "9999-99-99")) || (a.col_idx - b.col_idx));
       const cy = Number(d.calendar_year || (sessions[0] && sessions[0].date ? sessions[0].date.slice(0, 4) : new Date().getFullYear()));
       const snVal = (d.serial_number || "").trim();
       const dark = rgb(0.06, 0.09, 0.16), red = rgb(0.65, 0.10, 0.10), navy = rgb(0.11, 0.21, 0.36);
@@ -6068,7 +6442,10 @@ Q
       for (const [pStr, box] of Object.entries(coordData.sn_coords || {})) {
         const page = pages[parseInt(pStr, 10)];
         if (!page || !snVal) continue;
-        page.drawText(snVal, { x: box[0] + 6, y: page.getHeight() - box[3] + 2.5, size: 9.5, font: bold, color: dark });
+        const availW = Math.max(48, (box[2] - box[0]) - 4);
+        let snSz = 9.5;
+        while (snSz > 6.5 && bold.widthOfTextAtSize(snVal, snSz) > availW) snSz -= 0.4;
+        page.drawText(snVal, { x: box[0] + 3, y: page.getHeight() - box[3] + 2.2, size: snSz, font: bold, color: dark });
       }
 
       // 2. Multi-Session 2-Line MMM / DD Headers + Item Statuses + Remarks
@@ -6137,8 +6514,25 @@ Q
         const sigPage = pages[sigInfo.page_idx], ph = sigPage.getHeight();
         const rowsY = sigInfo.rows_y_top || [149.3,178.6,207.9,237.2,266.4,295.9,325.2,354.4,383.7,413.0,442.3,471.7];
         const invW = Math.max(80, sigInfo.inv_x1 - sigInfo.inv_x0), supW = Math.max(80, sigInfo.sup_x1 - sigInfo.sup_x0);
-        for (let rIdx = 0; rIdx < Math.min(sessions.length, rowsY.length); rIdx++) {
-          const sess = sessions[rIdx], sigBot = ph - rowsY[rIdx] + 0.5, rowH = rIdx === 0 ? 31.0 : 26.5, sigTop = sigBot + rowH, mTag = sess.month_abbr || `Row${rIdx + 1}`;
+        let hdrCutY = Number(sigInfo.header_cutoff_y || 0);
+        let usableRows = rowsY.map(Number);
+        if (usableRows.length >= 2 && hdrCutY > 0) {
+          const gaps = [];
+          for (let k = 1; k < Math.min(usableRows.length, 6); k++) gaps.push(usableRows[k] - usableRows[k - 1]);
+          gaps.sort((a, b) => a - b);
+          const normalGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 29;
+          const firstClear = usableRows[0] - hdrCutY - 3;
+          if (firstClear < 22 || firstClear < normalGap * 0.72) {
+            hdrCutY = usableRows[0];
+            usableRows = usableRows.slice(1);
+          }
+        }
+        for (let rIdx = 0; rIdx < Math.min(sessions.length, usableRows.length); rIdx++) {
+          const sess = sessions[rIdx], lineY = usableRows[rIdx], sigBot = ph - lineY + 1.2;
+          const rowH = rIdx === 0
+            ? Math.max(18, Math.min(hdrCutY > 0 ? (lineY - hdrCutY - 3.5) : 28, usableRows.length > 1 ? (usableRows[1] - lineY - 3.5) : 28, 28))
+            : Math.max(18, Math.min(lineY - usableRows[rIdx - 1] - 3.5, 27));
+          const sigTop = sigBot + rowH, mTag = sess.month_abbr || `Row${rIdx + 1}`;
           let anySig = false;
           if ((sess.inv_sig_mode === "draw" || sess.inv_sig_mode === "cac_scan") && sess.inv_sig_png) {
             await drawSigPngInPdfLib(pdfDoc, sigPage, sess.inv_sig_png, sigInfo.inv_x0, sigBot, invW, rowH); anySig = true;
@@ -6161,6 +6555,7 @@ Q
     }
 
     async function generateSl3Pdf(sl3List, emailHint = false) {
+      await ensurePdfLib(); await ensureJsPdf();
       const stamp = formatNow().replace(/[^0-9]/g, "").slice(0, 12);
       const fname = sl3List.length === 1 ? buildSl3FilenameJs(sl3List[0]) : `SL3_Batch_${sl3List.length}_Forms_${stamp}.pdf`;
 
@@ -6407,7 +6802,7 @@ Q
     }
 
     function stopCacCamera() {
-      if (cacCamTimer) { clearInterval(cacCamTimer); cacCamTimer = null; }
+      if (cacCamTimer) { clearTimeout(cacCamTimer); cacCamTimer = null; }
       if (cacCamStream) { try { cacCamStream.getTracks().forEach(t => t.stop()); } catch (_e) {} cacCamStream = null; }
       cacCamTorch = false;
       const box = document.getElementById("cacCamBox"); if (box) box.style.display = "none";
@@ -6469,22 +6864,27 @@ Q
           if (caps.zoom && caps.zoom.max >= 1.5) { try { await track.applyConstraints({ advanced: [{ zoom: Math.min(2.0, caps.zoom.max) }] }); } catch (_e) {} }
         }
         const detector = ("BarcodeDetector" in window) ? new BarcodeDetector({ formats: ["pdf417"] }) : null;
+        if (!detector) { try { await ensureZXing(); } catch (_e) {} }
         const zxingReader = (!detector && window.ZXing && window.ZXing.BrowserMultiFormatReader) ? new window.ZXing.BrowserMultiFormatReader() : null;
         const cv = document.createElement("canvas");
-        cacCamTimer = setInterval(async () => {
-          if (!cacCamStream || vid.readyState < 2) return;
-          try {
-            if (detector) {
-              const codes = await detector.detect(vid);
-              if (codes && codes.length && codes[0].rawValue) verifyCacInputNow(codes[0].rawValue);
-            } else if (zxingReader) {
-              cv.width = vid.videoWidth; cv.height = vid.videoHeight;
-              cv.getContext("2d").drawImage(vid, 0, 0);
-              const res = zxingReader.decodeFromCanvas ? zxingReader.decodeFromCanvas(cv) : null;
-              if (res && res.getText()) verifyCacInputNow(res.getText());
-            }
-          } catch (_e) {}
-        }, 250);
+        const runCacTick = async () => {
+          if (!cacCamStream) return;
+          if (vid.readyState >= 2 && vid.videoWidth) {
+            try {
+              if (detector) {
+                const codes = await detector.detect(vid);
+                if (codes && codes.length && codes[0].rawValue) verifyCacInputNow(codes[0].rawValue);
+              } else if (zxingReader) {
+                cv.width = Math.min(1024, vid.videoWidth); cv.height = Math.min(640, vid.videoHeight);
+                cv.getContext("2d").drawImage(vid, 0, 0, cv.width, cv.height);
+                const res = zxingReader.decodeFromCanvas ? zxingReader.decodeFromCanvas(cv) : null;
+                if (res && res.getText()) verifyCacInputNow(res.getText());
+              }
+            } catch (_e) {}
+          }
+          if (cacCamStream) cacCamTimer = setTimeout(runCacTick, 240);
+        };
+        cacCamTimer = setTimeout(runCacTick, 240);
       } catch (err) { showToast("Camera error: " + (err.message || err)); stopCacCamera(); }
     }
 
@@ -6795,46 +7195,59 @@ Q
           }
         }
 
-        // Restore user's preferred zoom level
+        // Restore user's preferred zoom & focus mode
         await setCameraZoom(state.settings.cameraZoom || 1.0);
+        if (state.settings.camFocusMode && state.settings.camFocusMode !== "continuous" && camSupportsFocusDist) {
+          await setCameraFocusPreset(state.settings.camFocusMode);
+        }
         badge.textContent = `Camera Ready (${camZoomLevel.toFixed(1)}×) • Tap to Focus`;
 
         const detector = ("BarcodeDetector" in window)
           ? new BarcodeDetector({ formats: ["qr_code", "data_matrix", "code_128", "code_39", "pdf417", "ean_13", "upc_a", "itf"] })
           : null;
+        if (!detector) { try { await ensureZXing(); } catch (_e) {} }
         const zxingReader = (!detector && window.ZXing && window.ZXing.BrowserMultiFormatReader)
           ? new window.ZXing.BrowserMultiFormatReader()
           : null;
 
         if (!camDecodeCanvas) camDecodeCanvas = document.createElement("canvas");
 
-        // Unified decode loop: uses center-cropped canvas whenever digital zoom > 1.0 so small barcodes enlarge cleanly!
-        camLoopTimer = setInterval(async () => {
-          if (!camActive || camPaused || vid.readyState < 2 || !vid.videoWidth) return;
-          try {
-            let sourceEl = vid;
-            if (!camHasHardwareZoom && camZoomLevel > 1.05) {
-              const vw = vid.videoWidth, vh = vid.videoHeight;
-              const cw = Math.round(vw / camZoomLevel), ch = Math.round(vh / camZoomLevel);
-              const sx = Math.round((vw - cw) / 2), sy = Math.round((vh - ch) / 2);
-              camDecodeCanvas.width = Math.min(1280, vw);
-              camDecodeCanvas.height = Math.min(720, vh);
-              camDecodeCanvas.getContext("2d").drawImage(vid, sx, sy, cw, ch, 0, 0, camDecodeCanvas.width, camDecodeCanvas.height);
-              sourceEl = camDecodeCanvas;
-            }
-            if (detector) {
-              const codes = await detector.detect(sourceEl);
-              if (codes && codes.length && codes[0].rawValue) onCameraDecoded(codes[0].rawValue);
-            } else if (zxingReader) {
-              if (sourceEl === vid) {
-                camDecodeCanvas.width = vid.videoWidth; camDecodeCanvas.height = vid.videoHeight;
-                camDecodeCanvas.getContext("2d").drawImage(vid, 0, 0);
+        // Single-flight decode loop (never overlaps frames on slower Android WebViews!)
+        const runCamTick = async () => {
+          if (!camActive) return;
+          if (!camPaused && vid.readyState >= 2 && vid.videoWidth) {
+            try {
+              let sourceEl = vid;
+              const useCenterCrop = (!camHasHardwareZoom && camZoomLevel > 1.05) || (state.settings.camEnhanceLock !== false);
+              if (useCenterCrop) {
+                const vw = vid.videoWidth, vh = vid.videoHeight;
+                const effZoom = (!camHasHardwareZoom && camZoomLevel > 1.05) ? camZoomLevel : 1.25;
+                const cw = Math.round(vw / effZoom), ch = Math.round(vh / effZoom);
+                const sx = Math.round((vw - cw) / 2), sy = Math.round((vh - ch) / 2);
+                camDecodeCanvas.width = Math.min(1024, vw);
+                camDecodeCanvas.height = Math.min(640, vh);
+                const dctx = camDecodeCanvas.getContext("2d");
+                dctx.filter = state.settings.camEnhanceLock !== false ? "contrast(1.25) brightness(1.04)" : "none";
+                dctx.drawImage(vid, sx, sy, cw, ch, 0, 0, camDecodeCanvas.width, camDecodeCanvas.height);
+                dctx.filter = "none";
+                sourceEl = camDecodeCanvas;
               }
-              const res = zxingReader.decodeFromCanvas ? zxingReader.decodeFromCanvas(camDecodeCanvas) : null;
-              if (res && res.getText()) onCameraDecoded(res.getText());
-            }
-          } catch (_e) {}
-        }, 180);
+              if (detector) {
+                const codes = await detector.detect(sourceEl);
+                if (codes && codes.length && codes[0].rawValue) onCameraDecoded(codes[0].rawValue);
+              } else if (zxingReader) {
+                if (sourceEl === vid) {
+                  camDecodeCanvas.width = Math.min(1024, vid.videoWidth); camDecodeCanvas.height = Math.min(640, vid.videoHeight);
+                  camDecodeCanvas.getContext("2d").drawImage(vid, 0, 0, camDecodeCanvas.width, camDecodeCanvas.height);
+                }
+                const res = zxingReader.decodeFromCanvas ? zxingReader.decodeFromCanvas(camDecodeCanvas) : null;
+                if (res && res.getText()) onCameraDecoded(res.getText());
+              }
+            } catch (_e) {}
+          }
+          if (camActive) camLoopTimer = setTimeout(runCamTick, 190);
+        };
+        camLoopTimer = setTimeout(runCamTick, 190);
       } catch (err) {
         box.style.display = "none";
         showToast("Camera permission denied or unavailable");
@@ -6872,7 +7285,7 @@ Q
 
     function stopCameraScanner(keepBox = false) {
       camActive = false; camPaused = false; camTorchOn = false;
-      if (camLoopTimer) { clearInterval(camLoopTimer); camLoopTimer = null; }
+      if (camLoopTimer) { clearTimeout(camLoopTimer); camLoopTimer = null; }
       if (camStream) { try { camStream.getTracks().forEach(t => t.stop()); } catch (_e) {} camStream = null; }
       camTrack = null;
       const vid = document.getElementById("camVideo");
